@@ -185,6 +185,92 @@ resource "aws_budgets_budget_action" "pause" {
   }
 }
 
+# ---------- ShowMerit "Join the team" (showmerit repo, join/ and deploy/join/) ----------
+# Its member list lives in this account but is walled off: the lab role's boundary allows no DynamoDB, SES or Lambda,
+# and only this role, from the showmerit repo's main branch, can deploy or invoke it.
+locals {
+  join_name     = "showmerit-join"
+  join_region   = "eu-central-1"
+  join_boundary = "arn:aws:iam::${local.acct}:policy/${local.join_name}-boundary"
+}
+
+resource "aws_iam_policy" "join_boundary" {
+  name = "${local.join_name}-boundary"
+  policy = jsonencode({ Version = "2012-10-17", Statement = [
+    { Effect = "Allow", Resource = "arn:aws:dynamodb:${local.join_region}:${local.acct}:table/${local.join_name}",
+    Action = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem", "dynamodb:Scan"] },
+    { Effect = "Allow", Action = "ses:SendEmail", Resource = "arn:aws:ses:${local.join_region}:${local.acct}:identity/showmerit.com" },
+    { Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents"],
+    Resource = "arn:aws:logs:${local.join_region}:${local.acct}:log-group:/aws/lambda/${local.join_name}:*" }
+  ] })
+}
+
+data "aws_iam_policy_document" "join_trust" {
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+    principals {
+      type        = "Federated"
+      identifiers = [aws_iam_openid_connect_provider.gh.arn]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+    condition { # main only: pull requests and other branches can never assume it
+      test     = "StringLike"
+      variable = "token.actions.githubusercontent.com:sub"
+      values = ["repo:Abhimanyu9988/showmerit:ref:refs/heads/main",
+      "repo:Abhimanyu9988@32825278/showmerit@*:ref:refs/heads/main"]
+    }
+  }
+}
+
+resource "aws_iam_role" "join" {
+  name               = "hero-pipeline-join" # under ProtectPipelineRoles, so the lab role can't change it
+  assume_role_policy = data.aws_iam_policy_document.join_trust.json
+}
+
+resource "aws_iam_role_policy" "join" {
+  name = "join-deploy"
+  role = aws_iam_role.join.id
+  policy = jsonencode({ Version = "2012-10-17", Statement = [
+    { Sid = "Table", Effect = "Allow", Action = "dynamodb:*",
+    Resource = "arn:aws:dynamodb:${local.join_region}:${local.acct}:table/${local.join_name}" },
+    { Sid = "KeepMembers", Effect = "Deny", Resource = "*",
+      Action = ["dynamodb:DeleteTable", "dynamodb:GetItem", "dynamodb:BatchGetItem", "dynamodb:Query", "dynamodb:Scan",
+    "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem", "dynamodb:BatchWriteItem", "dynamodb:ExportTableToPointInTime"] },
+    { Sid = "Function", Effect = "Allow", Action = "lambda:*",
+    Resource = "arn:aws:lambda:${local.join_region}:${local.acct}:function:${local.join_name}" },
+    { Sid = "Api", Effect = "Allow", Action = ["apigateway:GET", "apigateway:POST", "apigateway:PATCH", "apigateway:PUT", "apigateway:DELETE"],
+    Resource = ["arn:aws:apigateway:${local.join_region}::/apis", "arn:aws:apigateway:${local.join_region}::/apis/*", "arn:aws:apigateway:${local.join_region}::/tags/*"] },
+    { Sid = "Logs", Effect = "Allow", Resource = "arn:aws:logs:${local.join_region}:${local.acct}:log-group:/aws/lambda/${local.join_name}*",
+    Action = ["logs:CreateLogGroup", "logs:DeleteLogGroup", "logs:PutRetentionPolicy", "logs:ListTagsForResource", "logs:TagResource", "logs:UntagResource"] },
+    { Sid = "LogsList", Effect = "Allow", Action = ["logs:DescribeLogGroups"], Resource = "*" },
+    { Sid = "Sender", Effect = "Allow", Resource = "arn:aws:ses:${local.join_region}:${local.acct}:identity/showmerit.com",
+      Action = ["ses:CreateEmailIdentity", "ses:GetEmailIdentity", "ses:DeleteEmailIdentity", "ses:PutEmailIdentityDkimAttributes",
+    "ses:PutEmailIdentityDkimSigningAttributes", "ses:TagResource", "ses:UntagResource", "ses:ListTagsForResource"] },
+    { Sid = "SesAccount", Effect = "Allow", Action = ["ses:GetAccount", "ses:PutAccountDetails"], Resource = "*" },
+    { Sid = "FunctionRoleNeedsBoundary", Effect = "Allow", Resource = "arn:aws:iam::${local.acct}:role/${local.join_name}-fn",
+      Action = ["iam:CreateRole", "iam:PutRolePolicy", "iam:AttachRolePolicy", "iam:PutRolePermissionsBoundary"],
+    Condition = { StringEquals = { "iam:PermissionsBoundary" = local.join_boundary } } },
+    { Sid = "FunctionRole", Effect = "Allow", Resource = "arn:aws:iam::${local.acct}:role/${local.join_name}-fn",
+      Action = ["iam:GetRole", "iam:GetRolePolicy", "iam:ListRolePolicies", "iam:ListAttachedRolePolicies",
+    "iam:ListInstanceProfilesForRole", "iam:DeleteRolePolicy", "iam:DeleteRole", "iam:TagRole", "iam:UntagRole"] },
+    { Sid = "PassFunctionRole", Effect = "Allow", Action = "iam:PassRole", Resource = "arn:aws:iam::${local.acct}:role/${local.join_name}-fn",
+    Condition = { StringEquals = { "iam:PassedToService" = "lambda.amazonaws.com" } } },
+    { Sid = "NoBoundaryEscape", Effect = "Deny", Action = ["iam:DeleteRolePermissionsBoundary", "iam:CreatePolicyVersion", "iam:DeletePolicy"],
+    Resource = "*" },
+    { Sid = "State", Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+    Resource = "${aws_s3_bucket.state.arn}/${local.join_name}/*" },
+    { Sid = "StateList", Effect = "Allow", Action = "s3:ListBucket", Resource = aws_s3_bucket.state.arn,
+    Condition = { StringLike = { "s3:prefix" = ["${local.join_name}/*"] } } },
+    { Sid = "Who", Effect = "Allow", Action = "sts:GetCallerIdentity", Resource = "*" }
+  ] })
+}
+
+output "join_role_arn" { value = aws_iam_role.join.arn }
+
 output "role_arn" { value = aws_iam_role.lab.arn }
 output "state_bucket" { value = aws_s3_bucket.state.bucket }
 output "region" { value = var.region }
