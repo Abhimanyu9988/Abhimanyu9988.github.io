@@ -31,7 +31,9 @@ Do not add approval requests, manual commands or setup steps for routine decisio
 9. **Pull request code is never executed with secrets.** `tech-head.yml` uses `pull_request_target`, which is safe only
    because no job runs code from the PR. Scanners run in a job with no secrets. See `docs/merge-behavior.md`.
    Manual workflows that hold keys run only from `main`, and check out `main` explicitly.
-10. **Secrets are never committed or printed.** Do not put marketing data or secrets in the lab AWS account.
+10. **Secrets are never committed or printed.** Do not put marketing data or secrets in the lab AWS account. One walled-off exception: ShowMerit's Join the team list
+    (showmerit `join/`), which only `hero-pipeline-join` from showmerit's main branch can deploy or invoke; the lab role's
+    boundary allows no DynamoDB, SES or Lambda, so labs can't reach it.
 11. **People approve** production deploys, new paid services, major infrastructure, credentials and external publication.
     Disposable labs run on their own, inside the monthly budget.
 12. **No agent starts another agent.** The order is fixed in workflows. The one exception is `radar.yml` and `problems.yml`, which start
