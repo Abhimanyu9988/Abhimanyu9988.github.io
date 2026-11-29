@@ -1,0 +1,18 @@
+{
+ "round": 1,
+ "Editor": [
+  {
+   "problem": "The old pod's counts are not compared like with like. restart_gateway reads the old pod's accepted count and queue_size with kubectl exec, then deletes the pod. The old pod's receiver keeps accepting about 60 spans a second through the exec, the delete call and the time before SIGTERM. Those spans never reach 'accepted', but with the queue on disk they are restored and counted in 'sent'. So accepted_not_sent falls below its true value: the memory loss looks smaller and the disk check (col 8 <= 0) gets easier to pass. queue_restored can also come out larger than queue_before_restart, which looks impossible to a reader. Both pass/fail checks lean toward the expected answer.",
+   "fix": "Take the old pod's final read as late as possible. Add a small sidecar to the gateway pod that scrapes localhost:8888 every 0.5 s and writes the last read to the run's hostPath directory. Give it a preStop sleep so it keeps scraping until the otel container has exited. Use that last read as gw-<run>-old for accepted, sent and queue_size. Also print the seconds between the last read and SIGTERM. Then a test that the old pod's last accepted is at least the value read before the delete becomes a real check."
+  },
+  {
+   "problem": "Every figure behind 'lost' comes from the gateway's own counters (accepted - sent). The only independent count is Splunk APM's spans.count, and it is printed but never checked against sent. So the core finding rests on one witness. Accepted minus sent also cannot tell 'nothing lost' apart from 'some lost and some delivered twice'.",
+   "fix": "Give the relay a second exporter (file, on an emptyDir) next to otlphttp. For each run, count unique traceId+spanId among the spans tagged with that run's lab.run, read the same way after the drain. Report gateway-sent, relay-unique and relay-total side by side, and base the fix check on relay-unique against the corrected accepted count. Keep the Splunk APM figure as a third count, read over the same per-run window."
+  },
+  {
+   "problem": "The '60 spans a second' rate in the title, takeaway and open question comes from a comment in 20-load.yaml ('its rate limit counts spans'). The lab never checks it. If telemetrygen's --rate limits traces, the load is about 120 spans a second and the outage backlog is double the stated figure.",
+   "fix": "In measures(), print the measured rate (generated spans \u00f7 50 s) for each run. Fail the run if it is outside 54 to 66 spans a second, or else change --rate and the brief to match what was measured. Quote only the measured rate."
+  }
+ ],
+ "Marketing": []
+}
