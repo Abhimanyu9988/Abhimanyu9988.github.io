@@ -1,10 +1,5 @@
 {
- "round": 3,
- "Editor": [
-  {
-   "problem": "Earlier point 1: the code is fixed but the brief still says the old meaning. measures() now takes queue_before_restart from gw-<run>-old.txt, the old pod's final sidecar read. It also prints the queue at the delete command and the gap 'brought back - final queue' for each run. The Evidence Contract entry for queue_before_restart still says 'read from the old gateway pod just before its delete, 25 s into the load and 15 s into the outage'. The fix also asked the brief to say that restored is compared against the final read, and it does not. As written, the contract describes a different number from the one the lab produces under that ID, so a reader checking restored against the stated definition can still see restored > queue_before_restart and think it impossible.",
-   "fix": "In the brief, change the queue_before_restart 'what' to: 'sending queue size in items in the old gateway pod's final read (the scrape sidecar's last read after SIGTERM): memory-1, memory-2, disk-1, disk-2'. Add one line, to that entry or to queue_restored: 'queue_restored is compared against this final read; the queue at the delete command is printed separately as queue_at_delete_cmd, and restored minus final queue is printed per run and should be close to 0 in the disk runs.'"
-  }
- ],
+ "round": 4,
+ "Editor": [],
  "Marketing": []
 }
