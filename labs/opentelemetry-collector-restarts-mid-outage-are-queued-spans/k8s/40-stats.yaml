@@ -1,0 +1,121 @@
+# The gateway's and the relay's own metrics, read by the stats pod. `gwstats.py` prints the counts once; `gwstats.py watch N`
+# prints the gateway's queue size, accepted and sent counts every 2 s, N times (up=0 when the gateway can't be read);
+# `gwstats.py file F` prints the counts in a saved read. scrape.py runs beside the gateway (its last read before the pod
+# exits is the old pod's final count). relaycount.py counts the spans the relay wrote to its file for one run.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stats
+  namespace: demo
+data:
+  gwstats.py: |
+    import re, sys, time, urllib.request
+    def read(host):
+        try:
+            return urllib.request.urlopen(f"http://{host}:8888/metrics", timeout=5).read().decode()
+        except Exception:
+            return ""
+    def total(text, name, **labels):
+        t = 0.0
+        for line in text.splitlines():
+            m = re.match(r"^([a-zA-Z_:][\w:]*)(\{[^}]*\})?\s+([0-9.eE+-]+)", line)
+            if not m or m[1] not in (name, name + "_total"):
+                continue
+            got = dict(re.findall(r'(\w+)="([^"]*)"', m[2] or ""))
+            if all(got.get(k) == v for k, v in labels.items()):
+                t += float(m[3])
+        return t
+    if sys.argv[1:2] == ["watch"]:
+        for _ in range(int(sys.argv[2])):
+            g = read("gateway")
+            print(f"Q {time.time():.0f} size={total(g, 'otelcol_exporter_queue_size', exporter='otlphttp'):g} "
+                  f"capacity={total(g, 'otelcol_exporter_queue_capacity', exporter='otlphttp'):g} up={1 if g else 0} "
+                  f"accepted={total(g, 'otelcol_receiver_accepted_spans', receiver='otlp'):g} "
+                  f"sent={total(g, 'otelcol_exporter_sent_spans', exporter='otlphttp'):g}", flush=True)
+            time.sleep(2)
+        sys.exit(0)
+    if sys.argv[1:2] == ["file"]:      # a saved read, such as the old pod's last one from the scrape sidecar
+        g, r = open(sys.argv[2]).read(), ""
+    else:
+        g, r = read("gateway"), read("relay")
+    rows = {
+        "up": 1 if g else 0,
+        "accepted": total(g, "otelcol_receiver_accepted_spans", receiver="otlp"),
+        "refused": total(g, "otelcol_receiver_refused_spans", receiver="otlp"),
+        "enqueue_failed": total(g, "otelcol_exporter_enqueue_failed_spans", exporter="otlphttp"),
+        "sent": total(g, "otelcol_exporter_sent_spans", exporter="otlphttp"),
+        "send_failed": total(g, "otelcol_exporter_send_failed_spans", exporter="otlphttp"),
+        "queue_size": total(g, "otelcol_exporter_queue_size", exporter="otlphttp"),
+        "queue_capacity": total(g, "otelcol_exporter_queue_capacity", exporter="otlphttp"),
+        "relay_accepted": total(r, "otelcol_receiver_accepted_spans", receiver="otlp"),
+    }
+    for k, v in rows.items():
+        print(f"GW {k}={v:g}")
+    if g and not rows["accepted"] and not rows["queue_size"]:
+        print("GW metric names held: " + " ".join(sorted({l.split("{")[0].split(" ")[0] for l in g.splitlines() if l.startswith("otelcol_")}))[:900])
+  scrape.py: |
+    # Beside the gateway: reads its metrics every 0.25 s into /q/last-<run>-<pod uid>.prom. On SIGTERM it keeps reading
+    # until the gateway stops answering, so the last file is the old pod's final count. Its .meta file says when SIGTERM
+    # came and when the last good read was.
+    import os, signal, time, urllib.request
+    out = f"/q/last-{os.environ.get('LAB_RUN', 'none')}-{os.environ.get('POD_UID', 'x')}"
+    stop, last_ok, misses = [0.0], 0.0, 0
+    signal.signal(signal.SIGTERM, lambda *a: stop.__setitem__(0, time.time()))
+    for _ in range(40000):
+        try:
+            text = urllib.request.urlopen("http://127.0.0.1:8888/metrics", timeout=1).read().decode()
+            with open(out + ".tmp", "w") as f:
+                f.write(text)
+            os.replace(out + ".tmp", out + ".prom")
+            last_ok, misses = time.time(), 0
+        except Exception:
+            misses += 1
+        if stop[0]:
+            with open(out + ".meta", "w") as f:
+                f.write(f"sigterm={stop[0]:.1f} last_read={last_ok:.1f}\n")
+            if misses >= 3 or time.time() - stop[0] > 25:
+                break
+        time.sleep(0.25)
+  relaycount.py: |
+    # Spans the relay wrote to its files (one file per relay pod) that carry lab.run=<run>: all of them, and unique by
+    # traceId and spanId, so a span delivered twice counts once.
+    import glob, json, sys
+    run, total, ids = sys.argv[1], 0, set()
+    def attrs(xs):
+        return {a.get("key"): (a.get("value") or {}).get("stringValue") for a in xs or []}
+    for path in glob.glob(sys.argv[2] if len(sys.argv) > 2 else "/relay/*.jsonl"):
+        for line in open(path, errors="replace"):
+            try:
+                doc = json.loads(line)
+            except ValueError:
+                continue
+            for rs in doc.get("resourceSpans", []):
+                res = attrs((rs.get("resource") or {}).get("attributes"))
+                for ss in rs.get("scopeSpans", []):
+                    for s in ss.get("spans", []):
+                        if attrs(s.get("attributes")).get("lab.run", res.get("lab.run")) == run:
+                            total += 1
+                            ids.add((s.get("traceId"), s.get("spanId")))
+    print(f"RELAY total={total} unique={len(ids)}")
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: stats
+  namespace: demo
+spec:
+  restartPolicy: Never
+  nodeName: LOAD_NODE
+  enableServiceLinks: false
+  volumes:
+    - name: stats
+      configMap:
+        name: stats
+  containers:
+    - name: stats
+      image: python:3.12-slim
+      command: ["sleep", "7200"]
+      volumeMounts:
+        - { name: stats, mountPath: /stats }
+      resources:
+        requests: { cpu: 50m, memory: 64Mi }
