@@ -1515,6 +1515,8 @@ week.vet([{"title": "Galileo shows token spikes your Splunk dashboard misses", "
 week.lab_check, week.panel, week.build_plan = real_lc3, real_pn3, real_bp3
 check("galileo: no key means no AI monitoring lab", list(gal_rej.values()) == ["AI monitoring needs the Galileo key"])
 check("galileo: the key reaches the lab and is hidden in its logs", "GALILEO_API_KEY" in lab_mod.SECRET_VARS and "GALILEO_API_KEY" in (ROOT / ".github/workflows/replicate.yml").read_text())
+check("xai: the capped lab key reaches the sandbox, is hidden in its logs, and is never a team model key", "XAI_API_KEY" in lab_mod.SECRET_VARS and "XAI_API_KEY" in lab_mod.XAI_VARS
+      and "secrets.XAI_LAB_API_KEY" in (ROOT / ".github/workflows/replicate.yml").read_text() and not set(lab_mod.XAI_VARS) & {"ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY"})
 chat_t = lambda **k: {"title": "Java agent hides your pod's first 40 seconds of traces", "titles": ["a", "b", "c"], "hook": "h", "payoff": "p", "proof": "p", "lab": "l", "sources": [], "kind": "build",
                       "lane": "otel_auto_instrumentation", "demand_url": "https://g/1", "signal": "9 reactions", "brief": {"x": 1}, **k}
 real_cv, real_eg4 = week.contract.validate, editor.gate1
@@ -1777,8 +1779,8 @@ check("lab check: the verdict names all four results", all(k in lc_y["jobs"]["ve
 lc_text = json.dumps(lc_y["jobs"]["app"])
 rh_job = lc_y["jobs"]["rehearsal"]
 rh_text = json.dumps(rh_job)
-check("rehearsal: it holds the Splunk tokens and nothing else", "github.token" not in rh_text and "id-token" not in rh_text and "permissions" not in rh_job and
-      sorted(set(re.findall(r"secrets\.(\w+)", rh_text))) == ["SPLUNK_ACCESS_TOKEN", "SPLUNK_API_TOKEN"])
+check("rehearsal: it holds the Splunk tokens and the capped xAI lab key, nothing else", "github.token" not in rh_text and "id-token" not in rh_text and "permissions" not in rh_job and
+      sorted(set(re.findall(r"secrets\.(\w+)", rh_text))) == ["SPLUNK_ACCESS_TOKEN", "SPLUNK_API_TOKEN", "XAI_LAB_API_KEY"])
 check("rehearsal: it waits for the other checks", rh_job["needs"] == ["app", "splunk", "plan-review"])
 rh_sh = (ROOT / "pipeline/rehearse.sh").read_text()
 check("rehearsal: a node has a t3.large's CPU, and a script's real result decides", "ALLOCATABLE_M=1930" in rh_sh and "^HERO_RESULT: $2" in rh_sh)
