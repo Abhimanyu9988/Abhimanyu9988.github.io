@@ -1,26 +1,12 @@
 {
- "updated": "2026-11-29T15:41:50Z",
+ "updated": "2026-11-29T15:52:29Z",
  "columns": {
   "needs": [
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/255",
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/256",
     "kind": "Approve or reject",
-    "title": "OpenTelemetry Collector Restarts Mid-Outage: Are Queued Spans Lost?",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/255",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/254",
-    "kind": "Approve or reject",
-    "title": "OpenTelemetry Collector Restarts Mid-Outage: Are Queued Spans Lost?",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/254",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/253",
-    "kind": "Approve or reject",
-    "title": "OpenTelemetry Collector Restarts Mid-Outage: Are Queued Spans Lost?",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/253",
+    "title": "OpenTelemetry Collector Restarts Mid-Outage: file_storage Kept the Queue",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/256",
     "where": "Abhimanyu9988.github.io"
    },
    {
