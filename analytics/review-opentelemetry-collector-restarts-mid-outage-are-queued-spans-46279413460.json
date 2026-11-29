@@ -1,0 +1,351 @@
+{
+ "mode": "warn",
+ "decision": "revise",
+ "reasons": [
+  "editorial score 3 is below 4",
+  "marketing score 3 is below 4",
+  "editorial: The title asks whether spans are lost instead of crediting file_storage with keeping them. A positive, product-led answer is required, and the result supports one. Fix: Retitle along the lines of \"file_storage Kept Every Queued Span When My Collector Gateway Restarted Mid-Outage\" or \"A Collector Pod Restart Mid-Outage, Counted: file_storage Brought Back All 1,120 Queued Spans\".",
+  "editorial: What this lab adds beyond the resiliency docs is hidden in a sentence under the table. The old pod kept accepting spans throughout its 14 to 16 s shutdown, and the disk queue kept those as well (992 at the delete, 1,120 in the final read, all 1,120 brought back). Without that up front, the article reads as confirmation of documented behaviour. Fix: Move this into the second paragraph of the opening. State that file_storage also kept the ~130 spans the pod accepted after SIGTERM, and that this is why in-memory loss (1,204) was larger than the queue at the delete (1,073).",
+  "technical: The Splunk APM count is half the relay's count in every run and stays unexplained. Readers will doubt the Splunk check, and it makes the Splunk section look forced. Fix: Find out why before publishing. Check which sf_kind values telemetrygen's parent and child spans carry (the SERVER/CLIENT split reading 0 suggests they carry other kinds), and query the count grouped by sf_kind or sf_operation. Then report one number per run that matches the relay. If that can't be done, cut the Splunk paragraph down to a one-line relative check (disk-1 held 2.27 times as many spans as memory-1 in both the relay and APM counts) without the unexplained absolute numbers."
+ ],
+ "evidence": {
+  "schema": "scan/1",
+  "flags": [],
+  "headline": [],
+  "contract": {
+   "passed": true,
+   "results": [
+    {
+     "id": "load_spans_generated",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:39"
+    },
+    {
+     "id": "gateway_spans_accepted",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:40"
+    },
+    {
+     "id": "queue_before_restart",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:41"
+    },
+    {
+     "id": "queue_restored",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:42"
+    },
+    {
+     "id": "seconds_to_ready",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "self_reported",
+     "where": "04-reproduce.log:43"
+    },
+    {
+     "id": "gateway_spans_sent",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:44"
+    },
+    {
+     "id": "accepted_not_sent",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:45"
+    },
+    {
+     "id": "drain_complete",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:47"
+    },
+    {
+     "id": "seconds_to_drain",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "self_reported",
+     "where": "04-reproduce.log:46"
+    },
+    {
+     "id": "splunk_apm_spans",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "05-fix.log:88"
+    }
+   ]
+  },
+  "failures": [],
+  "passed": true
+ },
+ "scorecard": {
+  "scores": {
+   "technical": {
+    "score": 4,
+    "reasons": [
+     "Three independent counts (the gateway's own metrics, the relay's file deduplicated by trace and span ID, Splunk APM) agree on the result: with file_storage, restored minus the final queue was 0 in both disk runs, and nothing was lost (2,056/2,056 and 2,251/2,251).",
+     "Limits are stated honestly. The post says it did not measure how the in-memory queue went from 1,073 to 16 during shutdown, and it reports the real delete time (29 to 30 s) rather than the planned 25 s.",
+     "The Splunk APM count is about half the relay's count in every run and the post never explains why. The split by span kind also read 0, so the Splunk read only works as a relative check.",
+     "seconds_to_ready and seconds_to_drain are self-reported by the script. The PersistentVolume and StatefulSet guidance comes from general knowledge, not from this lab."
+    ]
+   },
+   "editorial": {
+    "score": 3,
+    "reasons": [
+     "The opening delivers. It leads with the disk result in concrete numbers, and the table plus the raw summary block read like a real session.",
+     "The title is a question about loss and does not credit file_storage with the answer.",
+     "The finding the docs don't give is buried in the table notes. The old pod kept accepting spans for 14 to 16 s while it shut down: on disk its queue grew from 992 to 1,120 and every one came back, while in memory those spans were lost too.",
+     "The APM paragraph ('doesn't explain the factor of 2') leaves the reader with an open puzzle in a section that should build confidence."
+    ]
+   },
+   "marketing": {
+    "score": 3,
+    "reasons": [
+     "The BRIEF links five GitHub issues opened in the last 30 days, about 49 reactions and comments in total. That is a real but modest signal, and some issues (for example collector 16398, about using queue_batch on several pipelines) are only loosely related to restarts.",
+     "The headline is a generic question, not the words people use in those issues (for example 'persistent queue', 'file_storage', 'restart', 'node drain').",
+     "No view, reaction or search data for the question as framed, so I scored this below 4."
+    ]
+   }
+  },
+  "blocking": [
+   {
+    "dimension": "editorial",
+    "problem": "The title asks whether spans are lost instead of crediting file_storage with keeping them. A positive, product-led answer is required, and the result supports one.",
+    "evidence": "TITLE: \"OpenTelemetry Collector Restarts Mid-Outage: Are Queued Spans Lost?\"",
+    "fix": "Retitle along the lines of \"file_storage Kept Every Queued Span When My Collector Gateway Restarted Mid-Outage\" or \"A Collector Pod Restart Mid-Outage, Counted: file_storage Brought Back All 1,120 Queued Spans\"."
+   },
+   {
+    "dimension": "editorial",
+    "problem": "What this lab adds beyond the resiliency docs is hidden in a sentence under the table. The old pod kept accepting spans throughout its 14 to 16 s shutdown, and the disk queue kept those as well (992 at the delete, 1,120 in the final read, all 1,120 brought back). Without that up front, the article reads as confirmation of documented behaviour.",
+    "evidence": "\"The old pod kept accepting spans while it shut down, so with the queue on disk its final queue was larger than at the delete.\"",
+    "fix": "Move this into the second paragraph of the opening. State that file_storage also kept the ~130 spans the pod accepted after SIGTERM, and that this is why in-memory loss (1,204) was larger than the queue at the delete (1,073)."
+   },
+   {
+    "dimension": "technical",
+    "problem": "The Splunk APM count is half the relay's count in every run and stays unexplained. Readers will doubt the Splunk check, and it makes the Splunk section look forced.",
+    "evidence": "\"In every run that's about half the relay's count, within 2 spans. The lab read the same count split by span kind, and both parts read 0, so it doesn't explain the factor of 2.\"",
+    "fix": "Find out why before publishing. Check which sf_kind values telemetrygen's parent and child spans carry (the SERVER/CLIENT split reading 0 suggests they carry other kinds), and query the count grouped by sf_kind or sf_operation. Then report one number per run that matches the relay. If that can't be done, cut the Splunk paragraph down to a one-line relative check (disk-1 held 2.27 times as many spans as memory-1 in both the relay and APM counts) without the unexplained absolute numbers."
+   }
+  ],
+  "flags_addressed": [],
+  "claims": [
+   {
+    "text": "The in-memory sending queue loses its data on restart; file_storage keeps the queue on disk and resumes after a restart",
+    "class": "sourced",
+    "source_ref": "https://opentelemetry.io/docs/collector/resiliency/"
+   },
+   {
+    "text": "A sending queue stored with the file storage extension is picked up again after a Collector restart",
+    "class": "sourced",
+    "source_ref": "https://community.splunk.com/t5/Community-Blog/Data-Persistence-in-the-OpenTelemetry-Collector/bc-p/753121"
+   },
+   {
+    "text": "Restart with a large file_storage backlog is an open topic (contrib issue 52868)",
+    "class": "sourced",
+    "source_ref": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52868"
+   },
+   {
+    "text": "A StatefulSet starts the replacement only after the old pod is gone, so two Collectors never open the same queue files",
+    "class": "hypothesis",
+    "source_ref": ""
+   },
+   {
+    "text": "A PersistentVolume follows the pod (not tested; EBS volumes are also bound to one availability zone)",
+    "class": "hypothesis",
+    "source_ref": ""
+   },
+   {
+    "text": "The disk queue has a CPU and I/O cost (not measured)",
+    "class": "estimate",
+    "source_ref": ""
+   },
+   {
+    "text": "The exporter's default retry max_interval is 30 s",
+    "class": "estimate",
+    "source_ref": ""
+   },
+   {
+    "text": "A second gateway replica or retries in the sender could cover the spans no gateway pod accepted",
+    "class": "hypothesis",
+    "source_ref": ""
+   }
+  ],
+  "prompt_version": "editor/dce97c8b60"
+ },
+ "brief": {
+  "reader": "SRE or platform engineer running an OpenTelemetry Collector gateway in front of Splunk Observability Cloud",
+  "decision": "Whether to move the gateway's sending queue from memory to disk (file_storage), given that its pods restart during node drains, evictions and rollouts",
+  "question": "If my gateway Collector restarts while its backend is down, does it lose the spans waiting in its sending queue, and does a file_storage queue keep them?",
+  "takeaway": "Measured on EKS with contrib 0.165.0: of the spans a gateway accepted during a 30 s outage, how many it still sent after its pod was deleted 15 s in, with the sending queue in memory and with the same queue on disk (file_storage on a hostPath directory), how many the replacement pod brought back, and how long it took to be ready, two runs each.",
+  "adds": "The OpenTelemetry resiliency docs and the Splunk community blog explain that a file_storage queue survives a restart. No page counts, with the Collector's own metrics across the restart and the spans a backend holds, what a gateway keeps and sends when it restarts mid-outage with the queue in memory versus on disk.",
+  "open_question": "On EKS with a contrib 0.165.0 gateway receiving 60 single-span OTLP requests a second, a 30 s outage of its export target, and the gateway's pod deleted 15 s into the outage, two runs each: how many spans does the gateway accept and send, how many does it accept and never send, how many does the replacement pod bring back, and how many seconds until it is Ready, with the sending queue in memory and with storage: file_storage on a hostPath directory?",
+  "tradeoffs": [
+   "A queue on disk needs a directory that outlives the pod: a hostPath ties it to one node (a pod that moves starts empty), a PersistentVolume follows the pod",
+   "Disk writes cost some CPU and I/O on every span the queue holds; the lab does not measure that cost",
+   "A Deployment can start a replacement before the old pod is gone, so two Collectors could open the same queue files; the lab uses a one-pod StatefulSet, which waits",
+   "Both configs cap the exporter's retry interval at 5 s (default 30 s) so drains are comparable; with the default, a drain can take longer",
+   "One load shape, one outage length, one restart point 15 s into the outage, two runs per config"
+  ],
+  "existing_pages": [
+   {
+    "title": "Resiliency (OpenTelemetry Collector docs)",
+    "url": "https://opentelemetry.io/docs/collector/resiliency/",
+    "covers": "The in-memory sending queue loses its data when the Collector crashes or restarts; the file_storage extension keeps the queue on disk as a write-ahead log and resumes sending after a restart, with example configuration and queue metrics to watch."
+   },
+   {
+    "title": "Data Persistence in the OpenTelemetry Collector (Splunk Community Blog)",
+    "url": "https://community.splunk.com/t5/Community-Blog/Data-Persistence-in-the-OpenTelemetry-Collector/bc-p/753121",
+    "covers": "Which queue settings exist and how a sending queue stored on disk with the filestorage extension is picked up again after a Collector restart, shown with a metrics HEC exporter."
+   },
+   {
+    "title": "Batch Processor Deprecated? Size sending_queue in Items Before an Outage (ShowMerit)",
+    "url": "https://showmerit.com/abhimanyu/articles/batch-processor-deprecated-size-sending-queue-in-items/",
+    "covers": "The same gateway, load and 30 s outage with the queue in memory, sized in items so nothing is lost; it notes that a queue on disk also survives a restart but does not test it."
+   }
+  ],
+  "demand": {
+   "level": "strong",
+   "evidence": "Five GitHub issues opened in the last 30 days about the Collector's persistent sending queue around restarts, counted on 26 Nov 2026 at about 49 reactions and comments together: contrib 52868 (opened 7 Nov, 16 comments), collector 16258 (28 Oct, 1 reaction, 11 comments), contrib 52442 (27 Oct, 12 comments, closed), collector 16398 (13 Nov, 2 reactions, 4 comments), collector 16483 (24 Nov, 3 comments). radar re-reads every link."
+  },
+  "splunk_fit": "natural",
+  "goal_id": "",
+  "measurements": [
+   {
+    "id": "load_spans_generated",
+    "what": "spans the sender generated: telemetrygen's own trace count from its 4 workers times 2 (a parent and its default one child span, one span per request): memory-1, memory-2, disk-1, disk-2",
+    "kind": "count",
+    "unit": "spans",
+    "accept": {
+     "op": "gt",
+     "value": 0
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "gateway_spans_accepted",
+    "what": "spans the gateway's OTLP receiver accepted in the run, the old pod's count read just before the delete plus the new pod's at the end (a new pod's counters start at 0): memory-1, memory-2, disk-1, disk-2",
+    "kind": "count",
+    "unit": "spans",
+    "accept": {
+     "op": "gt",
+     "value": 0
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "queue_before_restart",
+    "what": "sending queue size in items in the old gateway pod's final read (the scrape sidecar's last read after SIGTERM). queue_restored is compared against this final read; the queue at the delete command is printed separately as queue_at_delete_cmd, and restored minus final queue is printed per run and should be close to 0 in the disk runs: memory-1, memory-2, disk-1, disk-2",
+    "kind": "count",
+    "unit": "spans",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "queue_restored",
+    "what": "spans the new gateway pod brought back: its first queue read after Ready, minus the spans it had accepted itself by then, plus any it had sent (-1 if that read failed): memory-1, memory-2, disk-1, disk-2",
+    "kind": "comparison",
+    "unit": "spans",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "seconds_to_ready",
+    "what": "seconds from the delete command until the replacement gateway pod is Ready: memory-1, memory-2, disk-1, disk-2",
+    "kind": "latency",
+    "unit": "seconds",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "gateway_spans_sent",
+    "what": "spans the gateway's exporter sent in the run, old pod plus new pod, by the end of the drain: memory-1, memory-2, disk-1, disk-2",
+    "kind": "count",
+    "unit": "spans",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "accepted_not_sent",
+    "what": "spans the gateway accepted and never sent (accepted minus sent; 0 or below means nothing it took was lost): memory-1, memory-2, disk-1, disk-2",
+    "kind": "failure",
+    "unit": "spans",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "drain_complete",
+    "what": "1 when the gateway's queue reads 0 and sent has stopped moving for 3 reads (6 s) within 60 s after the load; 0 otherwise: memory-1, memory-2, disk-1, disk-2",
+    "kind": "failure",
+    "unit": "flag",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "seconds_to_drain",
+    "what": "seconds from the relay's return (its scale-up command) until the gateway's queue, read every 2 s, is back at or below its highest read before the outage for 3 reads in a row (-1 if not within the reads): memory-1, memory-2, disk-1, disk-2",
+    "kind": "latency",
+    "unit": "seconds",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "splunk_apm_spans",
+    "what": "spans Splunk APM counts for the load service from the run's load start to 20 s after its drain, runs at least 30 s apart; the same count split by span kind is printed: memory-1, memory-2, disk-1, disk-2",
+    "kind": "comparison",
+    "unit": "spans",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   }
+  ],
+  "verdict": "go",
+  "reasons": [
+   "Several fresh reports about persistent queues around restarts (contrib 52868, 52442; collector 16258, 16398, 16483)",
+   "Serves the Splunk MVP goal: a gateway in front of Splunk Observability Cloud that keeps spans through an outage and a restart, read back from Splunk",
+   "The sequel the live batching article names: it says a queue on disk survives a restart but didn't test it",
+   "Builds on the batching lab proven on EKS in run 45689673386; one setting changes"
+  ],
+  "gate1": {
+   "passed": true,
+   "reasons": []
+  }
+ },
+ "usd": 1.5705
+}
