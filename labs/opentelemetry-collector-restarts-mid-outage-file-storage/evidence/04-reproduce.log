@@ -1,0 +1,79 @@
+$ bash reproduce.sh
+# exit 0 after 314s
+
+== 1. Waiting for 2 worker nodes
+ip-10-0-0-6.eu-central-1.compute.internal     <none>   Ready
+ip-10-0-1-212.eu-central-1.compute.internal   <none>   Ready
+app node: ip-10-0-0-6.eu-central-1.compute.internal; load node: ip-10-0-1-212.eu-central-1.compute.internal
+== 2. Installing the Splunk OTel Collector (chart 0.163.1), the same in every run
+collector agent ready on 2 nodes
+== 3. Deploying the gateway (a StatefulSet) and the relay (contrib 0.165.0) and the stats pod
+queue-dir init container: drwxr-xr-x    2 10001    10001            6 Nov 29 15:08 /q
+effective gateway config, memory.yaml:
+  memory.yaml | exporters:
+  memory.yaml |   otlphttp:
+  memory.yaml |     endpoint: http://relay:4318
+  memory.yaml |     retry_on_failure:
+  memory.yaml |       max_interval: 5s
+  memory.yaml |     sending_queue:
+  memory.yaml |       sizer: items
+  memory.yaml |       queue_size: 100000
+  memory.yaml |       batch:
+  memory.yaml |         enabled: true
+  memory.yaml | service:
+== Run memory-1: memory.yaml, 50 s of load, the relay down from 10 s to 40 s, the gateway pod deleted at 25 s
+memory-1: gateway otel/opentelemetry-collector-contrib:0.165.0 --config=/conf/memory.yaml, LAB_RUN=memory-1
+memory-1: relay scaled to 0 at +11s; relay endpoints now: []
+memory-1: relay scaled to 1 at +47s, ready at +50s (outage 36s)
+memory-1: gateway pod deleted at +30s, old pod gone at +44s, new pod Ready at +46s (container restarts: 0, a new pod: 1)
+memory-1: drain complete: queue 0, sent by the new pod 203
+memory-1 old pod read just before the delete: GW accepted=1777 GW sent=704 GW queue_size=1073 
+memory-1 old pod's final read (scrape sidecar, 10.8s after SIGTERM): GW accepted=1908 GW sent=704 GW queue_size=16 
+memory-1 new pod at its first read after Ready: GW up=1 GW accepted=103 GW sent=0 GW queue_size=103 
+memory-1 new pod at the end: GW accepted=203 GW refused=0 GW enqueue_failed=0 GW sent=203 GW send_failed=0 GW queue_size=0 
+memory-1 queue reads: 34 answered, 5 unanswered (gateway restarting); highest size 1124 (before the outage: 16)
+memory-1: the load ran at 60.0 spans/s from 2 s to 10 s (gateway accepted, before the outage) and generated 1201 traces = 2402 spans in 50 s (4 workers reported, 2 spans a trace); the gateway accepted 2111 across both pods, refused 0 attempts, failed to enqueue 0, sent 907
+memory-1: the relay received 907 spans of this run, 907 unique (gateway sent 907, accepted 2111; accepted - relay unique = 1204)
+memory-1: queue_at_delete_cmd 1073, queue in the old pod's final read 16; the new pod brought back 0 (its first queue read - what it accepted + what it sent; brought back - final queue = -16); Ready 16s after the delete (old pod gone after 14s)
+memory-1: accepted but never sent 1204; generated but never accepted 291; drain complete 1; queue back to its pre-outage level 7s after the relay returned (-1: not within the reads)
+HERO_MEASURE: load_spans_generated[memory-1]=2402
+HERO_MEASURE: gateway_spans_accepted[memory-1]=2111
+HERO_MEASURE: queue_before_restart[memory-1]=16
+HERO_MEASURE: queue_restored[memory-1]=0
+HERO_MEASURE: seconds_to_ready[memory-1]=16
+HERO_MEASURE: gateway_spans_sent[memory-1]=907
+HERO_MEASURE: accepted_not_sent[memory-1]=1204
+HERO_MEASURE: seconds_to_drain[memory-1]=7
+HERO_MEASURE: drain_complete[memory-1]=1
+== Run memory-2: memory.yaml, 50 s of load, the relay down from 10 s to 40 s, the gateway pod deleted at 25 s
+memory-2: gateway otel/opentelemetry-collector-contrib:0.165.0 --config=/conf/memory.yaml, LAB_RUN=memory-2
+memory-2: relay scaled to 0 at +11s; relay endpoints now: []
+memory-2: relay scaled to 1 at +49s, ready at +51s (outage 38s)
+memory-2: gateway pod deleted at +29s, old pod gone at +45s, new pod Ready at +47s (container restarts: 0, a new pod: 1)
+memory-2: drain complete: queue 0, sent by the new pod 95
+memory-2 old pod read just before the delete: GW accepted=1760 GW sent=736 GW queue_size=1024 
+memory-2 old pod's final read (scrape sidecar, 12.4s after SIGTERM): GW accepted=1888 GW sent=736 GW queue_size=16 
+memory-2 new pod at its first read after Ready: GW up=1 GW accepted=95 GW sent=0 GW queue_size=95 
+memory-2 new pod at the end: GW accepted=95 GW refused=0 GW enqueue_failed=0 GW sent=95 GW send_failed=0 GW queue_size=0 
+memory-2 queue reads: 33 answered, 6 unanswered (gateway restarting); highest size 1112 (before the outage: 8)
+memory-2: the load ran at 60.0 spans/s from 2 s to 10 s (gateway accepted, before the outage) and generated 1136 traces = 2272 spans in 50 s (4 workers reported, 2 spans a trace); the gateway accepted 1983 across both pods, refused 0 attempts, failed to enqueue 0, sent 831
+memory-2: the relay received 831 spans of this run, 831 unique (gateway sent 831, accepted 1983; accepted - relay unique = 1152)
+memory-2: queue_at_delete_cmd 1024, queue in the old pod's final read 16; the new pod brought back 0 (its first queue read - what it accepted + what it sent; brought back - final queue = -16); Ready 18s after the delete (old pod gone after 16s)
+memory-2: accepted but never sent 1152; generated but never accepted 289; drain complete 1; queue back to its pre-outage level 9s after the relay returned (-1: not within the reads)
+HERO_MEASURE: load_spans_generated[memory-2]=2272
+HERO_MEASURE: gateway_spans_accepted[memory-2]=1983
+HERO_MEASURE: queue_before_restart[memory-2]=16
+HERO_MEASURE: queue_restored[memory-2]=0
+HERO_MEASURE: seconds_to_ready[memory-2]=18
+HERO_MEASURE: gateway_spans_sent[memory-2]=831
+HERO_MEASURE: accepted_not_sent[memory-2]=1152
+HERO_MEASURE: seconds_to_drain[memory-2]=9
+HERO_MEASURE: drain_complete[memory-2]=1
+== Summary
+run       rate/s generated  accepted    sent relay_unq relay_all q_before restored   ready_s acc_unsent  drain_s complete
+memory-1    60.0      2402      2111     907      907      907      16       0        16      1204        7        1
+memory-2    60.0      2272      1983     831      831      831      16       0        18      1152        9        1
+(acc_unsent = accepted by the gateway - sent by it. relay_unq = spans of the run the relay received, unique by trace and span ID.)
+(generated - accepted, mostly spans sent while no gateway pod was up: memory-1 291  memory-2 289  )
+HERO_RESULT: reproduced
+
