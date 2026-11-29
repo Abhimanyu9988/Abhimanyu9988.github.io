@@ -1,7 +1,14 @@
 {
- "updated": "2026-11-29T15:23:14Z",
+ "updated": "2026-11-29T15:32:36Z",
  "columns": {
   "needs": [
+   {
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/253",
+    "kind": "Approve or reject",
+    "title": "OpenTelemetry Collector Restarts Mid-Outage: Are Queued Spans Lost?",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/253",
+    "where": "Abhimanyu9988.github.io"
+   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/215",
     "kind": "Approve or reject",
@@ -90,6 +97,13 @@
    }
   ],
   "working": [
+   {
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46278895760",
+    "kind": "Lab Engineer is testing an article",
+    "title": "Running now",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46278895760",
+    "where": "Abhimanyu9988.github.io"
+   },
    {
     "id": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
     "kind": "Your PR",
