@@ -1,0 +1,10 @@
+{
+ "run": "46275652086",
+ "issue": 251,
+ "title": "Move the Collector's Sending Queue to Disk: A Restart Mid-Outage, Counted",
+ "model": "claude-sonnet-5-5",
+ "status": "reproduced_and_fixed",
+ "attempts": 1,
+ "minutes": 23.1,
+ "lab_usd": 0.0
+}
