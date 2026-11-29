@@ -1,29 +1,18 @@
 {
  "week": "2026-W48",
  "target": 3,
- "created": "2026-11-27",
+ "created": "2026-11-29",
  "topics": [
   {
-   "issue": 248,
-   "title": "New EKS Pod, First Request Times Out? Network Policy Attach Time, Measured",
+   "issue": 251,
+   "title": "Move the Collector's Sending Queue to Disk: A Restart Mid-Outage, Counted",
    "state": "queued",
-   "signal": "5 independent reports of this symptom: 18 reactions and comments across 5 GitHub issues",
+   "signal": "5 independent reports of this symptom: 49 reactions and comments across 5 GitHub issues",
    "confirmed": true,
-   "picked": false,
+   "picked": true,
    "chat": true,
    "scores": "Marketing 4/5, Editor 3/5",
    "model": "claude-sonnet-5-5"
-  },
-  {
-   "issue": 249,
-   "title": "Keep stdout and stderr Apart in Long Kubernetes Logs With One Recombine Key",
-   "state": "queued",
-   "signal": "2 independent reports of this symptom: 14 reactions and comments across 2 GitHub issues",
-   "confirmed": true,
-   "picked": false,
-   "chat": true,
-   "scores": "Marketing 3/5, Editor 2/5",
-   "model": "claude-opus-5-5"
   }
  ]
 }
