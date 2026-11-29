@@ -1,0 +1,97 @@
+$ bash fix.sh
+# exit 0 after 324s
+
+== The disk config (memory.yaml plus storage: file_storage and the extension it names)
+  disk.yaml | extensions:
+  disk.yaml |   file_storage:
+  disk.yaml |     directory: /var/lib/otelcol/queue/${env:LAB_RUN}
+  disk.yaml |     create_directory: true
+  disk.yaml | exporters:
+  disk.yaml |   otlphttp:
+  disk.yaml |     endpoint: http://relay:4318
+  disk.yaml |     retry_on_failure:
+  disk.yaml |       max_interval: 5s
+  disk.yaml |     sending_queue:
+  disk.yaml |       storage: file_storage
+  disk.yaml |       sizer: items
+  disk.yaml |       queue_size: 100000
+  disk.yaml |       batch:
+  disk.yaml |         enabled: true
+  disk.yaml | service:
+  disk.yaml |   extensions: [file_storage]
+== Run disk-1: disk.yaml, 50 s of load, the relay down from 10 s to 40 s, the gateway pod deleted at 25 s
+disk-1: gateway otel/opentelemetry-collector-contrib:0.165.0 --config=/conf/disk.yaml, LAB_RUN=disk-1
+disk-1: relay scaled to 0 at +11s; relay endpoints now: []
+disk-1: relay scaled to 1 at +48s, ready at +51s (outage 37s)
+disk-1: gateway pod deleted at +29s, old pod gone at +45s, new pod Ready at +46s (container restarts: 0, a new pod: 1)
+2026-11-29T15:13:53.485Z	info	extensions/extensions.go:47	Extension is starting...	{"resource": {"service.instance.id": "978eee5b-f07c-48fa-abdb-74106cafdfae", "service.name": "otelcol-contrib", "service.version": "0.165
+2026-11-29T15:13:53.485Z	info	extensions/extensions.go:65	Extension started.	{"resource": {"service.instance.id": "978eee5b-f07c-48fa-abdb-74106cafdfae", "service.name": "otelcol-contrib", "service.version": "0.165.0"}, 
+2026-11-29T15:13:53.486Z	info	queue/persistent_queue.go:186	Loaded queue metadata	{"resource": {"service.instance.id": "978eee5b-f07c-48fa-abdb-74106cafdfae", "service.name": "otelcol-contrib", "service.version": "0.165.
+2026-11-29T15:13:53.486Z	info	queue/persistent_queue.go:454	Fetching items left for dispatch by consumers	{"resource": {"service.instance.id": "978eee5b-f07c-48fa-abdb-74106cafdfae", "service.name": "otelcol-contrib", "s
+disk-1: drain complete: queue 0, sent by the new pod 1336
+disk-1 old pod read just before the delete: GW accepted=1712 GW sent=720 GW queue_size=992 
+disk-1 old pod's final read (scrape sidecar, 12.3s after SIGTERM): GW accepted=1840 GW sent=720 GW queue_size=1120 
+disk-1 new pod at its first read after Ready: GW up=1 GW accepted=120 GW sent=0 GW queue_size=1240 
+disk-1 new pod at the end: GW accepted=216 GW refused=0 GW enqueue_failed=0 GW sent=1336 GW send_failed=0 GW queue_size=0 
+disk-1 queue reads: 33 answered, 5 unanswered (gateway restarting); highest size 1336 (before the outage: 8)
+disk-1: the load ran at 60.0 spans/s from 2 s to 10 s (gateway accepted, before the outage) and generated 1172 traces = 2344 spans in 50 s (4 workers reported, 2 spans a trace); the gateway accepted 2056 across both pods, refused 0 attempts, failed to enqueue 0, sent 2056
+disk-1: the relay received 2056 spans of this run, 2056 unique (gateway sent 2056, accepted 2056; accepted - relay unique = 0)
+disk-1: queue_at_delete_cmd 992, queue in the old pod's final read 1120; the new pod brought back 1120 (its first queue read - what it accepted + what it sent; brought back - final queue = 0); Ready 17s after the delete (old pod gone after 16s)
+disk-1: accepted but never sent 0; generated but never accepted 288; drain complete 1; queue back to its pre-outage level 10s after the relay returned (-1: not within the reads)
+HERO_MEASURE: load_spans_generated[disk-1]=2344
+HERO_MEASURE: gateway_spans_accepted[disk-1]=2056
+HERO_MEASURE: queue_before_restart[disk-1]=1120
+HERO_MEASURE: queue_restored[disk-1]=1120
+HERO_MEASURE: seconds_to_ready[disk-1]=17
+HERO_MEASURE: gateway_spans_sent[disk-1]=2056
+HERO_MEASURE: accepted_not_sent[disk-1]=0
+HERO_MEASURE: seconds_to_drain[disk-1]=10
+HERO_MEASURE: drain_complete[disk-1]=1
+== Run disk-2: disk.yaml, 50 s of load, the relay down from 10 s to 40 s, the gateway pod deleted at 25 s
+disk-2: gateway otel/opentelemetry-collector-contrib:0.165.0 --config=/conf/disk.yaml, LAB_RUN=disk-2
+disk-2: relay scaled to 0 at +12s; relay endpoints now: []
+disk-2: relay scaled to 1 at +44s, ready at +46s (outage 32s)
+disk-2: gateway pod deleted at +29s, old pod gone at +41s, new pod Ready at +43s (container restarts: 0, a new pod: 1)
+2026-11-29T15:15:46.156Z	info	extensions/extensions.go:47	Extension is starting...	{"resource": {"service.instance.id": "a389a007-75a7-4769-b1a4-d0f894f28dfb", "service.name": "otelcol-contrib", "service.version": "0.165
+2026-11-29T15:15:46.156Z	info	extensions/extensions.go:65	Extension started.	{"resource": {"service.instance.id": "a389a007-75a7-4769-b1a4-d0f894f28dfb", "service.name": "otelcol-contrib", "service.version": "0.165.0"}, 
+2026-11-29T15:15:46.157Z	info	queue/persistent_queue.go:186	Loaded queue metadata	{"resource": {"service.instance.id": "a389a007-75a7-4769-b1a4-d0f894f28dfb", "service.name": "otelcol-contrib", "service.version": "0.165.
+2026-11-29T15:15:46.157Z	info	queue/persistent_queue.go:454	Fetching items left for dispatch by consumers	{"resource": {"service.instance.id": "a389a007-75a7-4769-b1a4-d0f894f28dfb", "service.name": "otelcol-contrib", "s
+disk-2: drain complete: queue 0, sent by the new pod 1531
+disk-2 old pod read just before the delete: GW accepted=1680 GW sent=720 GW queue_size=960 
+disk-2 old pod's final read (scrape sidecar, 9.0s after SIGTERM): GW accepted=1815 GW sent=720 GW queue_size=1095 
+disk-2 new pod at its first read after Ready: GW up=1 GW accepted=124 GW sent=0 GW queue_size=1219 
+disk-2 new pod at the end: GW accepted=436 GW refused=0 GW enqueue_failed=0 GW sent=1531 GW send_failed=0 GW queue_size=0 
+disk-2 queue reads: 32 answered, 4 unanswered (gateway restarting); highest size 1323 (before the outage: 8)
+disk-2: the load ran at 60.0 spans/s from 2 s to 10 s (gateway accepted, before the outage) and generated 1288 traces = 2576 spans in 50 s (4 workers reported, 2 spans a trace); the gateway accepted 2251 across both pods, refused 0 attempts, failed to enqueue 0, sent 2251
+disk-2: the relay received 2251 spans of this run, 2251 unique (gateway sent 2251, accepted 2251; accepted - relay unique = 0)
+disk-2: queue_at_delete_cmd 960, queue in the old pod's final read 1095; the new pod brought back 1095 (its first queue read - what it accepted + what it sent; brought back - final queue = 0); Ready 14s after the delete (old pod gone after 12s)
+disk-2: accepted but never sent 0; generated but never accepted 325; drain complete 1; queue back to its pre-outage level 7s after the relay returned (-1: not within the reads)
+HERO_MEASURE: load_spans_generated[disk-2]=2576
+HERO_MEASURE: gateway_spans_accepted[disk-2]=2251
+HERO_MEASURE: queue_before_restart[disk-2]=1095
+HERO_MEASURE: queue_restored[disk-2]=1095
+HERO_MEASURE: seconds_to_ready[disk-2]=14
+HERO_MEASURE: gateway_spans_sent[disk-2]=2251
+HERO_MEASURE: accepted_not_sent[disk-2]=0
+HERO_MEASURE: seconds_to_drain[disk-2]=7
+HERO_MEASURE: drain_complete[disk-2]=1
+== Summary, all four runs
+run       rate/s generated  accepted    sent relay_unq relay_all q_before restored   ready_s acc_unsent  drain_s complete
+memory-1    60.0      2402      2111     907      907      907      16       0        16      1204        7        1
+memory-2    60.0      2272      1983     831      831      831      16       0        18      1152        9        1
+disk-1      60.0      2344      2056    2056     2056     2056    1120    1120        17         0       10        1
+disk-2      60.0      2576      2251    2251     2251     2251    1095    1095        14         0        7        1
+(acc_unsent = accepted by the gateway - sent by it. relay_unq = spans of the run the relay received, unique by trace and span ID.)
+(generated - accepted, mostly spans sent while no gateway pod was up: memory-1 291  memory-2 289  disk-1 288  disk-2 325  )
+== Spans Splunk APM holds for the load service, per run window (read once, after a wait for APM)
+memory-1: Splunk APM spans.count 453 for 15:09:10-15:11:00 UTC (sf_kind SERVER 0, CLIENT 0); the sender generated 2402, the gateway sent 907, the relay received 907 unique
+HERO_MEASURE: splunk_apm_spans[memory-1]=453
+memory-2: Splunk APM spans.count 415 for 15:11:10-15:12:50 UTC (sf_kind SERVER 0, CLIENT 0); the sender generated 2272, the gateway sent 831, the relay received 831 unique
+HERO_MEASURE: splunk_apm_spans[memory-2]=415
+disk-1: Splunk APM spans.count 1028 for 15:13:00-15:14:50 UTC (sf_kind SERVER 0, CLIENT 0); the sender generated 2344, the gateway sent 2056, the relay received 2056 unique
+HERO_MEASURE: splunk_apm_spans[disk-1]=1028
+disk-2: Splunk APM spans.count 1124 for 15:15:00-15:16:40 UTC (sf_kind SERVER 0, CLIENT 0); the sender generated 2576, the gateway sent 2251, the relay received 2251 unique
+HERO_MEASURE: splunk_apm_spans[disk-2]=1124
+program: data('spans.count', filter=filter('sf_environment', 'move-the-collector-s-sen-652086') and filter('sf_service', 'checkout-load'), rollup='delta').sum() (histogram('spans', ...).count() if that reads 0)
+HERO_RESULT: fixed
+
