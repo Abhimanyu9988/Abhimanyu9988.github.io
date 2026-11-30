@@ -1,21 +1,7 @@
 {
- "updated": "2026-11-30T13:04:44Z",
+ "updated": "2026-11-30T13:18:26Z",
  "columns": {
   "needs": [
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/263",
-    "kind": "Approve or reject",
-    "title": "See Grok's Reasoning Tokens and Billed Cost on Each Trace in Splunk APM",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/263",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/262",
-    "kind": "Approve or reject",
-    "title": "A 20-Token Grok Answer Billed 186 Output Tokens: See Why in Splunk APM",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/262",
-    "where": "Abhimanyu9988.github.io"
-   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/215",
     "kind": "Approve or reject",
@@ -104,13 +90,6 @@
    }
   ],
   "working": [
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46424000859",
-    "kind": "Lab Engineer is testing an article",
-    "title": "Running now",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46424000859",
-    "where": "Abhimanyu9988.github.io"
-   },
    {
     "id": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
     "kind": "Your PR",
