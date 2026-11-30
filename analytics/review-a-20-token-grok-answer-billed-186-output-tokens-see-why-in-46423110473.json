@@ -1,0 +1,438 @@
+{
+ "mode": "warn",
+ "decision": "revise",
+ "reasons": [
+  "the evidence checks did not pass: title claim not found in evidence: 20-Token Grok Answer; title claim not found in evidence: 186 Output Tokens",
+  "technical score 3 is below 4",
+  "editorial score 3 is below 4",
+  "marketing score 3 is below 4",
+  "editorial: The title leads with a single-call cost gap, and the automated check could not find its numbers (20, 186) in the evidence. They appear only in a screenshot of one call, and the title puts a measured cost in the headline. Fix: Retitle around what the reader gains, e.g. \"See Grok's Reasoning Tokens and Billed Cost on Every Trace in Splunk APM\". Keep the 20/166 call in the opening only, and cite the CALL line in log-fixed.txt / 05-fix.log for the 13:35:29 call.",
+  "technical: 'Every trace also carries gen_ai.response.id, which matches the request ID in xAI's own request log' was not measured. The PrintSpans filter keeps only gen_ai.usage*, gen_ai.request*, gen_ai.response.model, xai.* and lab.*, and only one call is matched, by screenshot. Fix: Either add gen_ai.response.id to the SPAN/CALL output and to the Splunk readback and report N of 24 matched, or change the sentence to \"the call below carries gen_ai.response.id, and it matches xAI's request log\".",
+  "technical: The reproduction path in the post doesn't exist under the lab's actual location. Fix: Point the clone/cd commands at the published lab: git clone https://github.com/Abhimanyu9988/Abhimanyu9988.github.io && cd labs/track-what-each-grok-call-costs-reasonin.",
+  "technical: The post presents the span processor as something to adopt, but leaves out its limits for production. Held spans are keyed by trace_id, so two LLM calls in one trace overwrite each other. Spans whose add() is never called stay in memory until shutdown. There's no lock for concurrent requests. Fix: Add a short 'before you use this in production' paragraph. Key by the chat span's span_id (capture it from the current context during the call), add a lock, and add a timeout that exports held spans unchanged after N seconds. Or note that the reader can instead put both attributes on the parent span they control.",
+  "editorial: The framing casts the OpenTelemetry instrumentation as broken, which goes against the house tone. It's a documented convention the reader can extend. Fix: Rename to \"What the chat span records\" / \"Enrich the chat span with xAI's reasoning tokens and billed cost\" / \"Before enrichment\". Credit OpenTelemetry's gen_ai.usage.reasoning.output_tokens attribute as what makes this possible.",
+  "technical: The brief's open question (does the full usage at list prices explain the bill?) isn't answered with the contract's measurement. recon_match_calls is never reported, and the $0.50/M 'same every time' claim isn't tied to the cache_price log line. Fix: State plainly: \"0 of 24 calls matched list prices within 1%, because every call had 1,152 cached tokens\". Then quote the cache_price output (calls, avg, min, max) from both logs as the evidence for $0.50/M.",
+  "outside claim without a known source: grok-4.7 list prices are $2 per million input tokens and $6 per million output tokens",
+  "outside claim without a known source: xAI's models page lists only the $2 and $6 prices (no cached-input price)",
+  "outside claim without a known source: grok-4.7 always reasons and reasoning_effort accepts low, medium, high, xhigh",
+  "ChatGPT did not approve: The 'Try it yourself' instructions point to a repo/path that is not supported by the evidence: `github.com/Abhimanyu9988/showmerit` and `showmerit/labs/a-20-token-grok-answer-billed-186-output-tokens-see-why-in`. The evidence gives `LAB_URL` as `https://github.com/Abhimanyu9988/Abhimanyu9988.github. Fix: Change the clone/path instructions to the evidenced repository and lab directory, or provide evidence that the `showmerit` repo/path exists and contains the same lab.",
+  "ChatGPT did not approve: The article claims: 'Every trace also carries `gen_ai.response.id`, which matches the request ID in xAI's own request log,' and includes a specific xAI log/request ID example (`83dd8ac1\u2026e4a8f7`). The provided evidence does not show any `gen_ai.response.id`, any xAI console request log, or any matchi Fix: Remove this claim and the xAI request-log paragraph/caption, or add evidence showing the span attribute and matching xAI request-log entry for the cited trace.",
+  "ChatGPT did not approve: The first image caption says the call was from '30 Nov 2026, AWS run 46418189309'. The evidence does not show AWS run `46418189309`; the logs show Terraform/app runs but no such AWS/GitHub run identifier. Fix: Remove the run ID from the caption, or add evidence tying that exact run ID to the reproduced lab output.",
+  "ChatGPT did not approve: The plain-language section states: 'grok-4.7 always reasons; you choose how hard with `reasoning_effort` (low, medium, high, xhigh).' The evidence only demonstrates calls at `low` and `high` where reasoning tokens were returned. It does not support 'always reasons' for all grok-4.7 calls or the full Fix: Limit the claim to what was measured, e.g. 'In this lab, grok-4.7 returned reasoning tokens at `low` and `high` reasoning effort,' or add authoritative evidence for the full behavior and accepted values.",
+  "ChatGPT did not approve: The article says: 'A bigger sample would' show that high effort costs more. The evidence explicitly says the low/high ranges overlapped in both runs and these calls do not show high effort costs more. No evidence is provided for the prediction. Fix: Change this to a non-assertive statement such as 'A bigger sample would be needed to test whether high effort costs more,' or provide evidence from a larger sample.",
+  "Claude did not approve: The 'Try it yourself' commands clone https://github.com/Abhimanyu9988/showmerit and cd into labs/a-20-token-grok-answer-billed-186-output-tokens-see-why-in. The lab is actually at https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/tree/main/labs/track-what-each-grok-call-costs-reasonin (LAB_UR Fix: Point the clone and cd commands at the actual lab repo and path, or publish the lab at the path the article gives.",
+  "Claude did not approve: Required setup is missing from the run steps. reproduce.sh, fix.sh and cleanup.sh use $AWS_REGION under `set -u`, but the article never exports it, so the scripts stop. main.tf uses var.lab_name and var.permissions_boundary, and exporting LAB_NAME doesn't set them for Terraform. An engineer copying  Fix: Add AWS_REGION to the exports. Show how to pass the Terraform variables (for example TF_VAR_lab_name=..., or -var flags) and say whether permissions_boundary is needed.",
+  "Claude did not approve: Unsupported claim: 'Every trace also carries gen_ai.response.id, which matches the request ID in xAI's own request log', plus the xAI console caption (13:35:29, request ID 83dd8ac1\u2026e4a8f7, 'same ID' as the trace above). The lab never prints, reads back or compares gen_ai.response.id: PrintSpans only Fix: Remove the gen_ai.response.id / xAI request-log paragraph and screenshot, or add a lab step that records the response IDs and compares them with xAI's log, and include that output.",
+  "Claude did not approve: Unsupported claim: 'grok-4.7 always reasons; you choose how hard with reasoning_effort (low, medium, high, xhigh)'. The evidence only tests low and high. Nothing shows that medium or xhigh exist, or that the model always reasons. Fix: Say that the lab used reasoning_effort low and high, and drop the unverified list of levels (or cite the xAI docs that list them)."
+ ],
+ "evidence": {
+  "schema": "scan/1",
+  "flags": [],
+  "headline": [
+   {
+    "claim": "20-Token Grok Answer",
+    "number": "20",
+    "noun": "token",
+    "supported": false,
+    "where": "",
+    "basis": "heuristic",
+    "validated": false
+   },
+   {
+    "claim": "186 Output Tokens",
+    "number": "186",
+    "noun": "token",
+    "supported": false,
+    "where": "",
+    "basis": "heuristic",
+    "validated": false
+   }
+  ],
+  "contract": {
+   "passed": true,
+   "results": [
+    {
+     "id": "completion_tokens",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:32"
+    },
+    {
+     "id": "reasoning_tokens",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:33"
+    },
+    {
+     "id": "reasoning_counted_apart",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:34"
+    },
+    {
+     "id": "trace_output_tokens",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "05-fix.log:108"
+    },
+    {
+     "id": "chat_spans_with_usage",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "05-fix.log:109"
+    },
+    {
+     "id": "unseen_output_pct",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:35"
+    },
+    {
+     "id": "billed_usd_per_1000_calls",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:36"
+    },
+    {
+     "id": "recon_match_calls",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:37"
+    },
+    {
+     "id": "span_estimate_usd_per_1000_calls",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:38"
+    },
+    {
+     "id": "calls_failed",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:39"
+    }
+   ]
+  },
+  "failures": [
+   "title claim not found in evidence: 20-Token Grok Answer",
+   "title claim not found in evidence: 186 Output Tokens"
+  ],
+  "passed": false
+ },
+ "scorecard": {
+  "scores": {
+   "technical": {
+    "score": 3,
+    "reasons": [
+     "Core figures reconcile: e.g. fixed-low 90 uncached x $2 + 1,152 cached x $0.50 + 204.2 output x $6 = $1.981/1k, and the span-only estimate (1,242 x $2 + ~16 x $6 = $2.58/1k) matches the reported $2.569 to $2.596 range.",
+     "The claim that every trace's gen_ai.response.id matches xAI's request log goes beyond the evidence: the PrintSpans exporter's filter drops gen_ai.response.id, and only one call is matched by screenshot.",
+     "The 'Try it yourself' path (showmerit/labs/a-20-token-...) does not match LAB_URL (Abhimanyu9988.github.io/labs/track-what-each-grok-call-costs-reasonin), so a reader cannot reproduce it as written.",
+     "The span processor sample has unstated production limits: it is keyed by trace_id (a second LLM call in the same trace overwrites the first), nothing ever clears held spans, and there is no lock."
+    ]
+   },
+   "editorial": {
+    "score": 3,
+    "reasons": [
+     "Clear reader, and a finding the docs don't give: the bill implies a cached-input price of $0.50/M on every call, and the span-only estimate is off in two directions that roughly cancel.",
+     "Honest about sample size and the low/high overlap. That's good.",
+     "The title leads with a single-call cost gap rather than what the reader gains, and the automated check could not validate the title's numbers in the logs.",
+     "'What the trace shows by default' / 'The fix' / 'Before the fix' frames the OpenTelemetry instrumentation as broken rather than as a convention you can extend."
+    ]
+   },
+   "marketing": {
+    "score": 3,
+    "reasons": [
+     "Demand is weak: three cross-provider GitHub issues (13+9, 17+5, 8+3 reactions/comments), none about Grok or xAI, and no Grok-specific issue or Stack Overflow question.",
+     "The headline uses an exact token count readers won't search for. Words like 'Grok reasoning tokens cost' or 'track Grok API cost OpenTelemetry' match the linked issues better.",
+     "Splunk APM fits naturally: the reader opens a trace and sees the cost. A 4 needs a real Grok-user signal."
+    ]
+   }
+  },
+  "blocking": [
+   {
+    "dimension": "editorial",
+    "problem": "The title leads with a single-call cost gap, and the automated check could not find its numbers (20, 186) in the evidence. They appear only in a screenshot of one call, and the title puts a measured cost in the headline.",
+    "evidence": "TITLE: \"A 20-Token Grok Answer Billed 186 Output Tokens: See Why in Splunk APM\"; EVIDENCE REPORT failures: \"title claim not found in evidence: 20-Token Grok Answer\", \"186 Output Tokens\"",
+    "fix": "Retitle around what the reader gains, e.g. \"See Grok's Reasoning Tokens and Billed Cost on Every Trace in Splunk APM\". Keep the 20/166 call in the opening only, and cite the CALL line in log-fixed.txt / 05-fix.log for the 13:35:29 call."
+   },
+   {
+    "dimension": "technical",
+    "problem": "'Every trace also carries gen_ai.response.id, which matches the request ID in xAI's own request log' was not measured. The PrintSpans filter keeps only gen_ai.usage*, gen_ai.request*, gen_ai.response.model, xai.* and lab.*, and only one call is matched, by screenshot.",
+    "evidence": "k8s/20-asker.yaml PrintSpans: k.startswith((\"gen_ai.usage\", \"gen_ai.request\", \"gen_ai.response.model\", \"xai.\", \"lab.\")); post: \"Every trace also carries gen_ai.response.id\"",
+    "fix": "Either add gen_ai.response.id to the SPAN/CALL output and to the Splunk readback and report N of 24 matched, or change the sentence to \"the call below carries gen_ai.response.id, and it matches xAI's request log\"."
+   },
+   {
+    "dimension": "technical",
+    "problem": "The reproduction path in the post doesn't exist under the lab's actual location.",
+    "evidence": "Post: \"cd showmerit/labs/a-20-token-grok-answer-billed-186-output-tokens-see-why-in\" vs LAB_URL .../Abhimanyu9988.github.io/tree/main/labs/track-what-each-grok-call-costs-reasonin",
+    "fix": "Point the clone/cd commands at the published lab: git clone https://github.com/Abhimanyu9988/Abhimanyu9988.github.io && cd labs/track-what-each-grok-call-costs-reasonin."
+   },
+   {
+    "dimension": "technical",
+    "problem": "The post presents the span processor as something to adopt, but leaves out its limits for production. Held spans are keyed by trace_id, so two LLM calls in one trace overwrite each other. Spans whose add() is never called stay in memory until shutdown. There's no lock for concurrent requests.",
+    "evidence": "self.held[span.context.trace_id] = span ... s = self.held.pop(trace_id, None)",
+    "fix": "Add a short 'before you use this in production' paragraph. Key by the chat span's span_id (capture it from the current context during the call), add a lock, and add a timeout that exports held spans unchanged after N seconds. Or note that the reader can instead put both attributes on the parent span they control."
+   },
+   {
+    "dimension": "editorial",
+    "problem": "The framing casts the OpenTelemetry instrumentation as broken, which goes against the house tone. It's a documented convention the reader can extend.",
+    "evidence": "Headings \"What the trace shows by default\", \"The fix: put xAI's own numbers on the chat span\", caption \"Before the fix: 27 output tokens on the span\"",
+    "fix": "Rename to \"What the chat span records\" / \"Enrich the chat span with xAI's reasoning tokens and billed cost\" / \"Before enrichment\". Credit OpenTelemetry's gen_ai.usage.reasoning.output_tokens attribute as what makes this possible."
+   },
+   {
+    "dimension": "technical",
+    "problem": "The brief's open question (does the full usage at list prices explain the bill?) isn't answered with the contract's measurement. recon_match_calls is never reported, and the $0.50/M 'same every time' claim isn't tied to the cache_price log line.",
+    "evidence": "Contract recon_match_calls at 04-reproduce.log:37; post: \"came to $0.50 per million in all 24 calls, the same every time\"",
+    "fix": "State plainly: \"0 of 24 calls matched list prices within 1%, because every call had 1,152 cached tokens\". Then quote the cache_price output (calls, avg, min, max) from both logs as the evidence for $0.50/M."
+   }
+  ],
+  "flags_addressed": [],
+  "claims": [
+   {
+    "text": "grok-4.7 list prices are $2 per million input tokens and $6 per million output tokens",
+    "class": "sourced",
+    "source_ref": "https://docs.x.ai/developers/models"
+   },
+   {
+    "text": "xAI's models page lists only the $2 and $6 prices (no cached-input price)",
+    "class": "sourced",
+    "source_ref": "https://docs.x.ai/developers/models"
+   },
+   {
+    "text": "cost_in_usd_ticks is the billed cost of the request, 10,000,000,000 ticks to the dollar",
+    "class": "sourced",
+    "source_ref": "https://docs.x.ai/developers/cost-tracking"
+   },
+   {
+    "text": "gen_ai.usage.reasoning.output_tokens is the OpenTelemetry GenAI attribute for reasoning tokens",
+    "class": "sourced",
+    "source_ref": "https://opentelemetry.io/docs/specs/semconv/attributes-registry/gen-ai/"
+   },
+   {
+    "text": "For Grok 3, xAI reported reasoning tokens apart from completion_tokens",
+    "class": "sourced",
+    "source_ref": "https://dev.to/maximsaplin/grok-3-api-reasoning-tokens-are-counted-differently-197"
+   },
+   {
+    "text": "grok-4.7 always reasons and reasoning_effort accepts low, medium, high, xhigh",
+    "class": "sourced",
+    "source_ref": "https://docs.x.ai/developers/models"
+   },
+   {
+    "text": "xAI's API speaks the same language as OpenAI's, so the OpenAI instrumentation traces Grok calls",
+    "class": "hypothesis",
+    "source_ref": ""
+   },
+   {
+    "text": "Every trace's gen_ai.response.id matches the request ID in xAI's request log",
+    "class": "hypothesis",
+    "source_ref": ""
+   },
+   {
+    "text": "$0.50 per million is xAI's cached-input price for grok-4.7 in general",
+    "class": "estimate",
+    "source_ref": ""
+   },
+   {
+    "text": "A bigger sample would show that high effort costs more",
+    "class": "hypothesis",
+    "source_ref": ""
+   },
+   {
+    "text": "Other prompts will reason more or less",
+    "class": "hypothesis",
+    "source_ref": ""
+   },
+   {
+    "text": "Change the prompt or the effort and the gap between span estimate and bill moves",
+    "class": "hypothesis",
+    "source_ref": ""
+   },
+   {
+    "text": "Grok most often answered 'The dashboard is most likely double-counting each order.'",
+    "class": "hypothesis",
+    "source_ref": ""
+   },
+   {
+    "text": "Reasoning tokens are billed like any other output",
+    "class": "sourced",
+    "source_ref": "https://docs.x.ai/developers/cost-tracking"
+   }
+  ],
+  "prompt_version": "editor/dce97c8b60"
+ },
+ "brief": {
+  "reader": "Platform or SRE engineer running an app that calls the Grok API (xAI) and watching it with OpenTelemetry in Splunk Observability Cloud",
+  "decision": "Whether the token counts on their GenAI traces are enough to track what each Grok call costs, or whether they need to add reasoning tokens and the billed cost",
+  "question": "Do the token counts on my OpenTelemetry traces match what xAI bills me for Grok's reasoning model?",
+  "takeaway": "Measured on EKS with grok-4.7 at reasoning effort low and high, 6 calls each, alternating: the tokens and billed cost xAI reports per call, what the OpenTelemetry chat span carries, whether list prices reproduce the bill call by call, and how a span processor puts reasoning tokens and the billed cost on that chat span in Splunk APM.",
+  "adds": "xAI's docs say reasoning tokens are billed and that usage reports them; one older post says xAI counts them apart from completion_tokens. No page measures, for grok-4.7, the gap between a trace's output tokens and the billed cost, or shows it in a trace backend.",
+  "open_question": "For grok-4.7 at reasoning effort low and high, 6 calls each, what share of the output xAI bills does the OpenTelemetry chat span's gen_ai.usage.output_tokens leave out, how far is a cost estimate from the span alone from xAI's billed cost_in_usd_ticks, and does the full usage at list prices explain the bill?",
+  "tradeoffs": [
+   "Reasoning effort changes cost and latency, and may change answer quality; the lab doesn't grade answers",
+   "The billed cost is xAI's own cost_in_usd_ticks, not an invoice; cached prompt tokens are printed per call because a cache discount would change it",
+   "One short question, one model, 6 calls per effort; other prompts reason more or less",
+   "The span processor ties the app to xAI's usage shape until the instrumentation reads reasoning tokens itself",
+   "xai.usage.cost_usd is this app's own attribute; gen_ai.usage.reasoning.output_tokens is the OpenTelemetry one"
+  ],
+  "existing_pages": [
+   {
+    "title": "Grok 3 API - Reasoning Tokens are Counted Differently (DEV)",
+    "url": "https://dev.to/maximsaplin/grok-3-api-reasoning-tokens-are-counted-differently-197",
+    "covers": "For Grok 3, xAI reported reasoning tokens in completion_tokens_details but not inside completion_tokens, unlike OpenAI; no measurement of a trace or a bill."
+   },
+   {
+    "title": "Cost tracking (xAI docs)",
+    "url": "https://docs.x.ai/developers/cost-tracking",
+    "covers": "cost_in_usd_ticks in Chat Completions usage is the billed cost of the request; 10,000,000,000 ticks to the dollar."
+   },
+   {
+    "title": "GenAI attributes registry (OpenTelemetry)",
+    "url": "https://opentelemetry.io/docs/specs/semconv/attributes-registry/gen-ai/",
+    "covers": "Defines gen_ai.usage.output_tokens and gen_ai.usage.reasoning.output_tokens."
+   }
+  ],
+  "demand": {
+   "level": "weak",
+   "evidence": "Cross-provider GitHub issues counted on 30 Nov 2026, none about Grok or xAI: https://github.com/vercel/ai/issues/9921 on normalizing token usage across providers (13 reactions, 9 comments), https://github.com/vercel/ai/issues/3932 asking for cost calculation from usage (17 reactions, 5 comments), https://github.com/langchain-ai/langchain/issues/29779 asking to include reasoning tokens in cost calculation (8 reactions, 3 comments). One Grok-specific post, https://dev.to/maximsaplin/grok-3-api-reasoning-tokens-are-counted-differently-197 (Grok 3), reports reasoning counted apart from completion_tokens, with no counts. No Grok- or xAI-specific GitHub issue or Stack Overflow question was found. The topic was requested by Abhi."
+  },
+  "splunk_fit": "natural",
+  "goal_id": "",
+  "measurements": [
+   {
+    "id": "completion_tokens",
+    "what": "average completion_tokens in xAI's usage per call, 6 calls each, efforts alternating: plain-low, plain-high, fixed-low, fixed-high",
+    "kind": "comparison",
+    "unit": "tokens",
+    "accept": {
+     "op": "gt",
+     "value": 0
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "reasoning_tokens",
+    "what": "average completion_tokens_details.reasoning_tokens per call, with min and max printed beside it: plain-low, plain-high, fixed-low, fixed-high",
+    "kind": "comparison",
+    "unit": "tokens",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "reasoning_counted_apart",
+    "what": "1 when, for every call, total_tokens = prompt + completion + reasoning tokens (xAI counts reasoning apart from completion_tokens), 0 when it doesn't: plain-low, plain-high, fixed-low, fixed-high",
+    "kind": "comparison",
+    "unit": "flag",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "trace_output_tokens",
+    "what": "average gen_ai.usage.output_tokens on the instrumentation's chat span, read back from Splunk APM by trace ID: plain-low, plain-high, fixed-low, fixed-high",
+    "kind": "comparison",
+    "unit": "tokens",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "chat_spans_with_usage",
+    "what": "traces in Splunk APM whose chat span carries both gen_ai.usage.reasoning.output_tokens equal to xAI's reasoning_tokens and xai.usage.cost_usd equal to cost_in_usd_ticks / 10,000,000,000 for that call; 0 expected in plain, every answered call in fixed; each attribute also counted apart: plain-low, plain-high, fixed-low, fixed-high",
+    "kind": "count",
+    "unit": "traces",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "unseen_output_pct",
+    "what": "share of billed output the chat span's output_tokens doesn't count: (billed output - span output_tokens) / billed output x 100, billed output = completion + reasoning when counted apart; min and max printed: plain-low, plain-high, fixed-low, fixed-high",
+    "kind": "comparison",
+    "unit": "percent",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "billed_usd_per_1000_calls",
+    "what": "average cost_in_usd_ticks per call / 10,000,000,000 x 1,000 (xAI's billed cost), min and max printed: plain-low, plain-high, fixed-low, fixed-high",
+    "kind": "cost",
+    "unit": "USD per 1,000 calls",
+    "accept": {
+     "op": "gt",
+     "value": 0
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "recon_match_calls",
+    "what": "calls whose billed cost_in_usd_ticks is within 1% of the usage priced at grok-4.7 list prices ($2 input, $6 output per million tokens, reasoning priced as output; uncached input only, since docs.x.ai lists no cached-input price, so a call with cached prompt tokens is flagged and not counted); both tick values printed per call: plain-low, plain-high, fixed-low, fixed-high",
+    "kind": "comparison",
+    "unit": "calls",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "span_estimate_usd_per_1000_calls",
+    "what": "cost estimated from the chat span alone (its input_tokens and output_tokens) at the same list prices, per 1,000 calls: plain-low, plain-high, fixed-low, fixed-high",
+    "kind": "cost",
+    "unit": "USD per 1,000 calls",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "calls_failed",
+    "what": "calls that returned an error, with no client retries: plain-low, plain-high, fixed-low, fixed-high",
+    "kind": "failure",
+    "unit": "calls",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   }
+  ],
+  "verdict": "go",
+  "reasons": [
+   "Abhi asked for a Grok article today",
+   "Serves the Splunk MVP goal: GenAI traces in Splunk APM that carry reasoning tokens and the billed cost",
+   "One change: a span processor that adds two attributes to the chat span, plain vs fixed, at two reasoning efforts",
+   "Demand is cross-provider and modest; no Grok-specific report was found"
+  ],
+  "gate1": {
+   "passed": true,
+   "reasons": []
+  }
+ },
+ "usd": 1.3396
+}
