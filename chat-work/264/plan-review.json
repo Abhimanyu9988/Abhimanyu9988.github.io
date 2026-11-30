@@ -1,14 +1,5 @@
 {
- "round": 2,
- "Editor": [
-  {
-   "problem": "Earlier point 3 is only half fixed. reproduce.sh no longer gates on tool_spans_local or agent_spans_local, but fix.sh still prints HERO_MEASURE tool_spans_in_splunk[plain] and agent_spans_with_totals[plain]. Both are 0 by construction, because agent_span() and tool_span() return nullcontext in plain mode. The contract still lists agent_spans_with_totals as 'plain, fixed' with '0 expected in plain' and min_entities 2, so it reads as a plain/fixed comparison when the plain side could never have been anything else.",
-   "fix": "In fix.sh, print tool_spans_in_splunk and agent_spans_with_totals for fixed only. In the contract, make both fixed-only with min_entities 1, and describe agent_spans_with_totals as a readback showing Splunk APM keeps the app's attributes intact. Keep traces_per_task[plain] from Splunk as the plain before-check, because that one can fail."
-  },
-  {
-   "problem": "The title says 'Every Step and Its Cost in One Splunk APM Trace', which reads as each step's cost being in the trace. In the plan, cost only appears on the invoke_agent root (xai.usage.cost_usd). The chat spans carry tokens, and nothing puts a per-call cost into Splunk. Per-call cost shows up only in the pod's STEP lines, so the readback cannot prove the title's promise.",
-   "fix": "Retitle to match what the readback proves, for example 'Why AI Agents Burn Tokens: Every Step and the Task's Total Cost in One Splunk APM Trace'. If per-step cost has to stay in the title, add a fixed-mode attribute with each call's cost and check it per chat span in splunk_read. That adds a second change to fixed, so say so in the article."
-  }
- ],
+ "round": 3,
+ "Editor": [],
  "Marketing": []
 }
