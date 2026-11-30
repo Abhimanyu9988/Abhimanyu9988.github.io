@@ -1,0 +1,10 @@
+{
+ "run": "46418189309",
+ "issue": 260,
+ "title": "Track What Each Grok Call Costs: Reasoning Tokens and Billed Cost in Splunk APM",
+ "model": "claude-sonnet-5-5",
+ "status": "reproduced_and_fixed",
+ "attempts": 1,
+ "minutes": 22.3,
+ "lab_usd": 0.0
+}
