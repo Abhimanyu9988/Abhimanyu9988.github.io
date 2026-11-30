@@ -1,0 +1,10 @@
+{
+ "run": "46538206367",
+ "issue": 264,
+ "title": "Why AI Agents Burn Tokens: Every Step and the Task's Total Cost in Splunk APM",
+ "model": "claude-sonnet-5-5",
+ "status": "reproduced_and_fixed",
+ "attempts": 1,
+ "minutes": 16.2,
+ "lab_usd": 0.0
+}
