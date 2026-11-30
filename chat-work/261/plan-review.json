@@ -1,10 +1,10 @@
 {
- "round": 2,
+ "round": 3,
  "Editor": [],
  "Marketing": [
   {
-   "problem": "The title is still a label. It is the same changelog-style line with the version first and no pain the reader feels. \"A 20s CPU Spike at 1m and at 10s\" describes a test setup. It gives nobody a reason to click. It also leaves out \"defaultCollectionInterval\", the string engineers search for after the 0.165.0 upgrade. Fixing the burst phase did make the title safe either way, but it does not make it clickable.",
-   "fix": "Replace it with a title that leads with what the reader gets and still holds up whichever way the 1m result falls. Keep \"defaultCollectionInterval\" and \"0.165.0\" in it. For example: \"Upgrading the Splunk OTel Collector Chart to 0.165.0? Here's What a 20-Second CPU Spike Looks Like at 1m and at 10s\". Or: \"Catch Short CPU Spikes in Splunk After the 0.165.0 Chart Upgrade with defaultCollectionInterval\". Credit the chart setting with the answer. Don't call the 1m default a problem, and don't state the conclusion before the run."
+   "problem": "The earlier title point is only half fixed. The title now has \"0.165.0\" and \"defaultCollectionInterval\", but it is still a label: product, version and setting name, a colon, then a fragment. It names no pain the reader feels and gives no reason to click now. It also reads like a changelog line. \"Catch 20s Spikes\" states the conclusion before the run, so the title is not safe whichever way the 1m result falls.",
+   "fix": "Replace the title with one that leads with what the reader gets and holds up either way. Keep \"0.165.0\" and \"defaultCollectionInterval\". Example: \"Upgrading the Splunk OTel Collector Chart to 0.165.0? Here's What a 20-Second CPU Spike Looks Like at 1m and at 10s with defaultCollectionInterval\". Or: \"Catch Short CPU Spikes in Splunk After the 0.165.0 Chart Upgrade with defaultCollectionInterval\". Credit the chart setting with the answer, and don't call the 1m default a problem."
   }
  ]
 }
