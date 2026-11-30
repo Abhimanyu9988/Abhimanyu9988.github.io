@@ -1,0 +1,190 @@
+# The app: one Python pod that asks grok-4.7 the same question 6 times per reasoning effort (low, high, alternating) and traces each
+# call with the official OpenTelemetry OpenAI instrumentation. Traces go to the Splunk OTel Collector agent on its node.
+# MODE (plain or fixed), LAB_RUN and LAB_ENV are filled in by lib.sh. The API key comes from the grok-lab secret.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: asker
+  namespace: demo
+data:
+  ask.py: |
+    # Asks Grok the same question several times per reasoning effort and traces every call with OpenTelemetry.
+    # Inputs (env): MODE plain|fixed, EFFORTS "low high", CALLS (per effort), MODEL, BASE_URL, XAI_API_KEY, LAB_RUN, LAB_ENV,
+    #   OTLP_ENDPOINT (traces go to the Splunk agent on the node; empty = print only, for the free check).
+    # Efforts alternate call by call (low, high, low, high, ...), so anything that drifts over the run hits both alike.
+    # The client never retries (max_retries=0): a failed attempt is counted as a failure, and latency and cost are per attempt.
+    # Output: one "CALL {json}" line per request with the whole usage xAI returned, and one "SPAN {json}" line per span with
+    #   the token attributes the trace carries, so the log shows the response and the trace side by side.
+    # plain: the official OpenTelemetry OpenAI instrumentation (opentelemetry-instrumentation-openai-v2), nothing else.
+    # fixed: the same, plus a span processor that adds two attributes to the instrumentation's own chat span, read from the
+    #   response: gen_ai.usage.reasoning.output_tokens (the OpenTelemetry GenAI attribute) and xai.usage.cost_usd (this
+    #   app's own attribute: xAI's billed cost_in_usd_ticks / 10,000,000,000). The chat span is held until the response is
+    #   back, then exported with both added.
+    # It must never print the API key.
+    import json, os, sys, time
+
+    from openai import OpenAI
+    from opentelemetry import trace
+    from opentelemetry.instrumentation.openai_v2 import OpenAIInstrumentor
+    from opentelemetry.sdk.resources import Resource
+    from opentelemetry.sdk.trace import ReadableSpan, SpanProcessor, SynchronousMultiSpanProcessor, TracerProvider
+    from opentelemetry.sdk.trace.export import BatchSpanProcessor, SimpleSpanProcessor, SpanExporter, SpanExportResult
+
+    MODE = os.environ.get("MODE", "plain")
+    EFFORTS = os.environ.get("EFFORTS", "low high").split()
+    CALLS = int(os.environ.get("CALLS", "6"))
+    MODEL = os.environ.get("MODEL", "grok-4.7")
+    QUESTION = ("A store sold 200 orders today, but its dashboard shows 400. "
+                "In one short sentence, what is the most likely cause?")
+    TICKS_PER_USD = 10_000_000_000          # xAI: cost_in_usd_ticks / 10,000,000,000 = US dollars
+
+    class PrintSpans(SpanExporter):
+        """Prints each finished span's token and cost attributes: what a trace backend receives."""
+        def export(self, spans):
+            for s in spans:
+                attrs = {k: v for k, v in (s.attributes or {}).items() if k.startswith(("gen_ai.usage", "gen_ai.request", "gen_ai.response.model", "xai.", "lab."))}
+                print("SPAN " + json.dumps({"name": s.name, "trace_id": format(s.context.trace_id, "032x"),
+                                            "span_id": format(s.context.span_id, "016x"), "attributes": attrs}), flush=True)
+            return SpanExportResult.SUCCESS
+        def shutdown(self):
+            pass
+
+    class AddUsage(SpanProcessor):
+        """fixed only: holds each chat span until the app has xAI's response, then exports it with the response's reasoning
+        tokens and billed cost added. In plain mode every span passes straight through."""
+        def __init__(self, delegate):
+            self.delegate, self.held = delegate, {}
+        def on_start(self, span, parent_context=None):
+            self.delegate.on_start(span, parent_context=parent_context)
+        def on_end(self, span):
+            if MODE == "fixed" and span.name.startswith("chat"):
+                self.held[span.context.trace_id] = span
+                return
+            self.delegate.on_end(span)
+        def add(self, trace_id, extra):
+            s = self.held.pop(trace_id, None)
+            if s is None:
+                return
+            self.delegate.on_end(ReadableSpan(name=s.name, context=s.context, parent=s.parent, resource=s.resource,
+                                              attributes={**(s.attributes or {}), **extra}, events=s.events, links=s.links,
+                                              kind=s.kind, status=s.status, start_time=s.start_time, end_time=s.end_time,
+                                              instrumentation_scope=s.instrumentation_scope))
+        def shutdown(self):
+            for s in self.held.values():
+                self.delegate.on_end(s)
+            self.held = {}
+            self.delegate.shutdown()
+        def force_flush(self, timeout_millis=30000):
+            return self.delegate.force_flush(timeout_millis)
+
+    provider = TracerProvider(resource=Resource.create({"service.name": "grok-asker",
+                                                        "deployment.environment": os.environ.get("LAB_ENV", "check"),
+                                                        "lab.run": os.environ.get("LAB_RUN", "check")}))
+    exporters = SynchronousMultiSpanProcessor()
+    exporters.add_span_processor(SimpleSpanProcessor(PrintSpans()))
+    endpoint = os.environ.get("OTLP_ENDPOINT", "")
+    if endpoint:
+        from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+        exporters.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=endpoint.rstrip("/") + "/v1/traces")))
+    usage = AddUsage(exporters)
+    provider.add_span_processor(usage)
+    trace.set_tracer_provider(provider)
+    OpenAIInstrumentor().instrument(tracer_provider=provider)
+    tracer = trace.get_tracer("grok-asker")
+
+    client = OpenAI(base_url=os.environ.get("BASE_URL", "https://api.x.ai/v1"), api_key=os.environ["XAI_API_KEY"],
+                    timeout=90, max_retries=0)
+
+    def plain(obj):
+        """A usage part as a plain dict, extra fields included, or {}."""
+        if obj is None:
+            return {}
+        return obj.model_dump() if hasattr(obj, "model_dump") else dict(obj)
+
+    failed = 0
+    for i in range(1, CALLS + 1):
+        for effort in EFFORTS:
+            with tracer.start_as_current_span("ask") as span:
+                span.set_attribute("lab.effort", effort)
+                span.set_attribute("lab.call", i)
+                tid = span.get_span_context().trace_id
+                t0 = time.time()
+                try:
+                    r = client.chat.completions.create(model=MODEL, reasoning_effort=effort,
+                                                       messages=[{"role": "user", "content": QUESTION}])
+                except Exception as e:                         # the run reports it and goes on; the scripts count failures
+                    failed += 1
+                    usage.add(tid, {})
+                    print("ERROR " + json.dumps({"effort": effort, "call": i, "error": f"{type(e).__name__}: {str(e)[:300]}"}), flush=True)
+                    continue
+                ms = round((time.time() - t0) * 1000)
+                u = plain(r.usage)
+                cdet, pdet = u.get("completion_tokens_details") or {}, u.get("prompt_tokens_details") or {}
+                reasoning, ticks = int(cdet.get("reasoning_tokens") or 0), u.get("cost_in_usd_ticks")
+                if MODE == "fixed":
+                    usage.add(tid, {"gen_ai.usage.reasoning.output_tokens": reasoning,
+                                    **({"xai.usage.cost_usd": int(ticks) / TICKS_PER_USD} if ticks is not None else {})})
+                answer = (r.choices[0].message.content or "").strip()
+                print("CALL " + json.dumps({
+                    "mode": MODE, "effort": effort, "call": i, "model": r.model, "ms": ms, "trace_id": format(tid, "032x"),
+                    "prompt_tokens": u.get("prompt_tokens"), "cached_tokens": int(pdet.get("cached_tokens") or 0),
+                    "completion_tokens": u.get("completion_tokens"), "reasoning_tokens": reasoning,
+                    "total_tokens": u.get("total_tokens"), "cost_in_usd_ticks": ticks,
+                    "completion_details": cdet, "prompt_details": pdet,
+                    "answer_chars": len(answer), "answer": answer[:160]}), flush=True)
+
+    provider.force_flush(30_000)
+    provider.shutdown()
+    print(f"DONE mode={MODE} efforts={','.join(EFFORTS)} calls={CALLS} failed={failed}", flush=True)
+    sys.exit(0)
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: asker-MODE
+  namespace: demo
+  labels:
+    app: asker
+spec:
+  restartPolicy: Never
+  containers:
+    - name: asker
+      image: python:3.13-slim
+      command: ["sh", "-c", "pip install --no-cache-dir --disable-pip-version-check -q openai==3.60.0 httpx==0.29.0 opentelemetry-sdk==1.45.2 opentelemetry-exporter-otlp-proto-http==1.45.2 opentelemetry-instrumentation-openai-v2==2.4b0 opentelemetry-util-genai==1.1b0 && python /app/ask.py"]
+      env:
+        - name: MODE
+          value: "MODE"
+        - name: EFFORTS
+          value: "low high"
+        - name: CALLS
+          value: "6"
+        - name: MODEL
+          value: "grok-4.7"
+        - name: LAB_RUN
+          value: "RUN"
+        - name: LAB_ENV
+          value: "LAB_ENV"
+        - name: HOST_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.hostIP
+        - name: OTLP_ENDPOINT
+          value: "http://$(HOST_IP):4318"
+        - name: XAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: grok-lab
+              key: key
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          memory: 512Mi
+      volumeMounts:
+        - name: app
+          mountPath: /app
+  volumes:
+    - name: app
+      configMap:
+        name: asker
