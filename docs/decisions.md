@@ -349,3 +349,10 @@ still passes on a scout's standalone news pick if one is written, and on any wee
 Abhi found the Collector restart article's images "too AI": they were charts drawn from lab numbers. Every article now carries real screenshots
 from every tool it uses, the cover included, taken in his Chrome during or after the run (`docs/chat-article.md` step 7). The same morning,
 an article he had approved never reached ShowMerit, because the publish step lived only in chat memory. It is now step 8.
+
+## 2026-11-29: A capped xAI key for Grok labs
+
+Abhi asked for the next three articles to cover Cursor, Grok Build and Grok Bot. A lab that tests Grok Build or traces Grok API calls needs a model key inside the sandbox, which rule 6 otherwise forbids. The
+exception is narrow: one dedicated key, saved as the `XAI_LAB_API_KEY` secret, with a hard spend cap set in the xAI console, passed into the
+sandbox by name the way the Galileo key is and hidden in logs. It is never the team's own model key, so a misbehaving lab can spend at most
+the cap. Until the secret exists, nothing changes. Abhi approves this change by merging it and saving the secret.
