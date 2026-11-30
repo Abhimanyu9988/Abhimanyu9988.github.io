@@ -1,0 +1,35 @@
+{
+ "round": 1,
+ "Editor": [
+  {
+   "problem": "The title says \"on Every Splunk Trace\" and the takeaway promises what the attributes add in Splunk APM. But fix.sh passes with 3 of 4 fixed traces per effort (`[ \"$rsn\" -ge 3 ] && [ \"$same\" -ge 3 ]`), and the contract's splunk_spans_with_reasoning only needs gt 0. A run that drops one trace per effort would still pass and still carry the word \"Every\".",
+   "fix": "Make the fixed-run gate 4 of 4 per effort, both for having the attribute and for matching xAI's reasoning_tokens. Set the contract to op eq 4 for fixed-low and fixed-high, and have the read-back loop wait for 8 of 8. If you'd rather keep the lenient gate, take \"Every\" out of the title, for example \"Grok Thinks Before It Answers: Put Its Reasoning Tokens and Cost on Your Splunk Traces\"."
+  },
+  {
+   "problem": "The same prompt runs 8 times in a row, so later calls may hit xAI's prompt cache. A cached prompt is billed at a discount, which cost_in_usd_ticks would include. The lab never records prompt_tokens_details.cached_tokens or any other part of the bill. The gap between span_estimate_usd_per_1000_calls and billed_usd_per_1000_calls would then mix two causes: reasoning tokens missing from the span, and the cache discount. The span-only estimate also takes prompt_tokens from xAI's usage, not from the span's gen_ai.usage.input_tokens. And the $2/$6 list prices are hard-coded, not checked against the bill.",
+   "fix": "Add cached_tokens (and any other completion_tokens_details fields) to every CALL line. Add a measurement, reconstructed_usd_per_1000_calls, that prices the full token breakdown (uncached and cached input, completion, reasoning) at the prices used, and check it against cost_in_usd_ticks per call. That shows whether reasoning tokens alone explain the gap. Build the span-only estimate from the span's own input_tokens and output_tokens."
+  },
+  {
+   "problem": "reproduce.sh checks that the plain chat span's output_tokens equals completion_tokens. It never checks whether the plain chat span already carries gen_ai.usage.reasoning.output_tokens. The OpenAI instrumentation may fill that attribute in some versions. If 2.4b0 does, the fix and the story are both wrong. The fixed run also puts both attributes on the app's own `ask` parent span, not on the chat span that the GenAI conventions describe.",
+   "fix": "Add a measurement, chat_span_reasoning_attr_present (plain-low, plain-high, op present), from both the SPAN lines and the Splunk read-back. In fixed mode, put gen_ai.usage.reasoning.output_tokens on the chat span. One way is a span processor, or reading the current chat span in a response hook. If it has to stay on `ask`, the article must say so and show APM queries that select `ask`."
+  },
+  {
+   "problem": "Each figure is an average of 4 calls. Reasoning token counts vary from call to call, and nothing records the spread. All the low-effort calls also run before all the high-effort calls, so any change over time, such as caching or xAI load, lines up with effort. The plan can't tell a real low-vs-high difference from noise. Latency also includes the openai client's hidden retries (max_retries=2), which nothing records.",
+   "fix": "Alternate the efforts call by call (low, high, low, high...). Add min and max next to every average for reasoning_tokens, unseen_output_pct and billed cost. Set max_retries=0, and count any retry as a failure so latency and billing are per attempt. If the high-effort spread overlaps the low-effort spread, raise CALLS to 8."
+  },
+  {
+   "problem": "The brief rates demand as \"strong\" based on three GitHub issues (vercel/ai 9921 and 3932, langchain 29779). They ask about normalizing token usage and calculating cost in general. None mentions Grok, xAI or a trace backend, and the brief gives issue numbers and counts but no URLs a reader could check.",
+   "fix": "Write the full issue URLs into the brief and lower the level to moderate. Alternatively, add a signal specific to xAI or Grok reasoning tokens, such as an issue or forum thread with a link and its reactions or comments. If no such signal exists, say there is none."
+  }
+ ],
+ "Marketing": [
+  {
+   "problem": "The only title option doesn't name the pain this reader searches for. A platform or SRE engineer wants to know what each Grok call costs and whether the trace matches the bill. 'Grok Thinks Before It Answers' is a cute hook, and 'see reasoning tokens' is a feature label. The words 'cost', 'bill', 'OpenTelemetry' and 'Splunk APM' carry the search intent, and the title has only 'Splunk'. 'On Every Splunk Trace' also promises more than 8 calls on one model can show, and it depends on an attribute the reader adds by hand.",
+   "fix": "Replace the title before the run with one that leads with the gain and names the cost problem, with Splunk APM and OpenTelemetry credited with the answer. For example: 'Track What Every Grok Call Costs in Splunk APM: Add Reasoning Tokens and Billed Cost to Your OpenTelemetry Traces'. Drop 'every' unless the lab shows it. Keep any measured gap out of the title."
+  },
+  {
+   "problem": "The brief rates demand 'strong', but the evidence doesn't support that. All three GitHub issues are cross-provider, in vercel/ai and langchain, not Grok, xAI or Splunk. Their reactions are 8, 13 and 17, with 3 to 9 comments each. That is real but modest, and there is no Grok-specific symptom report and no search or Stack Overflow figures.",
+   "fix": "Change demand.level to moderate and score the topic 3. Add Grok- or xAI-specific evidence, such as xAI community threads, GitHub issues on the xAI SDK or the OpenTelemetry GenAI instrumentation about reasoning tokens, or Stack Overflow view counts. A 4 or 5 needs several independent Grok reports of the same symptom."
+  }
+ ]
+}
