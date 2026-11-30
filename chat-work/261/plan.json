@@ -1,0 +1,174 @@
+{
+ "topics": [
+  {
+   "title": "Splunk OTel Collector Chart 0.165.0: 60s Scrapes vs a 20s CPU Spike",
+   "titles": [
+    "Splunk OTel Collector Chart 0.165.0: 60s Scrapes vs a 20s CPU Spike",
+    "Splunk OTel Collector Chart 0.165.0: defaultCollectionInterval 1m vs 10s",
+    "Splunk OTel Collector Chart 0.165.0 Collects Every 1m: A 20s Spike in Splunk",
+    "Splunk OTel Collector Chart 0.165.0: Keep 10s Metrics for Short CPU Spikes"
+   ],
+   "hook": "Splunk OTel Collector chart 0.165.0 collects kubelet, host and cluster metrics every minute instead of every 10 seconds, to send fewer data points. This lab runs a 20-second CPU burst and a pod replacement under both intervals and reads what Splunk shows, next to the container's own CPU counter.",
+   "payoff": "Readers see, run by run, what Splunk shows for a 20 s single-core burst and a replaced pod with the 1m default and with defaultCollectionInterval: 10s: peak container and node CPU against the container's own reading, seconds until each shows up, and data points per minute, so they can decide which metrics to keep at 10s.",
+   "proof": "Effective intervals from the rendered ConfigMaps; the container's own cgroup CPU for each burst; container.cpu.usage, cpu.utilization, k8s.pod.phase and k8s.deployment.available read back from Splunk by SignalFlow for each run's window; two runs per config.",
+   "lab": "EKS 1.34 with two t3.large nodes, Splunk OTel Collector chart 0.165.0 (Splunk OTel Collector 0.165.1) through the proven Prometheus lab's lib.sh, the orders Python pods, one per node. Config default: chart defaults (1m). Config override: defaultCollectionInterval: 10s, the line UPGRADING.md gives. Each run: a 20 s busy loop in orders-a through kubectl exec and orders-b's pod deleted at the same moment.",
+   "sources": [
+    "https://github.com/signalfx/splunk-otel-collector-chart/blob/main/CHANGELOG.md",
+    "https://github.com/signalfx/splunk-otel-collector-chart/blob/main/UPGRADING.md",
+    "https://showmerit.com/abhimanyu/articles/count-every-order-once-with-prometheus-and-opentelemetry/"
+   ],
+   "kind": "problem",
+   "lane": "splunk_observability",
+   "demand_url": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2705",
+   "more_demand": [
+    "https://github.com/signalfx/splunk-otel-collector-chart/issues/1036"
+   ],
+   "signal": "Breaking default change in Splunk OTel Collector chart 0.165.0 (released 19 Nov 2026): chart-generated metrics are collected every 1m instead of 10s on upgrade (CHANGELOG, UPGRADING.md, PR 2705). An older user question asks how to change the chart's metric frequency (issue 1036). No user reports of the new default counted yet.",
+   "picked": true,
+   "brief": {
+    "reader": "Platform or SRE engineer running the Splunk OTel Collector chart on Kubernetes with Splunk Observability Cloud charts and detectors on container and node CPU",
+    "decision": "Whether to take the 0.165.0 default of a 1m collection interval on upgrade, or set defaultCollectionInterval back to 10s for the metrics their alerts depend on",
+    "question": "After upgrading the Splunk OTel Collector chart to 0.165.0, will a short CPU spike or a replaced pod still show up in Splunk, and how fast?",
+    "takeaway": "Measured on EKS with Splunk OTel Collector chart 0.165.0, two runs each with the 1m default and with defaultCollectionInterval: 10s: the effective interval of each receiver, data points per minute per series in Splunk, the peak container and node CPU Splunk shows for a 20 s burst against the container's own reading, and seconds until Splunk shows the burst and a replacement pod.",
+    "adds": "The chart's CHANGELOG and UPGRADING.md say the default moved from 10s to 1m to send fewer data points and show how to keep 10s. No page measures what a 1m interval shows for a short spike or a replaced pod in Splunk, against the container's own CPU counter, next to 10s.",
+    "open_question": "On EKS with Splunk OTel Collector chart 0.165.0, a 20 s single-core burst in one pod and one pod deleted at the same moment, two runs per config: what peak container CPU (container.cpu.usage) and node CPU (cpu.utilization) does Splunk show, how many seconds until Splunk shows the burst and the replacement pod, and how many data points per minute per series arrive, with the 1m default and with defaultCollectionInterval: 10s?",
+    "tradeoffs": [
+     "10s sends about six times the data points of 1m for every chart-generated metric, so the cost the release note saves comes back",
+     "defaultCollectionInterval moves kubelet, host, cluster and self-monitoring metrics together; per-receiver overrides in UPGRADING.md keep 10s only where an alert needs it",
+     "Whether a 1m sample lands inside a 20 s burst depends on where the burst falls in the minute; two runs per config show the spread, not a rate",
+     "Node CPU from the host metrics receiver is averaged over the interval, while container CPU is a recent sample, so the two behave differently at 1m",
+     "One burst length, one pod size, two t3.large nodes, two runs per config"
+    ],
+    "existing_pages": [
+     {
+      "title": "Splunk OTel Collector chart CHANGELOG, 0.165.0",
+      "url": "https://github.com/signalfx/splunk-otel-collector-chart/blob/main/CHANGELOG.md",
+      "covers": "Breaking change: the default collection interval for chart-generated infrastructure, control plane and Collector self-monitoring metrics goes from 10s to 1m, to emit fewer data points."
+     },
+     {
+      "title": "Splunk OTel Collector chart UPGRADING.md, 0.164.0 to 0.165.0",
+      "url": "https://github.com/signalfx/splunk-otel-collector-chart/blob/main/UPGRADING.md",
+      "covers": "Set defaultCollectionInterval: 10s to keep 10-second collection, or override kubelet_stats, host_metrics and Prometheus scrape intervals per receiver."
+     },
+     {
+      "title": "[chart] change default scraping interval to 60s (PR 2705)",
+      "url": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2705",
+      "covers": "The change that sets defaultCollectionInterval to 1m in values.yaml and uses it in the agent and cluster receiver templates."
+     },
+     {
+      "title": "Count Every Order Once With Prometheus and OpenTelemetry Side by Side in Splunk (ShowMerit)",
+      "url": "https://showmerit.com/abhimanyu/articles/count-every-order-once-with-prometheus-and-opentelemetry/",
+      "covers": "The same EKS cluster, chart install and Splunk reads on chart 0.163.1; scrape duplication, not collection intervals."
+     }
+    ],
+    "demand": {
+     "level": "weak",
+     "evidence": "A breaking default in the Splunk OTel Collector chart 0.165.0 (released 19 Nov 2026) that every user meets on upgrade: CHANGELOG and UPGRADING.md entries and PR 2705 (0 reactions, 0 comments, counted 30 Nov 2026). An older user question asks how to change the chart's metric frequency: chart issue 1036 (1 comment). No user reports of the new default counted yet. signalfx/splunk-otel-collector-chart has 160 stars and 185 forks (GitHub API, 30 Nov 2026)."
+    },
+    "splunk_fit": "natural",
+    "goal_id": "",
+    "measurements": [
+     {
+      "id": "collection_interval_s",
+      "what": "effective collection_interval of kubelet_stats in the agent's rendered ConfigMap, in seconds, with host_metrics and the cluster receiver's k8s_cluster printed beside it and checked equal: default-1, default-2, override-1, override-2",
+      "kind": "comparison",
+      "unit": "seconds",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "container_points_per_min",
+      "what": "data points per minute Splunk holds for the burst container's container.cpu.usage series over the 180 s around the burst (SignalFlow count rollup, raw count printed): default-1, default-2, override-1, override-2",
+      "kind": "rate",
+      "unit": "points per minute",
+      "accept": {
+       "op": "gt",
+       "value": 0
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "node_points_per_min",
+      "what": "data points per minute per node Splunk holds for cpu.utilization over the same 180 s (raw count and series printed): default-1, default-2, override-1, override-2",
+      "kind": "rate",
+      "unit": "points per minute",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "pod_burst_cores",
+      "what": "CPU cores the burst container really used during its 20 s busy loop, from its own cgroup cpu.stat usage_usec before and after, divided by the elapsed seconds: default-1, default-2, override-1, override-2",
+      "kind": "comparison",
+      "unit": "cores",
+      "accept": {
+       "op": "gt",
+       "value": 0
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "splunk_peak_container_cores",
+      "what": "highest container.cpu.usage Splunk shows for the burst container from 65 s before to 90 s after the burst start (idle is about 0): default-1, default-2, override-1, override-2",
+      "kind": "comparison",
+      "unit": "cores",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "splunk_peak_node_cpu_pct",
+      "what": "highest cpu.utilization Splunk shows for any of the cluster's nodes from 65 s before to 90 s after the burst start, with the 60 s before as baseline printed: default-1, default-2, override-1, override-2",
+      "kind": "comparison",
+      "unit": "percent",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "seconds_to_burst_in_splunk",
+      "what": "seconds from the burst start until a SignalFlow read first returns container.cpu.usage of 0.5 cores or more for the burst container, polled every 5 s; -1 if not within 150 s: default-1, default-2, override-1, override-2",
+      "kind": "latency",
+      "unit": "seconds",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "seconds_to_new_pod_in_splunk",
+      "what": "seconds from the delete command until a SignalFlow read first returns a k8s.pod.phase point for the replacement pod, polled every 5 s; -1 if not within 150 s: default-1, default-2, override-1, override-2",
+      "kind": "latency",
+      "unit": "seconds",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "splunk_saw_unavailable",
+      "what": "1 if Splunk's k8s.deployment.available for the deleted pod's Deployment reads 0 at any point in the 90 s after the delete, 0 if it never does (kubectl's own seconds to Ready printed beside it): default-1, default-2, override-1, override-2",
+      "kind": "failure",
+      "unit": "flag",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     }
+    ],
+    "verdict": "go",
+    "reasons": [
+     "A breaking default in Splunk's own chart this month that every upgrader meets",
+     "Measures what the release note doesn't: what a 1m interval shows for a short spike and a replaced pod, against the container's own counter",
+     "One setting changes between configs, effective config read back",
+     "Builds on the proven Prometheus lab's cluster, chart and Splunk reads"
+    ]
+   }
+  }
+ ]
+}
