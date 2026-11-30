@@ -1,18 +1,6 @@
 {
- "week": "2026-W48",
+ "week": "2026-W49",
  "target": 3,
- "created": "2026-11-29",
- "topics": [
-  {
-   "issue": 251,
-   "title": "Move the Collector's Sending Queue to Disk: A Restart Mid-Outage, Counted",
-   "state": "queued",
-   "signal": "5 independent reports of this symptom: 49 reactions and comments across 5 GitHub issues",
-   "confirmed": true,
-   "picked": true,
-   "chat": true,
-   "scores": "Marketing 4/5, Editor 3/5",
-   "model": "claude-sonnet-5-5"
-  }
- ]
+ "created": "2026-11-30",
+ "topics": []
 }
