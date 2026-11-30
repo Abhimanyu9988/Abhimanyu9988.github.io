@@ -343,3 +343,9 @@ past week and Friday's what the team did. Both come from chat scheduled tasks as
 Secretary (`cto.deliver_posts`) no longer sends a LinkedIn post for each article, and `smart_post` is gone with it. She
 still passes on a scout's standalone news pick if one is written, and on any weekday (`ARTICLE_DAYS`) with no article by
 10:00 Brussels she says so once.
+
+## 2026-11-30: Real screenshots from every tool, and the ShowMerit step written down
+
+Abhi found the Collector restart article's images "too AI": they were charts drawn from lab numbers. Every article now carries real screenshots
+from every tool it uses, the cover included, taken in his Chrome during or after the run (`docs/chat-article.md` step 7). The same morning,
+an article he had approved never reached ShowMerit, because the publish step lived only in chat memory. It is now step 8.
