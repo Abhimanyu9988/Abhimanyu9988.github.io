@@ -1,31 +1,10 @@
 {
- "round": 1,
- "Editor": [
-  {
-   "problem": "At 1m, whether Splunk shows the 20 s burst depends on where the burst falls relative to the kubelet_stats tick. The kubelet's usageNanoCores is itself a short-window rate, so roughly a third to a half of random start times catch it. Two unphased runs per config will give hit/miss results that come down to luck. If both default runs happen to catch the spike, the title's 'Keep 10s Metrics for Short CPU Spikes' has nothing behind it. If both miss, the article overstates a coin flip as the rule. The brief admits the runs 'show the spread, not a rate', but the title and takeaway still read as a finding.",
-   "fix": "Control the burst's phase instead of adding luck. Before each run, read the timestamp of the latest container.cpu.usage point for orders-a from Splunk. Start default-1 so the whole burst sits between two ticks (for example tick+15 s, ending at tick+35 s), and start default-2 so it straddles a tick (tick-10 s). Do the same in the override runs. Record burst_offset_s from the last tick as a measurement in every run. The article can then show the worst and best case at 1m against the same two cases at 10s."
-  },
-  {
-   "problem": "splunk_peak_node_cpu_pct reads cpu.utilization filtered only by k8s.cluster.name. splunk.sh's signalflow() sums values across every series it returns, so the 'peak' is the sum of both nodes (plus any per-cpu or per-state series), not the highest node. Node B is also busy starting orders-b's replacement at the same moment, so even a per-node max could credit node B's pod start to the burst. The number would not compare like with like against the cgroup reading from node A.",
-   "fix": "Read node CPU for node A only (filter host.name or k8s.node.name = the contents of node-a.txt) with .max() over a single series. Print the series count it returns and gate that it is 1. Print node B separately as a control. Compare node A's peak minus its 60 s baseline with the expected dilution: 1 core of 2 vCPU over the interval, about 50 pp at 10s and about 17 pp at 1m for a 20 s burst."
-  },
-  {
-   "problem": "In override-1, container_points_per_min is diluted by setup. set_config returns once the rollout finishes, fix.sh sleeps 30 s, and run_once sleeps 40 s, so b0 is about 70 s after the 10s agents became ready. The 180 s count window starts at b0-90, so it includes about 20 s of the 1m era and an agent restart gap. That pulls override-1 below 6 points a minute and can trip the 4.5 gate for a reason that has nothing to do with the setting.",
-   "fix": "In fix.sh, wait at least 100 s after set_config before the first run, or start the count window at max(b0-90, rollout_done+15) and divide by the real window length. Print the window start and end next to the raw count."
-  },
-  {
-   "problem": "measure_run and the Evidence Contract are cut off, so the plan does not show how splunk_saw_unavailable, node_points_per_min and the node baseline are computed. With deletion, readiness probe periodSeconds 2 and a pre-pulled venv, orders-b may be unavailable for only a few seconds. The plan does not say what a 0 or 1 here would prove.",
-   "fix": "Add the full measure_run and the complete measurement list to the plan before the run. For splunk_saw_unavailable, also record kubectl's own seconds-unavailable (delete time to the new pod's Ready lastTransitionTime) as ground truth. That way, a 0 from Splunk at 1m can be read as 'gap shorter than the interval' and not as 'no gap'."
-  }
- ],
+ "round": 2,
+ "Editor": [],
  "Marketing": [
   {
-   "problem": "The only title reads like a changelog line. It opens with a version string and \"Keep 10s Metrics\", so it names no pain the reader feels. It also states the conclusion (10s is needed for short spikes) before any run. If 1m shows the burst in both runs, the title is false. If it misses, the title is only a label.",
-   "fix": "Replace it with a title that leads with what the reader gets and holds up either way. Example: \"Upgrading the Splunk OTel Collector Chart to 0.165.0? Here's What a 20-Second CPU Spike Looks Like at 1m and at 10s\". Alternative: \"Catch Short CPU Spikes in Splunk After the 0.165.0 Chart Upgrade with One Line: defaultCollectionInterval\". Keep \"defaultCollectionInterval\" and \"Splunk OTel Collector chart 0.165.0\" in the title because engineers search those strings. Credit the chart setting with the answer, and don't call the 1m default a problem."
-  },
-  {
-   "problem": "Two runs per config with a burst at an arbitrary point in the minute cannot support any claim about short spikes at 1m. The brief admits that whether a 1m sample lands inside the burst depends on where it falls. The 1m result could be a lucky hit or a lucky miss twice, and the title would then promise more than the proof shows.",
-   "fix": "Set the burst start phase on purpose. Run 1 starts the burst just after a kubelet_stats tick. Run 2 starts it just before the next tick. Record the offset from the last tick for every run. Then the article can show the best case and the worst case at 1m beside 10s, and can say so plainly instead of implying a rate."
+   "problem": "The title is still a label. It is the same changelog-style line with the version first and no pain the reader feels. \"A 20s CPU Spike at 1m and at 10s\" describes a test setup. It gives nobody a reason to click. It also leaves out \"defaultCollectionInterval\", the string engineers search for after the 0.165.0 upgrade. Fixing the burst phase did make the title safe either way, but it does not make it clickable.",
+   "fix": "Replace it with a title that leads with what the reader gets and still holds up whichever way the 1m result falls. Keep \"defaultCollectionInterval\" and \"0.165.0\" in it. For example: \"Upgrading the Splunk OTel Collector Chart to 0.165.0? Here's What a 20-Second CPU Spike Looks Like at 1m and at 10s\". Or: \"Catch Short CPU Spikes in Splunk After the 0.165.0 Chart Upgrade with defaultCollectionInterval\". Credit the chart setting with the answer. Don't call the 1m default a problem, and don't state the conclusion before the run."
   }
  ]
 }
