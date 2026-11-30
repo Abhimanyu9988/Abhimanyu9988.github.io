@@ -1,18 +1,5 @@
 {
- "round": 2,
- "Editor": [
-  {
-   "problem": "The title promises \"Billed Cost in Splunk APM\", and the takeaway promises a span processor that puts the billed cost on the chat span in Splunk APM. But fix.sh's gate checks only gen_ai.usage.reasoning.output_tokens. splunk_read writes xai.usage.cost_usd to column 5 of splunk-<mode>.tsv, and nothing ever tests it. A run where the cost attribute is missing or wrong in Splunk (for example, ticks is None, so the attribute is skipped) would still pass as 'fixed' under this title.",
-   "fix": "In fix.sh, for each fixed effort, count the Splunk chat spans whose column 5 equals that call's cost_in_usd_ticks / 1e10 (compare to within 1e-12). Gate on that count equalling asked, and on plain having 0. Emit HERO_MEASURE chat_spans_with_cost[m-e], and add it to the contract as op present with min_entities 4. If you'd rather not gate it, drop 'Billed Cost' from the title."
-  },
-  {
-   "problem": "The earlier cache point is only half fixed. cached_tokens is now on every CALL line, and the span-only estimate uses the span's own tokens, which is good. But in lib.sh, recon = prompt_tokens*$pin + billed_out*$pout prices cached prompt tokens at the full input price. The plan also compares recon with the bill only as an average, not call by call. With the same prompt sent 24 times, any cache hit makes recon differ from the bill for a reason the lab can't name. So 'does the full usage at list prices explain the bill' can't be answered.",
-   "fix": "Add PRICE_CACHED (grok-4.7's cached-input price from docs.x.ai) and price input as (prompt_tokens - cached_tokens)*PRICE_IN + cached_tokens*PRICE_CACHED. Print recon_ticks next to cost_in_usd_ticks on every show_calls line. Emit recon_match_calls[m-e], the number of calls where recon equals billed to within 1%, with op present. If cached_tokens is non-zero anywhere, print which calls."
-  },
-  {
-   "problem": "The brief still names the GitHub issues as 'vercel/ai 9921', 'vercel/ai 3932' and 'langchain 29779', with no URLs. A reader or fact checker can't open them to verify the reaction and comment counts. The earlier fix asked for full URLs. The level is now 'weak', which is honest.",
-   "fix": "Write the full URLs into demand.evidence, such as https://github.com/vercel/ai/issues/9921, https://github.com/vercel/ai/issues/3932, and the full langchain-ai repo path for 29779. Keep the level at weak."
-  }
- ],
+ "round": 3,
+ "Editor": [],
  "Marketing": []
 }
