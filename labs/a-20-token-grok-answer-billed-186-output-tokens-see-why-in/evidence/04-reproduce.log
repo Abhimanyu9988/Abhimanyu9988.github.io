@@ -1,0 +1,54 @@
+$ bash reproduce.sh
+# exit 0 after 124s
+
+== 1. Waiting for the worker node
+ip-10-0-0-12.eu-central-1.compute.internal   <none>
+== 2. Installing the Splunk OTel Collector (chart 0.163.1) as the agent that receives the app's traces
+collector agent ready on 1 node(s)
+== 3. The app: the capped lab key as a Kubernetes secret (never printed), the script, the packages
+pip install --no-cache-dir --disable-pip-version-check -q openai==3.60.0 httpx==0.29.0 opentelemetry-sdk==1.45.2 opentelemetry-exporter-otlp-proto-http==1.45.2 opentelemetry-instrumentation-openai-v2==2.4b0 opentelemetry-util-genai==1.1b0 
+the question, as the script holds it:
+  QUESTION = ("A store sold 200 orders today, but its dashboard shows 400. "
+  "In one short sentence, what is the most likely cause?")
+== 4. Run plain: the OpenTelemetry instrumentation only
+DONE mode=plain efforts=low,high calls=6 failed=0
+plain: 12 calls answered, 24 spans printed, in 54 s including pip install
+plain: per call (xAI usage | the instrumentation's chat span):
+  low #1 3275 ms | prompt 1242 cached 1152 completion 27 reasoning 246 total 1515 | billed ticks 23940000 list-price ticks 18180000 (cached prompt tokens: not priced) | span input 1242 output 27 | answer 140 chars: The dashboard is almost certainly double-counting each order (duplicat
+  high #1 3689 ms | prompt 1242 cached 1152 completion 18 reasoning 420 total 1680 | billed ticks 33840000 list-price ticks 28080000 (cached prompt tokens: not priced) | span input 1242 output 18 | answer 85 chars: The dashboard is most likely double-counting each order due to a data 
+  low #2 1346 ms | prompt 1242 cached 1152 completion 11 reasoning 120 total 1373 | billed ticks 15420000 list-price ticks 9660000 (cached prompt tokens: not priced) | span input 1242 output 11 | answer 56 chars: The dashboard is most likely double-counting each order.
+  high #2 3247 ms | prompt 1242 cached 1152 completion 11 reasoning 342 total 1595 | billed ticks 28740000 list-price ticks 22980000 (cached prompt tokens: not priced) | span input 1242 output 11 | answer 56 chars: The dashboard is most likely double-counting each order.
+  low #3 1885 ms | prompt 1242 cached 1152 completion 21 reasoning 206 total 1469 | billed ticks 21180000 list-price ticks 15420000 (cached prompt tokens: not priced) | span input 1242 output 21 | answer 102 chars: The dashboard is most likely double-counting each order (for example, 
+  high #3 2248 ms | prompt 1242 cached 1152 completion 11 reasoning 257 total 1510 | billed ticks 23640000 list-price ticks 17880000 (cached prompt tokens: not priced) | span input 1242 output 11 | answer 56 chars: The dashboard is most likely double-counting each order.
+  low #4 2439 ms | prompt 1242 cached 1152 completion 11 reasoning 261 total 1514 | billed ticks 23880000 list-price ticks 18120000 (cached prompt tokens: not priced) | span input 1242 output 11 | answer 56 chars: The dashboard is most likely double-counting each order.
+  high #4 4503 ms | prompt 1242 cached 1152 completion 18 reasoning 435 total 1695 | billed ticks 34740000 list-price ticks 28980000 (cached prompt tokens: not priced) | span input 1242 output 18 | answer 83 chars: The dashboard is likely double-counting orders due to a reporting or d
+  low #5 2109 ms | prompt 1242 cached 1152 completion 21 reasoning 205 total 1468 | billed ticks 21120000 list-price ticks 15360000 (cached prompt tokens: not priced) | span input 1242 output 21 | answer 112 chars: The dashboard is almost certainly double-counting each order, usually 
+  high #5 3075 ms | prompt 1242 cached 1152 completion 16 reasoning 284 total 1542 | billed ticks 25560000 list-price ticks 19800000 (cached prompt tokens: not priced) | span input 1242 output 16 | answer 85 chars: Orders are likely being double-counted by a faulty dashboard query or 
+  low #6 1893 ms | prompt 1242 cached 1152 completion 21 reasoning 156 total 1419 | billed ticks 18180000 list-price ticks 12420000 (cached prompt tokens: not priced) | span input 1242 output 21 | answer 112 chars: The dashboard is most likely double-counting each order, such as throu
+  high #6 3034 ms | prompt 1242 cached 1152 completion 11 reasoning 248 total 1501 | billed ticks 23100000 list-price ticks 17340000 (cached prompt tokens: not priced) | span input 1242 output 11 | answer 56 chars: The dashboard is most likely double-counting each order.
+== Figures, plain
+plain-low: 6 calls, completion_tokens avg 18.7, reasoning_tokens avg 199 (min 120, max 261), cached prompt tokens avg 1152, reasoning counted apart 1, chat span output_tokens avg 18.7, chat spans carrying reasoning.output_tokens 0
+plain-low: unseen output 91.2 % (min 88.1, max 96), billed USD per 1,000 calls 2.062 (min 1.542, max 2.394), list-price reconstruction of the full usage 1.486 (within 1% of the bill in 0 of 6 calls; calls with cached prompt tokens: 6), span-only estimate 2.596, median 1893 ms, failed 0
+HERO_MEASURE: completion_tokens[plain-low]=18.7
+HERO_MEASURE: reasoning_tokens[plain-low]=199
+HERO_MEASURE: reasoning_counted_apart[plain-low]=1
+HERO_MEASURE: unseen_output_pct[plain-low]=91.2
+HERO_MEASURE: billed_usd_per_1000_calls[plain-low]=2.062
+HERO_MEASURE: recon_match_calls[plain-low]=0
+HERO_MEASURE: span_estimate_usd_per_1000_calls[plain-low]=2.596
+HERO_MEASURE: calls_failed[plain-low]=0
+plain-high: 6 calls, completion_tokens avg 14.2, reasoning_tokens avg 331 (min 248, max 435), cached prompt tokens avg 1152, reasoning counted apart 1, chat span output_tokens avg 14.2, chat spans carrying reasoning.output_tokens 0
+plain-high: unseen output 95.9 % (min 94.7, max 96.9), billed USD per 1,000 calls 2.827 (min 2.31, max 3.474), list-price reconstruction of the full usage 2.251 (within 1% of the bill in 0 of 6 calls; calls with cached prompt tokens: 6), span-only estimate 2.569, median 3075 ms, failed 0
+HERO_MEASURE: completion_tokens[plain-high]=14.2
+HERO_MEASURE: reasoning_tokens[plain-high]=331
+HERO_MEASURE: reasoning_counted_apart[plain-high]=1
+HERO_MEASURE: unseen_output_pct[plain-high]=95.9
+HERO_MEASURE: billed_usd_per_1000_calls[plain-high]=2.827
+HERO_MEASURE: recon_match_calls[plain-high]=0
+HERO_MEASURE: span_estimate_usd_per_1000_calls[plain-high]=2.569
+HERO_MEASURE: calls_failed[plain-high]=0
+plain: low and high ranges overlap: reasoning tokens 1, billed cost 1 (1 = overlap, so a low-vs-high difference is not shown by these calls)
+plain: cached-input price the bill implies, USD per million tokens (cached calls only): 12 calls, avg 0.5, min 0.5, max 0.5
+plain: prompt_tokens per call: 1242, for a question of 21 words
+HERO_RESULT: reproduced
+
