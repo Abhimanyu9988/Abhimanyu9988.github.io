@@ -4,10 +4,10 @@
  "created": "2026-11-30",
  "topics": [
   {
-   "issue": 260,
-   "title": "Grok Thinks Before It Answers: See Its Reasoning Tokens on Every Splunk Trace",
+   "issue": 261,
+   "title": "Splunk OTel Collector Chart 0.165.0: Keep 10s Metrics for Short CPU Spikes",
    "state": "queued",
-   "signal": "3 independent reports of this symptom: 55 reactions and comments across 3 GitHub issues",
+   "signal": "Breaking default change in Splunk OTel Collector chart 0.165.0 (released 19 Nov 2026): chart-generated metrics are collected every 1m instead of 10s on upgrade (CHANGELOG, UPGRADING.md, PR 2705). An older user question asks how to change the chart's metric frequency (issue 1036). No user reports of the new default counted yet.",
    "confirmed": true,
    "picked": true,
    "chat": true,
