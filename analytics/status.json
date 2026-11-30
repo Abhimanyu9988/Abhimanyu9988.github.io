@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29",
+ "updated": "2026-11-30",
  "team": [
   {
    "role": "Executive Assistant",
@@ -131,6 +131,7 @@
   "Draft: Count Flink Restarts in Splunk With OpenTelemetry: 3 Pod Deletions, 7 Restarts"
  ],
  "published": [
+  "Draft: OpenTelemetry Collector Restarts Mid-Outage: file_storage Kept the Queue",
   "Draft: Batch Processor Deprecated? Size sending_queue in Items Before an Outage",
   "Draft: keep the panel's reasons in the job log before commenting"
  ]
