@@ -1,10 +1,5 @@
 {
- "round": 3,
+ "round": 4,
  "Editor": [],
- "Marketing": [
-  {
-   "problem": "The earlier title point is only half fixed. The title now has \"0.165.0\" and \"defaultCollectionInterval\", but it is still a label: product, version and setting name, a colon, then a fragment. It names no pain the reader feels and gives no reason to click now. It also reads like a changelog line. \"Catch 20s Spikes\" states the conclusion before the run, so the title is not safe whichever way the 1m result falls.",
-   "fix": "Replace the title with one that leads with what the reader gets and holds up either way. Keep \"0.165.0\" and \"defaultCollectionInterval\". Example: \"Upgrading the Splunk OTel Collector Chart to 0.165.0? Here's What a 20-Second CPU Spike Looks Like at 1m and at 10s with defaultCollectionInterval\". Or: \"Catch Short CPU Spikes in Splunk After the 0.165.0 Chart Upgrade with defaultCollectionInterval\". Credit the chart setting with the answer, and don't call the 1m default a problem."
-  }
- ]
+ "Marketing": []
 }
