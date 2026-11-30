@@ -1,23 +1,14 @@
 {
- "round": 1,
+ "round": 2,
  "Editor": [
   {
-   "problem": "The prompt-cache figures mix up three different causes. All 4 tasks send the same question, so from task 2 on even step 1 can be a cache hit left by task 1. The fixed run also starts right after the plain run, while xAI's cache from plain may still be warm. That means cached_input_pct and billed_usd_per_1000_tasks will differ between plain and fixed because of run order, not because of the spans. The takeaway's 'how much of that xAI serves from its prompt cache' would then credit cache hits from repeating one question to resent context, and 'USD per 1,000 tasks' would be scaled up from 4 copies of one question on a warm cache.",
-   "fix": "In run_figures, report cached share separately for step 1 and for steps 2 and later, and separately for task 1 (cold) and tasks 2\u20134. Add a figure cached_of_resent_pct: cached tokens on steps 2+ divided by resent tokens per task. Treat the token, cache and cost figures as one pooled sample of 8 tasks across both modes, and say that fixed changes only the spans. Report billed cost per task for cold task 1 and for warm tasks 2\u20134 instead of one 'per 1,000 tasks' extrapolation. Alternatively, give each task a distinct question with the same tools."
+   "problem": "Earlier point 3 is only half fixed. reproduce.sh no longer gates on tool_spans_local or agent_spans_local, but fix.sh still prints HERO_MEASURE tool_spans_in_splunk[plain] and agent_spans_with_totals[plain]. Both are 0 by construction, because agent_span() and tool_span() return nullcontext in plain mode. The contract still lists agent_spans_with_totals as 'plain, fixed' with '0 expected in plain' and min_entities 2, so it reads as a plain/fixed comparison when the plain side could never have been anything else.",
+   "fix": "In fix.sh, print tool_spans_in_splunk and agent_spans_with_totals for fixed only. In the contract, make both fixed-only with min_entities 1, and describe agent_spans_with_totals as a readback showing Splunk APM keeps the app's attributes intact. Keep traces_per_task[plain] from Splunk as the plain before-check, because that one can fail."
   },
   {
-   "problem": "fix.sh's completeness check compares two different counts. want_chat and per-task $2 count STEP lines, which only successful calls print. Splunk's chat span count also includes the error span the OpenAI instrumentation records for a failed call, and in fixed mode that span sits in the task's trace. One transient xAI error (max_retries=0) gives chat spans = steps + 1, so complete != tasks_n and the result is not_fixed even though the spans worked. That means a paid rerun. The gate also requires every task, while the brief and the header say 'at least 3 of 4 finish'.",
-   "fix": "Print an ERROR count per task, and in splunk_read count chat spans with error status separately. Compare Splunk's successful chat spans against STEP lines and its error chat spans against ERROR lines. Apply the fixed gate (one trace, every chat span present, totals match, tool spans = TOOL lines) to the tasks that finished, require at least 3 of them, and print the excluded tasks."
-  },
-  {
-   "problem": "Two of reproduce.sh's before-checks can never fail. tool_spans_local = 0 and agent_spans_local = 0 hold by construction, because agent_span() and tool_span() return nullcontext in plain mode. The same goes for agent_spans_with_totals[plain] = 0. As evidence they prove nothing.",
-   "fix": "Drop them from the reproduced gate and from the hero measures. Use the before-checks that can fail: one trace ID per model call in the plain STEP lines, and in fix.sh, the plain span names Splunk APM returns (splunk_ops) showing no root linking a task's calls. Label agent_spans_with_totals as a fixed-only readback that checks Splunk keeps the attributes, not as a plain/fixed comparison."
+   "problem": "The title says 'Every Step and Its Cost in One Splunk APM Trace', which reads as each step's cost being in the trace. In the plan, cost only appears on the invoke_agent root (xai.usage.cost_usd). The chat spans carry tokens, and nothing puts a per-call cost into Splunk. Per-call cost shows up only in the pod's STEP lines, so the readback cannot prove the title's promise.",
+   "fix": "Retitle to match what the readback proves, for example 'Why AI Agents Burn Tokens: Every Step and the Task's Total Cost in One Splunk APM Trace'. If per-step cost has to stay in the title, add a fixed-mode attribute with each call's cost and check it per chat span in splunk_read. That adds a second change to fixed, so say so in the article."
   }
  ],
- "Marketing": [
-  {
-   "problem": "The title reads like a label. It names the setup (Grok agent, Splunk APM) but not the pain readers feel or search for: an agent burning tokens and cost on one question. The strong demand evidence is all about token burn and agent cost, and the title has neither word. Engineers who hit that problem would not recognise it as their problem.",
-   "fix": "Retitle around the reader's pain and the gain, crediting OpenTelemetry and Splunk. For example: 'Why One Agent Question Burns So Many Tokens, and How OpenTelemetry and Splunk APM Show Every Step and Its Cost in One Trace'. Keep Grok as a subtitle or in the opening, because the Grok-specific demand evidence is none. Only promise what the measurements will show: per-step token growth, one trace per task, and totals on the root span."
-  }
- ]
+ "Marketing": []
 }
