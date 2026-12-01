@@ -1,0 +1,89 @@
+# The disk work and the node's own counters. One pod on node A (NODE_A is replaced by reproduce.sh), with io.sh, which
+# lib.sh runs through kubectl exec once per run. /proc/diskstats is the kernel's own table for the whole node (it is not
+# per container), the same file the agent's host_metrics disk scraper reads through /hostfs.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: io-script
+  namespace: demo
+data:
+  io.sh: |
+    #!/bin/sh
+    # io.sh DD_SECONDS IDLE_BEFORE IDLE_AFTER. Reads /proc/diskstats, waits IDLE_BEFORE s, writes 4 KiB blocks with
+    # O_DIRECT for DD_SECONDS s (each write goes to the disk, not the page cache), waits IDLE_AFTER s, reads it again.
+    # Prints one IO line: the times, dd's own count of writes, and reads plus writes completed by the node's devices.
+    set -u
+    dd_s=${1:-40}; pre=${2:-20}; post=${3:-30}
+    f=/data/io.bin
+    now() { date +%s.%N | cut -c1-14; }
+    snap() { awk '{print $3, $4 + $8}' /proc/diskstats > "$1"; }      # device, reads completed + writes completed
+    delta() { awk 'NR == FNR {a[$1] = $2; next} ($1 in a) {print $1, $2 - a[$1]}' "$1" "$2"; }
+    # Sums of a delta file: every device line (what the host_metrics disk scraper reports, one series per device and
+    # direction), and only the devices that are not partitions (a name that is another listed name plus a number, as
+    # nvme0n1p1 is to nvme0n1). The busiest of those is the disk the writes went to.
+    sums() { awk '{n[NR] = $1; d[NR] = $2} END {top = -1; for (i = 1; i <= NR; i++) {p = 0
+        for (j = 1; j <= NR; j++) if (j != i && index(n[i], n[j]) == 1 && substr(n[i], length(n[j]) + 1) ~ /^p?[0-9]+$/) p = 1
+        all += d[i]; if (!p) {whole += d[i]; if (d[i] > top) {top = d[i]; disk = n[i]}}}
+      printf "%d %d %s %d\n", all, whole, (disk == "" ? "none" : disk), (top < 0 ? 0 : top)}' "$1"; }
+    mkdir -p /data
+    # O_DIRECT where the filesystem allows it (xfs on EKS); otherwise O_DSYNC, and the mode is printed.
+    if dd if=/dev/zero of="$f" bs=4096 count=256 oflag=direct 2>/dev/null; then mode=direct
+    else dd if=/dev/zero of="$f" bs=4096 count=256 2>/dev/null; mode=dsync; fi
+    sync
+    t0=$(now); snap /tmp/s0
+    sleep "$pre"
+    d0=$(now); snap /tmp/s1
+    end=$(( ${d0%.*} + dd_s )); i=0
+    while [ "$i" -lt 100000 ] && [ "$(date +%s)" -lt "$end" ]; do
+      dd if=/dev/zero of="$f" bs=4096 count=256 oflag="$mode" conv=notrunc 2>/dev/null || break
+      i=$((i + 1))
+    done
+    d1=$(now); snap /tmp/s2
+    sleep "$post"
+    t1=$(now); snap /tmp/s3
+    delta /tmp/s0 /tmp/s3 > /tmp/all; delta /tmp/s0 /tmp/s1 > /tmp/idle; delta /tmp/s1 /tmp/s2 > /tmp/during; delta /tmp/s2 /tmp/s3 > /tmp/after
+    set -- $(sums /tmp/all); all=$1; whole=$2; disk=$3; one=$4
+    set -- $(sums /tmp/idle); idle=$1
+    set -- $(sums /tmp/after); after=$1
+    set -- $(sums /tmp/during); dur_all=$1; dur_whole=$2
+    # node_disk: the busiest non-partition device alone over t0 to t1. idle_all and idle_after_all: every line, in the 20 s
+    # before and the 30 s after the writes, the background I/O that a 10 s point at either window edge can hold.
+    echo "IO t0=$t0 dd_start=$d0 dd_end=$d1 t1=$t1 mode=$mode dd_writes=$((i * 256)) node_all=$all node_whole=$whole disk=$disk node_disk=$one idle_all=$idle idle_after_all=$after during_dd_all=$dur_all during_dd_whole=$dur_whole"
+    echo "IO devices with ops (reads+writes) t0 to t1: $(awk '$2 > 0 {printf "%s:%d ", $1, $2}' /tmp/all)"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: io
+  namespace: demo
+  labels:
+    app: io
+spec:
+  nodeName: NODE_A          # placed directly, as the proven lab places its pods; the CPU request stays at 100m
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: io
+      image: python:3.12-slim
+      command: ["sleep", "7200"]
+      resources:
+        requests:
+          cpu: 100m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+      volumeMounts:
+        - name: data
+          mountPath: /data
+        - name: script
+          mountPath: /io
+  volumes:
+    - name: data
+      emptyDir: {}
+    - name: script
+      configMap:
+        name: io-script
