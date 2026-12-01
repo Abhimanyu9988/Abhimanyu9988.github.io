@@ -1,0 +1,23 @@
+{
+ "round": 1,
+ "Editor": [
+  {
+   "problem": "The title promises \"Moving disk_ops.total Charts and Detectors\", but the plan never builds, moves or fires a detector. It only reads SignalFlow sums over a 90 s window. A detector on disk_ops.total uses a different rollup and threshold than a delta query summed by host.name. That is the part a reader will get wrong, and nothing in the lab would show it.",
+   "fix": "Option 1: in the v164 and v165 runs, create a detector on the release note's query, data('system.disk.operations', rollup='delta').sum(by=['host.name']), filtered to node A, with a threshold that only the 40 s of dd crosses. Record measurement detector_fired[run] (present) and the time from dd_start to the alert. Also run the old disk_ops.total detector in the v164 runs as the baseline. Option 2: drop \"and Detectors\" from the title and the brief's decision, and change the title to \"Moving disk_ops.total Charts\"."
+  },
+  {
+   "problem": "The one-disk comparison does not compare like with like. splunk_one_disk_query_sum is filtered to the single device $disk. one_disk_vs_node_disk_pct divides it by node_whole, which is the sum of every non-partition line in /proc/diskstats. On EKS that includes loop, ram, dm and any second NVMe device. Any I/O on those devices shows up as a gap between Splunk and the node that does not exist. The Evidence Contract also has no node-side count for the one disk, and it leaves out one_disk_vs_node_disk_pct, which lib.sh emits.",
+   "fix": "In io.sh's sums(), also print node_disk=<reads+writes of $disk only> over t0\u2013t1. Emit it as node_disk_ops_one_disk[run] (gt 0, min_entities 4). Compute one_disk_vs_node_disk_pct as (one-disk query sum minus node_disk) / node_disk. Add both to the brief's measurements with min_entities 4. Keep node_whole as a separate measurement."
+  }
+ ],
+ "Marketing": [
+  {
+   "problem": "The only title, \"Splunk OTel Collector 0.165 Upgrade: Moving disk_ops.total Charts and Detectors\", reads like a changelog label. It has no person's voice, doesn't tell the reader what they gain, and gives no reason to click. Nobody searches \"moving charts\". They search \"disk_ops.total\" or \"system.disk.operations\" when a chart goes quiet. The brief offers no better option to pick.",
+   "fix": "Replace the title before the run with one that leads with the gain and uses the searchable metric names. For example: \"Keep Your disk_ops.total Charts and Detectors Working on Splunk OTel Collector 0.165 with system.disk.operations\". Or: \"Upgrading to Splunk OTel Collector 0.165? Rebuild Your disk_ops.total Detectors on system.disk.operations in Minutes\". Only use \"same numbers\" wording if the measurements support it."
+  },
+  {
+   "problem": "The brief frames the story as a product failure: \"disk_ops.total stopped arriving\" and \"sends none\". That puts Splunk and the Collector in the position of lacking something. It would carry into the title and opening. The article should credit the Collector's OpenTelemetry-native system.disk.operations metric with the answer.",
+   "fix": "Reword the question and takeaway as \"0.165 reports disk activity as the OpenTelemetry-native system.disk.operations. Here is how to carry your disk_ops.total charts and detectors over, checked against the node's own /proc/diskstats.\" Treat the 1m default interval and the device-filter need as planning notes in the body. Keep them out of the title and opening."
+  }
+ ]
+}
