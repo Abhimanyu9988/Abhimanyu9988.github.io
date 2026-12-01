@@ -1,0 +1,110 @@
+$ bash fix.sh
+# exit 0 after 186s
+
+== The fix, as the script runs it: a span around each task and each tool call, and the task's totals on the task's span
+      def agent_span():
+          if MODE != "fixed":
+              return contextlib.nullcontext(None)
+          return tracer.start_as_current_span(f"invoke_agent {AGENT}", kind=SpanKind.INTERNAL, attributes={
+              "gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": AGENT, "gen_ai.provider.name": "x_ai",
+              "gen_ai.request.model": MODEL})
+      def tool_span(name, call_id, step):
+          if MODE != "fixed":
+              return contextlib.nullcontext(None)
+          return tracer.start_as_current_span(f"execute_tool {name}", kind=SpanKind.INTERNAL, attributes={
+              "gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": name, "gen_ai.tool.call.id": call_id,
+              "gen_ai.tool.type": "function", "lab.step": step})
+              if aspan is not None:
+                  aspan.set_attribute("gen_ai.usage.input_tokens", tot["prompt"])
+                  aspan.set_attribute("gen_ai.usage.output_tokens", tot["billed_out"])
+                  aspan.set_attribute("gen_ai.usage.cache_read.input_tokens", tot["cached"])
+                  aspan.set_attribute("xai.usage.cost_usd", tot["ticks"] / TICKS_PER_USD)
+== The Splunk agent's trace pipeline, as deployed (nothing in it drops or renames span attributes)
+      traces:
+        exporters:
+        - otlp_http
+        processors:
+        - memory_limiter
+        - k8s_attributes
+        - batch
+        - resource_detection
+        - resource
+        - resource/add_environment
+        receivers:
+        - otlp
+== Run fixed
+DONE mode=fixed tasks=4 effort=low failed=0
+fixed: 4 tasks, 19 model calls, 16 tool calls, 39 spans printed, in 33 s including pip install
+fixed: metrics sent: {"agent.model_calls.ok":19,"agent.usage.cost_usd":0.04768,"agent.usage.tokens.answer":350,"agent.usage.tokens.cached_input":27008,"agent.usage.tokens.input":14115,"agent.usage.tokens.reasoning":641}
+fixed: metrics match the STEP lines: yes
+fixed: per model call, as xAI reported it:
+  (task.step ms | prompt cached new completion reasoning total apart | billed ticks | chat span in/out | tools asked for)
+  1.1 885 | 1471 1152 319 13 32 1516 true | 14840000 | 1471/13 | get_order_count
+  1.2 719 | 1542 1152 390 13 11 1566 true | 15000000 | 1542/13 | get_order_count
+  1.3 854 | 1592 1536 56 11 15 1618 true | 10360000 | 1592/11 | list_recent_deploys
+  1.4 966 | 1779 1536 243 13 41 1833 true | 15780000 | 1779/13 | get_webhook_log
+  1.5 1311 | 4284 1664 2620 43 65 4392 true | 67200000 | 4284/43 | answer
+  2.1 1022 | 1470 1152 318 13 32 1515 true | 14820000 | 1470/13 | get_order_count
+  2.2 878 | 1541 1408 133 13 18 1572 true | 11560000 | 1541/13 | get_order_count
+  2.3 720 | 1598 1536 62 11 18 1627 true | 10660000 | 1598/11 | list_recent_deploys
+  2.4 1053 | 1788 1152 636 13 41 1842 true | 21720000 | 1788/13 | get_webhook_log
+  2.5 1404 | 4293 1664 2629 36 48 4377 true | 65940000 | 4293/36 | answer
+  3.1 988 | 1470 1152 318 25 31 1526 true | 15480000 | 1470/25 | get_order_count,get_order_count
+  3.2 788 | 1574 1408 166 11 21 1606 true | 12280000 | 1574/11 | list_recent_deploys
+  3.3 875 | 1767 1536 231 13 48 1828 true | 15960000 | 1767/13 | get_webhook_log
+  3.4 1757 | 4279 1664 2615 38 64 4381 true | 66740000 | 4279/38 | answer
+  4.1 932 | 1470 1152 318 13 38 1521 true | 15180000 | 1470/13 | get_order_count
+  4.2 786 | 1547 1408 139 13 9 1569 true | 11140000 | 1547/13 | get_order_count
+  4.3 685 | 1595 1536 59 11 18 1624 true | 10600000 | 1595/11 | list_recent_deploys
+  4.4 761 | 1785 1536 249 13 29 1827 true | 15180000 | 1785/13 | get_webhook_log
+  4.5 1607 | 4278 1664 2614 34 62 4374 true | 66360000 | 4278/34 | answer
+fixed: model calls that returned an error, by task: none
+fixed: per task:
+  task 1: 5 model calls, tools get_order_count,get_order_count,list_recent_deploys,get_webhook_log, prompt 10668 (cached 7040), completion 93, reasoning 164, billed USD 0.012318 | answer: The dashboard shows 400 because the 09:12 checkout deploy retries every order webhook once after 2s and the da
+  task 2: 5 model calls, tools get_order_count,get_order_count,list_recent_deploys,get_webhook_log, prompt 10690 (cached 6912), completion 86, reasoning 157, billed USD 0.01247 | answer: The dashboard shows 400 because the 09:12 checkout deploy retries every order webhook once after 2s and the da
+  task 3: 4 model calls, tools get_order_count,get_order_count,list_recent_deploys,get_webhook_log, prompt 9090 (cached 5760), completion 87, reasoning 164, billed USD 0.011046 | answer: The dashboard shows 400 because the 09:12 checkout deploy retries every order webhook once after 2 seconds, an
+  task 4: 5 model calls, tools get_order_count,get_order_count,list_recent_deploys,get_webhook_log, prompt 10675 (cached 7296), completion 84, reasoning 156, billed USD 0.011846 | answer: The dashboard shows 400 because the 09:12 checkout deploy retries every order webhook once, and the dashboard 
+== Figures, fixed
+fixed: 4 tasks (4 answered), model calls per task avg 4.8 (min 4, max 5), 16 tool calls in all, failed calls 0
+fixed: prompt tokens on a task's first call avg 1470.3, on its last call avg 4283.5; last over first avg 2.91 x (min 2.91, max 2.92); new (uncached) prompt tokens per call avg 742.9
+fixed: 58.3 % of the run's prompt tokens were already sent in an earlier call of the same task; xAI billed 65.7 % of prompt tokens as cached; last call's billed cost over first call's avg 4.42 x
+fixed: cached share of prompt tokens on each task's first call 78.4 % (avg 1152 cached tokens; each task's messages start with its own ticket ID), on its later calls 63.6 %; cached tokens on later calls over the context resent from the call before 93.4 %
+fixed: billed USD per task avg 0.0119 (min 0.011, max 0.0125), per 1,000 tasks avg 11.92 (min 11.046, max 12.47); in the app's own spans: 1 trace IDs per task, 16 execute_tool spans, 4 invoke_agent spans
+HERO_MEASURE: model_calls_per_task[fixed]=4.8
+HERO_MEASURE: input_growth_x[fixed]=2.91
+HERO_MEASURE: resent_input_pct[fixed]=58.3
+HERO_MEASURE: cached_input_pct[fixed]=65.7
+HERO_MEASURE: billed_usd_per_1000_tasks[fixed]=11.92
+HERO_MEASURE: calls_failed[fixed]=0
+== Every trace of both runs, read back from Splunk APM by trace ID
+plain: one span as Splunk APM returns it (keys only): ["durationMicros","logs","objectType","operationName","parentId","processTags","serviceName","spanId","splunk","startTime","tags","traceId"]
+plain: Splunk APM holds 19 of 19 trace IDs and 19 of 19 chat spans. Per trace: task, spans, chat, chat with an error, execute_tool, invoke_agent, and the invoke_agent span's input tokens, output tokens, cost
+plain: span names in task 1's first trace, as Splunk APM holds them: chat grok-4.7
+fixed: one span as Splunk APM returns it (keys only): ["durationMicros","logs","objectType","operationName","parentId","processTags","serviceName","spanId","splunk","startTime","tags","traceId"]
+fixed: Splunk APM holds 4 of 4 trace IDs and 19 of 19 chat spans. Per trace: task, spans, chat, chat with an error, execute_tool, invoke_agent, and the invoke_agent span's input tokens, output tokens, cost
+  07ff2f8abd05b997143fe056aed5d329	4	10	5	0	4	1	10675	240	0.011846
+  3b7bcec27948b399c8d8b6be2062ccac	3	9	4	0	4	1	9090	251	0.011046
+  3dac1bc7687e14d864a3cf24fb558f25	1	10	5	0	4	1	10668	257	0.012318
+  7d04b8a633539bd3771f6baca1f438ae	2	10	5	0	4	1	10690	243	0.01247
+fixed: span names in task 1's first trace, as Splunk APM holds them: invoke_agent order-checker > chat grok-4.7 > execute_tool get_order_count > chat grok-4.7 > execute_tool get_order_count > chat grok-4.7 > execute_tool list_recent_deploys > chat grok-4.7 > execute_tool get_webhook_log > chat grok-4.7
+== From Splunk APM
+plain: per task: task, model calls, tool calls, finished, failed calls | in Splunk APM: traces, chat spans, chat spans with an error, execute_tool spans, invoke_agent spans, totals match
+  1	5	4	1	0	5	5	0	0	0	0
+  2	4	4	1	0	4	4	0	0	0	0
+  3	5	4	1	0	5	5	0	0	0	0
+  4	5	4	1	0	5	5	0	0	0	0
+plain: 4 finished tasks (left out of the checks: none); traces per finished task in Splunk APM avg 4.75; tasks with every chat span in Splunk 4 of 4; execute_tool spans in Splunk APM 0 for 16 tool calls; invoke_agent spans carrying the task's exact totals 0
+plain: failed model calls 0, chat spans with an error in Splunk APM 0 (a plain failed call is its own trace and isn't read)
+HERO_MEASURE: traces_per_task[plain]=4.75
+fixed: per task: task, model calls, tool calls, finished, failed calls | in Splunk APM: traces, chat spans, chat spans with an error, execute_tool spans, invoke_agent spans, totals match
+  1	5	4	1	0	1	5	0	4	1	1
+  2	5	4	1	0	1	5	0	4	1	1
+  3	4	4	1	0	1	4	0	4	1	1
+  4	5	4	1	0	1	5	0	4	1	1
+fixed: 4 finished tasks (left out of the checks: none); traces per finished task in Splunk APM avg 1; tasks with every chat span in Splunk 4 of 4; execute_tool spans in Splunk APM 16 for 16 tool calls; invoke_agent spans carrying the task's exact totals 4
+fixed: failed model calls 0, chat spans with an error in Splunk APM 0 (a plain failed call is its own trace and isn't read)
+HERO_MEASURE: traces_per_task[fixed]=1
+HERO_MEASURE: tool_spans_in_splunk[fixed]=16
+HERO_MEASURE: agent_spans_with_totals[fixed]=4
+HERO_RESULT: fixed
+
