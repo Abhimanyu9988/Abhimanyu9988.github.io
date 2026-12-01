@@ -1,0 +1,335 @@
+{
+ "mode": "warn",
+ "decision": "revise",
+ "reasons": [
+  "technical: The tool-call count doesn't fit the call count. A 4-call task can make at most 3 one-at-a-time tool calls before it answers, yet the post says every task made 4 tool calls, and 16 tool calls across 4 tasks. Fix: From the STEP/TOOL lines, name the tasks where one model call asked for two tools at once (for example both get_order_count calls). Add one sentence such as 'In 4-call tasks Grok asked for both order counts in one step, despite the one-tool-at-a-time instruction.' If that isn't what happened, correct the counts.",
+  "editorial: The before-check could not have failed. Without a parent span, every chat span is a root span by definition, so '19 traces for 4 questions' isn't a measured finding. Presenting it as one weakens the post's real results. Fix: Present it as expected behaviour: 'With no span around the loop, each chat call starts its own trace.' Make the measured result the root-span readback, where all 4 invoke_agent spans in Splunk APM carried exactly xAI's token and cost sums, with 16 of 16 execute_tool spans present. Consider renaming 'The fix' to 'Adding the task view', since nothing was broken.",
+  "editorial: The opening leads with the toy agent's answer, which comes from fixed tool data, instead of what the reader gains. The cost finding (the last call is more than half the bill) appears only in the body. Fix: Open with the finding and the payoff. For example: 'One question took Grok 5 calls, and the last one, after a 40-row tool result, cost more than the other four together. Two OpenTelemetry span types put every step, and the task's total, in one Splunk APM trace.' Move the deploy story to 'What I tested'.",
+  "technical: The table and the screenshots show different tasks, and 'that trace' doesn't say which. The table is first-run task 1 ($0.012852). The root-span screenshots come from a second-run task ($0.012318) that has the same 10,668 input tokens. Fix: Label each screenshot with its run and task number (for example 'second run, task N'). State that its prompts match first-run task 1 call for call, but the bill differs because the cached share differs (7,040 vs 6,656 cached).",
+  "outside claim without a known source: xAI reports billed cost as cost_in_usd_ticks"
+ ],
+ "evidence": {
+  "schema": "scan/1",
+  "flags": [],
+  "headline": [],
+  "contract": {
+   "passed": true,
+   "results": [
+    {
+     "id": "model_calls_per_task",
+     "status": "ok",
+     "values": 2,
+     "needed": 2,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:53"
+    },
+    {
+     "id": "traces_per_task",
+     "status": "ok",
+     "values": 2,
+     "needed": 2,
+     "provenance": "corroborated",
+     "where": "05-fix.log:98"
+    },
+    {
+     "id": "tool_spans_in_splunk",
+     "status": "ok",
+     "values": 1,
+     "needed": 1,
+     "provenance": "corroborated",
+     "where": "05-fix.log:107"
+    },
+    {
+     "id": "input_growth_x",
+     "status": "ok",
+     "values": 2,
+     "needed": 2,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:54"
+    },
+    {
+     "id": "resent_input_pct",
+     "status": "ok",
+     "values": 2,
+     "needed": 2,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:55"
+    },
+    {
+     "id": "cached_input_pct",
+     "status": "ok",
+     "values": 2,
+     "needed": 2,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:56"
+    },
+    {
+     "id": "billed_usd_per_1000_tasks",
+     "status": "ok",
+     "values": 2,
+     "needed": 2,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:57"
+    },
+    {
+     "id": "agent_spans_with_totals",
+     "status": "ok",
+     "values": 1,
+     "needed": 1,
+     "provenance": "corroborated",
+     "where": "05-fix.log:108"
+    },
+    {
+     "id": "calls_failed",
+     "status": "ok",
+     "values": 2,
+     "needed": 2,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:58"
+    }
+   ]
+  },
+  "failures": [],
+  "passed": true
+ },
+ "scorecard": {
+  "scores": {
+   "technical": {
+    "score": 4,
+    "reasons": [
+     "Every number I checked against the table adds up. Call 5's 66,780,000 ticks are more than calls 1 to 4 together (61,740,000). The total is 128,520,000 ticks, or $0.012852. The ratio 4,284 / 1,471 is 2.91\u00d7. The five prompts sum to 10,668, the same input total shown on the root-span screenshot.",
+     "The guess about the 1,152 cached tokens on each first call is labelled as a guess and marked untested. The reasoning-token gap on chat spans is explained, along with how the root's output_tokens is built.",
+     "'4 or 5 calls, 4 tool calls' only works if some step asked for two tools at once, and the post never says so. The system prompt says 'Call one tool at a time'.",
+     "Plain mode giving one trace per model call follows from having no parent span. The TL;DR presents it as a measured result, but it could not have come out any other way."
+    ]
+   },
+   "editorial": {
+    "score": 4,
+    "reasons": [
+     "The findings go beyond the docs. The last call cost more than the rest of the task combined. Prompts grew 2.9\u00d7 from first call to last. 58.3% of prompt tokens were resent and 65.7% were cached. Even the first call of a fresh ticket had cached tokens. The post also explains how to sum token attributes without double counting.",
+     "The opening paragraph spends its space on the agent's answer (the 09:12 deploy), which comes from fixed tool data and isn't what the reader came for. The finding only arrives in paragraph 2.",
+     "Some section labels feel templated ('In plain words', 'What you'll see'), and the rhythm is even. The code blocks look like a real session pulled from the lab.",
+     "Trade-offs are honest: small fixed agent, xAI ticks rather than an invoice, one span type to sum, xai.usage.cost_usd is the app's own name. The title delivers what it promises and credits Splunk APM."
+    ]
+   },
+   "marketing": {
+    "score": 4,
+    "reasons": [
+     "The BRIEF links real demand. openai/codex#14593 'Burning tokens very fast' has 307 reactions and 630 comments. anthropics/claude-code#46829 has 341 reactions. langfuse#16077 asks for the task's cost on the root span, which this post shows.",
+     "None of those issues is about Grok, and the title says 'Where an AI Agent's Tokens Go' where readers say 'burning tokens'. It is close to their wording, not a match, so it stays at 4.",
+     "Putting OpenTelemetry GenAI spans in Splunk APM is a natural fit for the platform and SRE reader, not forced."
+    ]
+   }
+  },
+  "blocking": [
+   {
+    "dimension": "technical",
+    "problem": "The tool-call count doesn't fit the call count. A 4-call task can make at most 3 one-at-a-time tool calls before it answers, yet the post says every task made 4 tool calls, and 16 tool calls across 4 tasks.",
+    "evidence": "\"All 8 tasks looked alike: 4 or 5 calls, 4 tool calls\" and \"4 tasks, 4 traces, all 16 tool calls as execute_tool spans\"",
+    "fix": "From the STEP/TOOL lines, name the tasks where one model call asked for two tools at once (for example both get_order_count calls). Add one sentence such as 'In 4-call tasks Grok asked for both order counts in one step, despite the one-tool-at-a-time instruction.' If that isn't what happened, correct the counts."
+   },
+   {
+    "dimension": "editorial",
+    "problem": "The before-check could not have failed. Without a parent span, every chat span is a root span by definition, so '19 traces for 4 questions' isn't a measured finding. Presenting it as one weakens the post's real results.",
+    "evidence": "TL;DR: \"Without them, every model call was its own trace (19 for 4 questions).\"",
+    "fix": "Present it as expected behaviour: 'With no span around the loop, each chat call starts its own trace.' Make the measured result the root-span readback, where all 4 invoke_agent spans in Splunk APM carried exactly xAI's token and cost sums, with 16 of 16 execute_tool spans present. Consider renaming 'The fix' to 'Adding the task view', since nothing was broken."
+   },
+   {
+    "dimension": "editorial",
+    "problem": "The opening leads with the toy agent's answer, which comes from fixed tool data, instead of what the reader gains. The cost finding (the last call is more than half the bill) appears only in the body.",
+    "evidence": "\"I gave a small AI agent one question: ... All 8 of its answers named the same cause: the 09:12 checkout deploy...\"",
+    "fix": "Open with the finding and the payoff. For example: 'One question took Grok 5 calls, and the last one, after a 40-row tool result, cost more than the other four together. Two OpenTelemetry span types put every step, and the task's total, in one Splunk APM trace.' Move the deploy story to 'What I tested'."
+   },
+   {
+    "dimension": "technical",
+    "problem": "The table and the screenshots show different tasks, and 'that trace' doesn't say which. The table is first-run task 1 ($0.012852). The root-span screenshots come from a second-run task ($0.012318) that has the same 10,668 input tokens.",
+    "evidence": "\"Open the last chat span in that trace and you see the jump: 4,284 input tokens\"; table text \"The lab's log puts this task at $0.012852\" vs screenshot \"xai.usage.cost_usd 0.012318\"",
+    "fix": "Label each screenshot with its run and task number (for example 'second run, task N'). State that its prompts match first-run task 1 call for call, but the bill differs because the cached share differs (7,040 vs 6,656 cached)."
+   }
+  ],
+  "flags_addressed": [],
+  "claims": [
+   {
+    "text": "One cause reported in agent tools for 'burning tokens' is the conversation resent on every call with a large tool result joining it",
+    "class": "sourced",
+    "source_ref": "https://github.com/openai/codex/issues/14750"
+   },
+   {
+    "text": "The model keeps no memory between calls; the app sends the whole conversation, including tool results, on each call",
+    "class": "sourced",
+    "source_ref": "https://docs.x.ai/docs/guides/function-calling"
+   },
+   {
+    "text": "xAI reports billed cost as cost_in_usd_ticks",
+    "class": "sourced",
+    "source_ref": "https://docs.x.ai/developers/cost-tracking"
+   },
+   {
+    "text": "The OpenTelemetry GenAI agent conventions define invoke_agent and execute_tool spans",
+    "class": "sourced",
+    "source_ref": "https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/"
+   },
+   {
+    "text": "The 1,152 cached tokens on each fresh task's first call are something xAI places ahead of the messages, such as the tool definitions",
+    "class": "hypothesis",
+    "source_ref": ""
+   },
+   {
+    "text": "Trimming the webhook log is 'the obvious next step' to cut cost",
+    "class": "hypothesis",
+    "source_ref": ""
+   }
+  ],
+  "prompt_version": "editor/dce97c8b60"
+ },
+ "brief": {
+  "reader": "Platform or SRE engineer running an AI agent (an app that lets a model call tools in a loop) against an OpenAI-compatible API such as xAI's Grok, and watching it with OpenTelemetry in Splunk Observability Cloud",
+  "decision": "Whether the auto-instrumented model-call spans are enough to see what one agent task costs and where its tokens go, or whether to add OpenTelemetry agent and tool spans",
+  "question": "Why does my AI agent use so many tokens for one question, and how do I see each step and its cost in one trace?",
+  "takeaway": "Measured on EKS with a grok-4.7 tool-calling agent, 4 tasks per run: how many model calls one question takes, how the input tokens grow step by step because each call resends the whole conversation, how much of that xAI serves from its prompt cache, what a task is billed, and how an invoke_agent span with execute_tool spans turns the separate model-call traces into one trace per task in Splunk APM with the task's total tokens and billed cost on its root span (per-call tokens stay on each chat span).",
+  "adds": "The OpenTelemetry GenAI agent conventions define invoke_agent and execute_tool spans and say invoke_agent may carry the task's usage, and Splunk documents AI Agent Monitoring on GenAI spans. No page measures, for one real agent, how input tokens grow per step, what share of them is resent context and cache hits, and shows the before and after as traces read back from Splunk APM.",
+  "open_question": "For a grok-4.7 agent with three tools, 4 tasks per run, how many model calls and traces does one task produce, by what factor do the input tokens of its last step exceed its first, what share of its input tokens is context resent from earlier steps and what share xAI bills as cached, and does an invoke_agent root span carry the task's exact token and cost totals in Splunk APM?",
+  "tradeoffs": [
+   "The agent, its three tools and its data are small and fixed; real agents call more tools and grow faster or slower",
+   "The model chooses its own steps, so step counts vary task to task; every task's steps are printed",
+   "The billed cost is xAI's own cost_in_usd_ticks, not an invoice; cached prompt tokens are reported by xAI per call",
+   "invoke_agent usage repeats what the chat spans carry, so a dashboard that sums every span double counts; sum one span type",
+   "xai.usage.cost_usd is this app's own attribute; the gen_ai.* names are OpenTelemetry's"
+  ],
+  "existing_pages": [
+   {
+    "title": "Semantic conventions for GenAI agent and framework spans (OpenTelemetry)",
+    "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/",
+    "covers": "Defines the invoke_agent and execute_tool spans, their names and attributes, and that invoke_agent may report the task's input and output tokens."
+   },
+   {
+    "title": "Monitor LLM and Agent Performance With AI Agent Monitoring in Splunk Observability Cloud (Splunk blog)",
+    "url": "https://www.splunk.com/en_us/blog/observability/monitor-llm-and-agent-performance-with-ai-agent-monitoring-in-splunk-observability-cloud.html",
+    "covers": "Introduces AI Agent Monitoring on OpenTelemetry GenAI data in Splunk APM; no per-step token measurement."
+   },
+   {
+    "title": "Monitoring AI Agents with Splunk Observability Cloud (Splunk Community blog)",
+    "url": "https://community.splunk.com/t5/Community-Blog/Monitoring-AI-Agents-with-Splunk-Observability-Cloud/ba-p/761373",
+    "covers": "Walks through a travel-planning agent in Splunk Observability Cloud; no measurement of token growth per step or cache share."
+   },
+   {
+    "title": "Function calling (xAI docs)",
+    "url": "https://docs.x.ai/docs/guides/function-calling",
+    "covers": "How Grok calls tools through the OpenAI-compatible API; the app sends each tool result back with the conversation."
+   }
+  ],
+  "demand": {
+   "level": "strong",
+   "evidence": "Counted on 1 Dec 2026: https://github.com/openai/codex/issues/14593 'Burning tokens very fast' (307 reactions, 630 comments); https://github.com/anthropics/claude-code/issues/46829 on prompt cache changes inflating agent cost (341 reactions, 56 comments); https://github.com/langfuse/langfuse/issues/16077 on an agent trace's root span showing $0.00 instead of the task's cost (13 reactions, 25 comments); https://github.com/openai/codex/issues/14750 tracing usage burn to new uncached prompt growth per turn (2 reactions, 3 comments). None is about Grok. Abhi requested an AI agent observability article."
+  },
+  "splunk_fit": "natural",
+  "goal_id": "",
+  "measurements": [
+   {
+    "id": "model_calls_per_task",
+    "what": "average model calls the agent made per task (min and max printed), 4 tasks per run, every step printed: plain, fixed",
+    "kind": "comparison",
+    "unit": "calls",
+    "accept": {
+     "op": "gt",
+     "value": 1
+    },
+    "min_entities": 2
+   },
+   {
+    "id": "traces_per_task",
+    "what": "average distinct trace IDs one task produced, read back from Splunk APM by trace ID (plain: each model call is its own trace; fixed: one trace): plain, fixed",
+    "kind": "count",
+    "unit": "traces",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 2
+   },
+   {
+    "id": "tool_spans_in_splunk",
+    "what": "execute_tool spans found in Splunk APM in the fixed run's task traces, against the tool calls the app made (both printed): fixed",
+    "kind": "count",
+    "unit": "spans",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 1
+   },
+   {
+    "id": "input_growth_x",
+    "what": "average of prompt_tokens on a task's last model call divided by prompt_tokens on its first, from xAI's usage: plain, fixed",
+    "kind": "comparison",
+    "unit": "ratio",
+    "accept": {
+     "op": "gt",
+     "value": 1
+    },
+    "min_entities": 2
+   },
+   {
+    "id": "resent_input_pct",
+    "what": "share of a task's prompt tokens that were already sent in an earlier call of the same task: sum of each earlier call's prompt_tokens over the task's prompt_tokens x 100: plain, fixed",
+    "kind": "comparison",
+    "unit": "percent",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 2
+   },
+   {
+    "id": "cached_input_pct",
+    "what": "xAI's cached prompt tokens over all prompt tokens, all calls of the run x 100: plain, fixed",
+    "kind": "comparison",
+    "unit": "percent",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 2
+   },
+   {
+    "id": "billed_usd_per_1000_tasks",
+    "what": "average billed cost per task, sum of cost_in_usd_ticks / 10,000,000,000 x 1,000 (min and max printed): plain, fixed",
+    "kind": "cost",
+    "unit": "USD per 1,000 tasks",
+    "accept": {
+     "op": "gt",
+     "value": 0
+    },
+    "min_entities": 2
+   },
+   {
+    "id": "agent_spans_with_totals",
+    "what": "fixed tasks whose invoke_agent span read back from Splunk APM carries gen_ai.usage.input_tokens equal to the task's prompt_tokens, gen_ai.usage.output_tokens equal to its completion plus reasoning tokens, and xai.usage.cost_usd equal to its billed cost: a readback showing Splunk APM keeps the app's attributes intact: fixed",
+    "kind": "count",
+    "unit": "tasks",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 1
+   },
+   {
+    "id": "calls_failed",
+    "what": "model calls that returned an error, with no client retries: plain, fixed",
+    "kind": "failure",
+    "unit": "calls",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 2
+   }
+  ],
+  "verdict": "go",
+  "reasons": [
+   "Abhi asked for an AI agent observability article for 1 Dec",
+   "Serves the Splunk MVP goal: AI agent traces in Splunk APM built on OpenTelemetry GenAI conventions",
+   "One change: an invoke_agent span with execute_tool spans around the same agent, plain vs fixed, same tasks",
+   "Builds on the Grok lab that ran on 30 Nov (same cluster, packages and capped key); new: tools, the agent loop and per-step tokens"
+  ],
+  "gate1": {
+   "passed": true,
+   "reasons": []
+  }
+ },
+ "usd": 1.4547
+}
