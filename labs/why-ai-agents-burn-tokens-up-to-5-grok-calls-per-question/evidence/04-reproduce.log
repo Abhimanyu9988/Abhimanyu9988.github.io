@@ -1,0 +1,61 @@
+$ bash reproduce.sh
+# exit 0 after 110s
+
+== 1. Waiting for the worker node
+ip-10-0-0-241.eu-central-1.compute.internal   <none>
+== 2. Installing the Splunk OTel Collector (chart 0.163.1) as the agent that receives the app's traces
+collector agent ready on 1 node(s)
+== 3. The app: the capped lab key as a Kubernetes secret (never printed), the agent, the packages
+pip install --no-cache-dir --disable-pip-version-check -q openai==3.60.0 httpx==0.29.0 opentelemetry-sdk==1.45.2 opentelemetry-exporter-otlp-proto-http==1.45.2 opentelemetry-instrumentation-openai-v2==2.4b0 opentelemetry-util-genai==1.1b0 
+the question and the agent's instructions, as the script holds them:
+  SYSTEM = ("You are an on-call assistant for an online store. Check the facts with the tools before you answer. "
+  "Call one tool at a time. When you know the cause, answer in one sentence.")
+  QUESTION = "We sold 200 orders today, but the sales dashboard shows 400. Find out why."
+the tools: "get_order_count" = "Orders counted today by one source.";"list_recent_deploys" = "Today's deploys, newest last.";"get_webhook_log" = "Recent order webhook deliveries that update the dashboard.";
+== 4. Run plain: the OpenTelemetry OpenAI instrumentation only
+DONE mode=plain tasks=4 effort=low failed=0
+plain: 4 tasks, 19 model calls, 16 tool calls, 19 spans printed, in 41 s including pip install
+plain: metrics sent: {"agent.model_calls.ok":19,"agent.usage.cost_usd":0.047618,"agent.usage.tokens.answer":342,"agent.usage.tokens.cached_input":27008,"agent.usage.tokens.input":14087,"agent.usage.tokens.reasoning":648}
+plain: metrics match the STEP lines: yes
+plain: per model call, as xAI reported it:
+  (task.step ms | prompt cached new completion reasoning total apart | billed ticks | chat span in/out | tools asked for | trace)
+  1.1 1448 | 1471 1152 319 13 32 1516 true | 14840000 | 1471/13 | get_order_count | 7ae4a9c21e5473e73db20cb77a6db2ad
+  1.2 844 | 1542 1152 390 13 11 1566 true | 15000000 | 1542/13 | get_order_count | 868216f22b4e9c1d11a3be295dc5b2d6
+  1.3 1191 | 1592 1152 440 11 15 1618 true | 16120000 | 1592/11 | list_recent_deploys | 69e065b312181200b53db511819817d2
+  1.4 1018 | 1779 1536 243 13 41 1833 true | 15780000 | 1779/13 | get_webhook_log | e7c26f68a3f494baf6da482bf2e58c58
+  1.5 1464 | 4284 1664 2620 38 63 4385 true | 66780000 | 4284/38 | answer | dfbdde97f439b98f399bcd4e6bf2f121
+  2.1 900 | 1472 1152 320 25 31 1528 true | 15520000 | 1472/25 | get_order_count,get_order_count | 9bdc238539199e7edc80766fe6744183
+  2.2 888 | 1576 1408 168 11 27 1614 true | 12680000 | 1576/11 | list_recent_deploys | a5facb4d7e7ceb8539e8eb13fdc5e5d1
+  2.3 1061 | 1775 1536 239 13 48 1836 true | 16120000 | 1775/13 | get_webhook_log | 427bde40dab98274910274e3957d5679
+  2.4 1512 | 4287 1664 2623 34 61 4382 true | 66480000 | 4287/34 | answer | 178530ee9bc0c5ae2db1396c944c71b1
+  3.1 736 | 1470 1152 318 13 32 1515 true | 14820000 | 1470/13 | get_order_count | 4734219bbc1844c804bee09e70926658
+  3.2 766 | 1541 1408 133 13 9 1563 true | 11020000 | 1541/13 | get_order_count | 4aed5e79b00a8339cd1fb47d4256c049
+  3.3 715 | 1589 1536 53 11 15 1615 true | 10300000 | 1589/11 | list_recent_deploys | 6bb145045c54408845f6e1f2a6ede9e2
+  3.4 1001 | 1776 1536 240 13 35 1824 true | 15360000 | 1776/13 | get_webhook_log | 23673148fb572128827d395639b730ef
+  3.5 1607 | 4275 1664 2611 34 64 4373 true | 66420000 | 4275/34 | answer | 755502e6365cdee3eb95c9feafef3409
+  4.1 842 | 1472 1152 320 13 32 1517 true | 14860000 | 1472/13 | get_order_count | 6426e236d00f936ba953ec9273e51e87
+  4.2 1101 | 1543 1408 135 13 11 1567 true | 11180000 | 1543/13 | get_order_count | 9d0395c58a27af5ae61b1f613508934f
+  4.3 795 | 1593 1536 57 11 15 1619 true | 10380000 | 1593/11 | list_recent_deploys | 6ba616ac52373f24e6c71698a5f8abf9
+  4.4 1170 | 1780 1536 244 13 34 1827 true | 15380000 | 1780/13 | get_webhook_log | b883dae0e73bc5313eb3ab56d80badd5
+  4.5 1784 | 4278 1664 2614 37 72 4387 true | 67140000 | 4278/37 | answer | a3d031da1c9307f16f3d630ca0cb23e8
+plain: model calls that returned an error, by task: none
+plain: per task:
+  task 1: 5 model calls, tools get_order_count,get_order_count,list_recent_deploys,get_webhook_log, prompt 10668 (cached 6656), completion 88, reasoning 162, billed USD 0.012852 | answer: The dashboard shows 400 because the 09:12 checkout deploy retries every order webhook once after 2 seconds, an
+  task 2: 4 model calls, tools get_order_count,get_order_count,list_recent_deploys,get_webhook_log, prompt 9110 (cached 5760), completion 83, reasoning 167, billed USD 0.01108 | answer: The dashboard shows 400 because the 09:12 checkout deploy retries every order webhook once, and the dashboard 
+  task 3: 5 model calls, tools get_order_count,get_order_count,list_recent_deploys,get_webhook_log, prompt 10651 (cached 7296), completion 84, reasoning 155, billed USD 0.011792 | answer: The dashboard shows 400 because the 09:12 checkout deploy retries every order webhook once, and the dashboard 
+  task 4: 5 model calls, tools get_order_count,get_order_count,list_recent_deploys,get_webhook_log, prompt 10666 (cached 7296), completion 87, reasoning 164, billed USD 0.011894 | answer: The dashboard shows 400 because the 09:12 checkout deploy retries every order webhook once after 2 seconds and
+== Figures, plain
+plain: 4 tasks (4 answered), model calls per task avg 4.8 (min 4, max 5), 16 tool calls in all, failed calls 0
+plain: prompt tokens on a task's first call avg 1471.3, on its last call avg 4281; last over first avg 2.91 x (min 2.91, max 2.91); new (uncached) prompt tokens per call avg 741.4
+plain: 58.3 % of the run's prompt tokens were already sent in an earlier call of the same task; xAI billed 65.7 % of prompt tokens as cached; last call's billed cost over first call's avg 4.45 x
+plain: cached share of prompt tokens on each task's first call 78.3 % (avg 1152 cached tokens; each task's messages start with its own ticket ID), on its later calls 63.6 %; cached tokens on later calls over the context resent from the call before 93.4 %
+plain: billed USD per task avg 0.0119 (min 0.0111, max 0.0129), per 1,000 tasks avg 11.9045 (min 11.08, max 12.852); in the app's own spans: 4.75 trace IDs per task, 0 execute_tool spans, 0 invoke_agent spans
+HERO_MEASURE: model_calls_per_task[plain]=4.8
+HERO_MEASURE: input_growth_x[plain]=2.91
+HERO_MEASURE: resent_input_pct[plain]=58.3
+HERO_MEASURE: cached_input_pct[plain]=65.7
+HERO_MEASURE: billed_usd_per_1000_tasks[plain]=11.9045
+HERO_MEASURE: calls_failed[plain]=0
+plain: trace IDs per task from the chat spans: task 1: 5 traces for 5 model calls; task 2: 4 traces for 4 model calls; task 3: 5 traces for 5 model calls; task 4: 5 traces for 5 model calls
+HERO_RESULT: reproduced
+
