@@ -1,0 +1,11 @@
+# The one values file for both chart versions, so the chart version is the only change between the two configs:
+#   chart 0.164.0 = Splunk OTel Collector 0.164.0 (reproduce.sh), chart 0.165.0 = Splunk OTel Collector 0.165.1 (fix.sh).
+# Chart 0.164.0 writes collection_interval: 10s for host_metrics; chart 0.165.0 writes defaultCollectionInterval (1m).
+# This line pins host_metrics to 10s in both, the per-receiver override UPGRADING.md (0.164.0 to 0.165.0) gives, so both
+# agents report disk counters at the same rate. Chart 0.164.0's values schema has no defaultCollectionInterval key, which
+# is why the receiver's own setting is used. Nothing else is set: the signalfx exporter runs with each version's defaults.
+agent:
+  config:
+    receivers:
+      host_metrics:
+        collection_interval: 10s
