@@ -1,0 +1,63 @@
+# The app's pod: Python 3.13 with the pinned packages, running agent.py with telemetry.py and tools.py, from the ConfigMaps in
+# 10-app.yaml, 11-telemetry.yaml and 12-tools.yaml, projected together into /app. The agent answers one on-call question 4 times by letting grok-4.7
+# call three tools in a loop, and every model call is traced by the official OpenTelemetry OpenAI instrumentation. Traces and metrics
+# go to the Splunk OTel Collector agent on its node. MODE (plain or fixed), LAB_RUN and LAB_ENV are filled in by lib.sh. The key comes
+# from the grok-lab secret.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: agent-MODE
+  namespace: demo
+  labels:
+    app: agent
+spec:
+  restartPolicy: Never
+  containers:
+    - name: agent
+      image: python:3.13-slim
+      command: ["sh", "-c", "pip install --no-cache-dir --disable-pip-version-check -q openai==3.60.0 httpx==0.29.0 opentelemetry-sdk==1.45.2 opentelemetry-exporter-otlp-proto-http==1.45.2 opentelemetry-instrumentation-openai-v2==2.4b0 opentelemetry-util-genai==1.1b0 && python /app/agent.py"]
+      env:
+        - name: MODE
+          value: "MODE"
+        - name: TASKS
+          value: "4"
+        - name: MAX_STEPS
+          value: "8"
+        - name: EFFORT
+          value: "low"
+        - name: MODEL
+          value: "grok-4.7"
+        - name: LAB_RUN
+          value: "RUN"
+        - name: LAB_ENV
+          value: "LAB_ENV"
+        - name: HOST_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.hostIP
+        - name: OTLP_ENDPOINT
+          value: "http://$(HOST_IP):4318"
+        - name: XAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: grok-lab
+              key: key
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          memory: 512Mi
+      volumeMounts:
+        - name: app
+          mountPath: /app
+  volumes:
+    - name: app
+      projected:
+        sources:
+          - configMap:
+              name: agent-main
+          - configMap:
+              name: agent-telemetry
+          - configMap:
+              name: agent-tools
