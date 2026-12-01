@@ -62,7 +62,7 @@ xAI also counts reasoning apart from completion tokens: call 1 had 13 completion
 
 The instrumentation gives every model call a `chat` span with its tokens: the per-call view you need. With no span around the loop, each chat call starts its own trace, as you'd expect, so the first run's 4 tasks showed up as 19 traces.
 
-![Splunk APM Trace Analyzer for the order-agent service: four invoke_agent order-checker traces with 9 or 10 spans each , then single-span chat grok-4.7 traces from the first run](https://abhimanyu9988.github.io/assets/posts/see-where-an-ai-agent-s-tokens-go-every-grok-step-in-one/splunk-trace-list.png)
+![Splunk APM Trace Analyzer for the order-agent service: four invoke_agent order-checker traces with 9 or 10 spans each, then single-span chat grok-4.7 traces from the first run](https://abhimanyu9988.github.io/assets/posts/see-where-an-ai-agent-s-tokens-go-every-grok-step-in-one/splunk-trace-list.png)
 
 _Splunk APM: the second run's 4 tasks on top, the first run's single-call traces below._
 
