@@ -1,0 +1,44 @@
+# The agent's three tools with fixed data (tools.py).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-tools
+  namespace: demo
+data:
+  tools.py: |
+    # The agent's three tools: local functions with fixed data, so every task sees the same facts. Imported by agent.py.
+    # get_order_count: database 200, dashboard 400. list_recent_deploys: six deploys, one a checkout webhook retry change at 09:12.
+    # get_webhook_log: each order event after 09:12 delivered twice with the same event_id. TOOLS is the list sent to the model.
+
+    DEPLOYS = [{"time": "07:40", "service": "search", "change": "new ranking weights"},
+               {"time": "08:05", "service": "images", "change": "resize cache size 2 GB"},
+               {"time": "08:31", "service": "cart", "change": "update tax rules for 3 regions"},
+               {"time": "09:12", "service": "checkout", "change": "order webhook now retries every delivery once after 2 s"},
+               {"time": "10:20", "service": "emails", "change": "new receipt template"},
+               {"time": "11:02", "service": "search", "change": "roll back ranking weights"}]
+
+    def webhook_log(limit=40):
+        rows = []
+        for n in range(1, 21):                       # 20 orders after 09:12, each event delivered twice with the same event_id
+            for attempt in (1, 2):
+                rows.append({"time": f"09:{12 + n:02d}:{(attempt - 1) * 2:02d}", "event": "order.created", "event_id": f"evt_{5000 + n}",
+                             "order_id": f"ord_{81000 + n}", "attempt": attempt, "dashboard_counter": "incremented", "status": 200})
+        return rows[:max(1, min(int(limit), 40))]
+
+    def run_tool(name, args):
+        if name == "get_order_count":
+            src = str(args.get("source", "database"))
+            return {"source": src, "date": "today", "orders": 400 if src == "dashboard" else 200}
+        if name == "list_recent_deploys":
+            return {"deploys": DEPLOYS}
+        if name == "get_webhook_log":
+            return {"events": webhook_log(args.get("limit", 40))}
+        return {"error": f"unknown tool {name}"}
+
+    TOOLS = [
+        {"type": "function", "function": {"name": "get_order_count", "description": "Orders counted today by one source.",
+            "parameters": {"type": "object", "properties": {"source": {"type": "string", "enum": ["database", "dashboard"]}}, "required": ["source"]}}},
+        {"type": "function", "function": {"name": "list_recent_deploys", "description": "Today's deploys, newest last.",
+            "parameters": {"type": "object", "properties": {}}}},
+        {"type": "function", "function": {"name": "get_webhook_log", "description": "Recent order webhook deliveries that update the dashboard.",
+            "parameters": {"type": "object", "properties": {"limit": {"type": "integer", "description": "rows, at most 40"}}}}}]
