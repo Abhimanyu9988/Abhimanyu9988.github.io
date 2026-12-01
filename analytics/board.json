@@ -1,33 +1,12 @@
 {
- "updated": "2026-12-01T14:10:58Z",
+ "updated": "2026-12-01T14:29:20Z",
  "columns": {
   "needs": [
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/280",
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/282",
     "kind": "Approve or reject",
     "title": "Splunk OTel Collector 0.165: Keep disk_ops.total Charts, Same Numbers",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/280",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/279",
-    "kind": "Approve or reject",
-    "title": "Splunk OTel Collector 0.165: Move disk_ops.total Charts, Filter by Device",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/279",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/278",
-    "kind": "Approve or reject",
-    "title": "Splunk OTel Collector 0.165: system.disk.operations Matches disk_ops.total",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/278",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/277",
-    "kind": "Approve or reject",
-    "title": "Splunk OTel Collector 0.165: system.disk.operations Matches disk_ops.total",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/277",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/282",
     "where": "Abhimanyu9988.github.io"
    },
    {
