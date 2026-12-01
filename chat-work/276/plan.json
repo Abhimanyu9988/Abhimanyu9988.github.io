@@ -1,0 +1,185 @@
+{
+ "topics": [
+  {
+   "title": "Splunk OTel Collector 0.165: disk_ops.total to system.disk.operations",
+   "titles": [
+    "Splunk OTel Collector 0.165: disk_ops.total to system.disk.operations",
+    "Splunk OTel Collector 0.164 vs 0.165: disk_ops.total and system.disk.operations",
+    "Splunk OTel Collector 0.165 Upgrade: Moving disk_ops.total Charts and Detectors",
+    "Splunk OTel Collector 0.165: system.disk.operations Instead of disk_ops.total"
+   ],
+   "hook": "The Splunk OTel Collector 0.165 stops sending disk_ops.total by default and points to a SignalFlow query on system.disk.operations instead. This lab runs 0.164.0 and 0.165.1 on the same EKS node with the same disk work and reads both metrics back from Splunk next to the node's own kernel counters.",
+   "payoff": "Readers see, run by run, whether disk_ops.total still arrives after the upgrade and how the release note's system.disk.operations query compares with disk_ops.total and with /proc/diskstats, for every device and for the one disk, so they can move a chart or detector with numbers they trust.",
+   "proof": "Agent image and host_metrics interval from the rendered ConfigMaps; node A's /proc/diskstats before and after each run; disk_ops.total and system.disk.operations read back from Splunk by SignalFlow for node A over each run's window; two runs per version.",
+   "lab": "EKS 1.34 with two t3.large nodes, the Splunk OTel Collector chart through the proven Prometheus lab's helm install: chart 0.164.0 (Splunk OTel Collector 0.164.0) then an in-place upgrade to chart 0.165.0 (0.165.1), one values.yaml pinning host_metrics to 10 s. Each run: a pod on node A reads /proc/diskstats, idles 20 s, writes 4 KiB O_DIRECT blocks for 40 s, idles 30 s, reads again.",
+   "sources": [
+    "https://github.com/signalfx/splunk-otel-collector/blob/main/CHANGELOG.md",
+    "https://github.com/signalfx/splunk-otel-collector-chart/blob/main/CHANGELOG.md",
+    "https://showmerit.com/abhimanyu/articles/count-every-order-once-with-prometheus-and-opentelemetry/"
+   ],
+   "kind": "problem",
+   "lane": "splunk_observability",
+   "demand_url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52729",
+   "more_demand": [
+    "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52847"
+   ],
+   "signal": "Breaking default in the Splunk OTel Collector 0.165 (chart 0.165.0, released 19 Nov 2026): the signalfx exporter no longer produces disk_ops.total and disk_ops.pending; the CHANGELOG gives a system.disk.operations SignalFlow query instead (contrib PR 52729). Contrib 0.166.0 continues the move (PR 52847). No user reports counted yet.",
+   "picked": true,
+   "brief": {
+    "reader": "Platform or SRE engineer running the Splunk OTel Collector (host or chart) with Splunk Observability Cloud charts or detectors on disk_ops.total",
+    "decision": "How to move disk_ops.total charts and detectors before or after upgrading to the Splunk OTel Collector 0.165, and whether the release note's system.disk.operations query gives the same numbers",
+    "question": "disk_ops.total stopped arriving after the Splunk OTel Collector 0.165 upgrade. Does data('system.disk.operations', rollup='delta').sum(by=['host.name']) give the same numbers?",
+    "takeaway": "Measured on one EKS node with the same disk work and the same 10 s host metrics interval, two runs per version: Splunk OTel Collector 0.164.0 sends disk_ops.total and 0.165.1 sends none, and how the release note's system.disk.operations query, summed over each run's window, compares with disk_ops.total and with the node's own /proc/diskstats counters, for every device and for the one disk.",
+    "adds": "The Splunk OTel Collector CHANGELOG and contrib PR 52729 say disk_ops.total is no longer produced by default and give the replacement query. No page runs both versions on one node and checks the replacement's numbers against disk_ops.total and the kernel's own counters, or shows which devices feed the sum.",
+    "open_question": "On one EKS node with the same 40 s of O_DIRECT writes and host_metrics at 10 s, two runs per version: how many disk_ops.total points does Splunk hold for the node with Splunk OTel Collector 0.164.0 and with 0.165.1, and how far is the release note's system.disk.operations query, summed over the same window, from disk_ops.total and from the node's /proc/diskstats reads plus writes, for every device and for the one disk?",
+    "tradeoffs": [
+     "The release note's query sums every device series the scraper reports, partitions too if listed, so one disk may need a device filter",
+     "Pinning host_metrics to 10 s keeps the version the only change; chart 0.165.0 alone would collect every 1m (its new defaultCollectionInterval)",
+     "disk_ops.pending moves too (system.disk.pending_operations through include_metrics); this lab measures operations only",
+     "Contrib 0.166.0 also stops system.disk.operations.total by default",
+     "One node, one write pattern, two runs per version"
+    ],
+    "existing_pages": [
+     {
+      "title": "Splunk OTel Collector CHANGELOG, v0.165.0",
+      "url": "https://github.com/signalfx/splunk-otel-collector/blob/main/CHANGELOG.md",
+      "covers": "Breaking change from contrib: the signalfx exporter no longer produces disk_ops.total and disk_ops.pending by default; use data('system.disk.operations', rollup='delta').sum(by=['host.name']) and system.disk.pending_operations through include_metrics."
+     },
+     {
+      "title": "Splunk OTel Collector chart CHANGELOG, 0.165.0",
+      "url": "https://github.com/signalfx/splunk-otel-collector-chart/blob/main/CHANGELOG.md",
+      "covers": "Chart 0.165.0 (19 Nov 2026) ships Splunk OTel Collector 0.165.1 and moves the default collection interval to 1m."
+     },
+     {
+      "title": "signalfx exporter: stop producing disk_ops metrics by default (contrib PR 52729)",
+      "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52729",
+      "covers": "Removes the disk_ops.total translation rule and the disk_ops.pending rename from the default translation rules."
+     },
+     {
+      "title": "Count Every Order Once With Prometheus and OpenTelemetry Side by Side in Splunk (ShowMerit)",
+      "url": "https://showmerit.com/abhimanyu/articles/count-every-order-once-with-prometheus-and-opentelemetry/",
+      "covers": "The same EKS cluster, chart install and SignalFlow reads on chart 0.163.1; Prometheus scrape duplication, not disk metrics."
+     }
+    ],
+    "demand": {
+     "level": "weak",
+     "evidence": "Breaking default in the Splunk OTel Collector 0.165 (chart 0.165.0, 19 Nov 2026) met by every upgrader with a disk_ops.total chart or detector: CHANGELOG, contrib PR 52729. Contrib 0.166.0 continues it (PR 52847). No user reports counted yet. signalfx/splunk-otel-collector 248 stars, signalfx/splunk-otel-collector-chart 160 stars (GitHub API, 30 Nov 2026)."
+    },
+    "splunk_fit": "natural",
+    "goal_id": "",
+    "measurements": [
+     {
+      "id": "agent_version_minor",
+      "what": "minor version of the agent image the DaemonSet runs: v164-1, v164-2, v165-1, v165-2",
+      "kind": "comparison",
+      "unit": "version",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "host_metrics_interval_s",
+      "what": "host_metrics collection_interval in the agent's rendered ConfigMap (pinned to 10 s in both)",
+      "kind": "comparison",
+      "unit": "seconds",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "node_disk_ops_all_lines",
+      "what": "reads plus writes completed on node A over the run's 90 s window, every line of /proc/diskstats (every device the host metrics disk scraper reports, partitions included)",
+      "kind": "comparison",
+      "unit": "operations",
+      "accept": {
+       "op": "gt",
+       "value": 0
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "node_disk_ops_whole_disks",
+      "what": "the same node counters, devices that are not partitions only",
+      "kind": "comparison",
+      "unit": "operations",
+      "accept": {
+       "op": "gt",
+       "value": 0
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "splunk_disk_ops_total_points",
+      "what": "disk_ops.total points Splunk holds for node A (k8s.node.name) in the run's window",
+      "kind": "comparison",
+      "unit": "points",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "splunk_disk_ops_total_sum",
+      "what": "sum of disk_ops.total for node A over the window (rollup sum), in the runs where it has points",
+      "kind": "comparison",
+      "unit": "operations",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 2
+     },
+     {
+      "id": "splunk_system_disk_operations_sum",
+      "what": "the release note's query for node A, data('system.disk.operations', rollup='delta').sum(by=['host.name']), summed over the same window",
+      "kind": "comparison",
+      "unit": "operations",
+      "accept": {
+       "op": "gt",
+       "value": 0
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "splunk_one_disk_query_sum",
+      "what": "the same query kept to the one disk the writes went to (filter device), summed over the window",
+      "kind": "comparison",
+      "unit": "operations",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "replacement_vs_node_pct",
+      "what": "(release-note query sum minus node counters on every line) divided by the node counters, percent",
+      "kind": "comparison",
+      "unit": "percent",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "old_vs_replacement_pct",
+      "what": "(disk_ops.total sum minus release-note query sum) divided by the query sum, percent, same 0.164 agent, node and window",
+      "kind": "comparison",
+      "unit": "percent",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 2
+     }
+    ],
+    "verdict": "go",
+    "reasons": [
+     "A breaking default in Splunk's own Collector this month that every upgrader with a disk_ops.total chart or detector meets",
+     "Measures what the release note doesn't: whether the replacement query gives the old numbers, checked against the node's own counters",
+     "The chart version is the only change: one values.yaml, host_metrics pinned to 10 s, effective config read back",
+     "Builds on the proven Prometheus lab's cluster, chart install and SignalFlow reads"
+    ]
+   }
+  }
+ ]
+}
