@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T16:24:55Z",
+ "updated": "2026-12-01T20:05:40Z",
  "columns": {
   "needs": [
    {
@@ -15,6 +15,13 @@
     "title": "Count Flink Restarts in Splunk With OpenTelemetry: 3 Pod Deletions, 7 Restarts",
     "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/215",
     "where": "Abhimanyu9988.github.io"
+   },
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53826",
+    "kind": "Review",
+    "title": "Update core dependencies",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53826",
+    "where": "opentelemetry-collector-contrib"
    },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/128",
