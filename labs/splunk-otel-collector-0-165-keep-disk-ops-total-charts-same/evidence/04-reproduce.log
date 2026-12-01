@@ -1,0 +1,79 @@
+$ bash reproduce.sh
+# exit 0 after 415s
+
+== 1. Waiting for 2 worker nodes
+node A (the disk work): ip-10-0-0-186.eu-central-1.compute.internal; nodes: ip-10-0-0-186.eu-central-1.compute.internal ip-10-0-1-157.eu-central-1.compute.internal
+== 2. Splunk OTel Collector chart 0.164.0 with values.yaml
+chart splunk-otel-collector-0.164.0: agent image quay.io/signalfx/splunk-otel-collector:0.164.0 ready on 2 nodes
+  config-agent-0.164.0.yaml: host_metrics collection_interval 10s; scrapers: cpu: disk: filesystem: load: memory: network: paging: processes: 
+  config-agent-0.164.0.yaml signalfx exporter: access_token: api_url: correlation: ingest_url: root_path: sync_host_metadata: 
+== 3. The io pod on node A
+io pod on ip-10-0-0-186.eu-central-1.compute.internal; devices in /proc/diskstats: nvme0n1 nvme0n1p1 nvme0n1p127 nvme0n1p128 loop0 loop1 loop2 loop3 loop4 loop5 loop6 loop7 
+  disk_ops.total for node A in Splunk after 22s (2 points since the agent started)
+== Run v164-1
+v164-1 (agent 0.164): window 1796131811.267 to 1796131901.225, dd direct from 1796131831.274 to 1796131871.218, 37376 writes
+== Run v164-2
+v164-2 (agent 0.164): window 1796131902.931 to 1796131992.126, dd direct from 1796131922.937 to 1796131962.122, 35840 writes
+== Run v164-3
+v164-3 (agent 0.164): window 1796131994.048 to 1796132084.149, dd direct from 1796132014.054 to 1796132054.142, 41728 writes
+== 4. The runs in Splunk
+== v164-1 in Splunk, node A, 1796131811 to 1796131901 (90s), agent 0.164, host_metrics 10s
+  node A /proc/diskstats reads+writes: 75118 on every device line, 37559 on non-partition devices, 37559 on nvme0n1 alone; background: 270 in the 20 s before dd, 32 in the 30 s after; dd wrote 37376 blocks (direct)
+  disk_ops.total: 9 points over 1 series, sum 75640
+  system.disk.operations delta .sum(by=['host.name']): 9 points over 8 series (device x direction), sum 75640; device nvme0n1 only: 37820
+  compared, percent: query vs node every line 0.7; one-disk query vs node nvme0n1 0.7; disk_ops.total vs query 0.0
+HERO_MEASURE: agent_version_minor[v164-1]=164
+HERO_MEASURE: host_metrics_interval_s[v164-1]=10
+HERO_MEASURE: dd_writes[v164-1]=37376
+HERO_MEASURE: node_disk_ops_all_lines[v164-1]=75118
+HERO_MEASURE: node_disk_ops_whole_disks[v164-1]=37559
+HERO_MEASURE: node_disk_ops_one_disk[v164-1]=37559
+HERO_MEASURE: splunk_disk_ops_total_points[v164-1]=9
+HERO_MEASURE: splunk_system_disk_operations_sum[v164-1]=75640
+HERO_MEASURE: splunk_system_disk_operations_series[v164-1]=8
+HERO_MEASURE: splunk_one_disk_query_sum[v164-1]=37820
+HERO_MEASURE: splunk_disk_ops_total_sum[v164-1]=75640
+HERO_MEASURE: replacement_vs_node_pct[v164-1]=0.7
+HERO_MEASURE: one_disk_vs_node_disk_pct[v164-1]=0.7
+HERO_MEASURE: old_vs_replacement_pct[v164-1]=0.0
+== v164-2 in Splunk, node A, 1796131902 to 1796131992 (90s), agent 0.164, host_metrics 10s
+  node A /proc/diskstats reads+writes: 71754 on every device line, 35877 on non-partition devices, 35877 on nvme0n1 alone; background: 30 in the 20 s before dd, 20 in the 30 s after; dd wrote 35840 blocks (direct)
+  disk_ops.total: 9 points over 1 series, sum 72268
+  system.disk.operations delta .sum(by=['host.name']): 9 points over 8 series (device x direction), sum 72268; device nvme0n1 only: 36134
+  compared, percent: query vs node every line 0.7; one-disk query vs node nvme0n1 0.7; disk_ops.total vs query 0.0
+HERO_MEASURE: agent_version_minor[v164-2]=164
+HERO_MEASURE: host_metrics_interval_s[v164-2]=10
+HERO_MEASURE: dd_writes[v164-2]=35840
+HERO_MEASURE: node_disk_ops_all_lines[v164-2]=71754
+HERO_MEASURE: node_disk_ops_whole_disks[v164-2]=35877
+HERO_MEASURE: node_disk_ops_one_disk[v164-2]=35877
+HERO_MEASURE: splunk_disk_ops_total_points[v164-2]=9
+HERO_MEASURE: splunk_system_disk_operations_sum[v164-2]=72268
+HERO_MEASURE: splunk_system_disk_operations_series[v164-2]=8
+HERO_MEASURE: splunk_one_disk_query_sum[v164-2]=36134
+HERO_MEASURE: splunk_disk_ops_total_sum[v164-2]=72268
+HERO_MEASURE: replacement_vs_node_pct[v164-2]=0.7
+HERO_MEASURE: one_disk_vs_node_disk_pct[v164-2]=0.7
+HERO_MEASURE: old_vs_replacement_pct[v164-2]=0.0
+== v164-3 in Splunk, node A, 1796131994 to 1796132084 (90s), agent 0.164, host_metrics 10s
+  node A /proc/diskstats reads+writes: 83622 on every device line, 41811 on non-partition devices, 41811 on nvme0n1 alone; background: 36 in the 20 s before dd, 18 in the 30 s after; dd wrote 41728 blocks (direct)
+  disk_ops.total: 9 points over 1 series, sum 84148
+  system.disk.operations delta .sum(by=['host.name']): 9 points over 8 series (device x direction), sum 84148; device nvme0n1 only: 42074
+  compared, percent: query vs node every line 0.6; one-disk query vs node nvme0n1 0.6; disk_ops.total vs query 0.0
+HERO_MEASURE: agent_version_minor[v164-3]=164
+HERO_MEASURE: host_metrics_interval_s[v164-3]=10
+HERO_MEASURE: dd_writes[v164-3]=41728
+HERO_MEASURE: node_disk_ops_all_lines[v164-3]=83622
+HERO_MEASURE: node_disk_ops_whole_disks[v164-3]=41811
+HERO_MEASURE: node_disk_ops_one_disk[v164-3]=41811
+HERO_MEASURE: splunk_disk_ops_total_points[v164-3]=9
+HERO_MEASURE: splunk_system_disk_operations_sum[v164-3]=84148
+HERO_MEASURE: splunk_system_disk_operations_series[v164-3]=8
+HERO_MEASURE: splunk_one_disk_query_sum[v164-3]=42074
+HERO_MEASURE: splunk_disk_ops_total_sum[v164-3]=84148
+HERO_MEASURE: replacement_vs_node_pct[v164-3]=0.6
+HERO_MEASURE: one_disk_vs_node_disk_pct[v164-3]=0.6
+HERO_MEASURE: old_vs_replacement_pct[v164-3]=0.0
+problems: 0
+HERO_RESULT: reproduced
+
