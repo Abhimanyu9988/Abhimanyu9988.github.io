@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-01T00:12:29Z",
+ "updated": "2026-12-01T01:00:30Z",
  "columns": {
   "needs": [
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/265",
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/273",
     "kind": "Approve or reject",
-    "title": "Why AI Agents Burn Tokens: Up to 5 Grok Calls per Question, Traced in Splunk APM",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/265",
+    "title": "See Where an AI Agent's Tokens Go: Every Grok Step in One Splunk APM Trace",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/273",
     "where": "Abhimanyu9988.github.io"
    },
    {
@@ -97,13 +97,6 @@
    }
   ],
   "working": [
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46542897826",
-    "kind": "Lab Engineer is testing an article",
-    "title": "Running now",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46542897826",
-    "where": "Abhimanyu9988.github.io"
-   },
    {
     "id": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
     "kind": "Your PR",
