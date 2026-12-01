@@ -1,0 +1,79 @@
+$ bash fix.sh
+# exit 0 after 443s
+
+== 1. Upgrade the release to chart 0.165.0, same values.yaml
+chart splunk-otel-collector-0.165.0: agent image quay.io/signalfx/splunk-otel-collector:0.165.1 ready on 2 nodes
+  config-agent-0.165.0.yaml: host_metrics collection_interval 10s; scrapers: cpu: disk: filesystem: load: memory: network: paging: processes: 
+  config-agent-0.165.0.yaml signalfx exporter: access_token: api_url: correlation: ingest_url: root_path: sync_host_metadata: 
+agent config lines that differ from chart 0.164.0: 14; host_metrics lines among them: 0
+io pod on ip-10-0-0-186.eu-central-1.compute.internal; devices in /proc/diskstats: nvme0n1 nvme0n1p1 nvme0n1p127 nvme0n1p128 loop0 loop1 loop2 loop3 loop4 loop5 loop6 loop7 
+  system.disk.operations for node A in Splunk after 21s (2 points since the agent started)
+== Run v165-1
+v165-1 (agent 0.165): window 1796132217.419 to 1796132307.030, dd direct from 1796132237.423 to 1796132277.025, 41984 writes
+== Run v165-2
+v165-2 (agent 0.165): window 1796132308.703 to 1796132398.027, dd direct from 1796132328.707 to 1796132368.023, 40448 writes
+== Run v165-3
+v165-3 (agent 0.165): window 1796132399.742 to 1796132489.031, dd direct from 1796132419.749 to 1796132459.026, 41216 writes
+== 2. The runs in Splunk
+== v165-1 in Splunk, node A, 1796132217 to 1796132307 (90s), agent 0.165, host_metrics 10s
+  node A /proc/diskstats reads+writes: 84232 on every device line, 42116 on non-partition devices, 42116 on nvme0n1 alone; background: 216 in the 20 s before dd, 26 in the 30 s after; dd wrote 41984 blocks (direct)
+  disk_ops.total: 0 points over 0 series, sum 0
+  system.disk.operations delta .sum(by=['host.name']): 9 points over 8 series (device x direction), sum 88122; device nvme0n1 only: 44061
+  compared, percent: query vs node every line 4.6; one-disk query vs node nvme0n1 4.6; disk_ops.total vs query none
+HERO_MEASURE: agent_version_minor[v165-1]=165
+HERO_MEASURE: host_metrics_interval_s[v165-1]=10
+HERO_MEASURE: dd_writes[v165-1]=41984
+HERO_MEASURE: node_disk_ops_all_lines[v165-1]=84232
+HERO_MEASURE: node_disk_ops_whole_disks[v165-1]=42116
+HERO_MEASURE: node_disk_ops_one_disk[v165-1]=42116
+HERO_MEASURE: splunk_disk_ops_total_points[v165-1]=0
+HERO_MEASURE: splunk_system_disk_operations_sum[v165-1]=88122
+HERO_MEASURE: splunk_system_disk_operations_series[v165-1]=8
+HERO_MEASURE: splunk_one_disk_query_sum[v165-1]=44061
+HERO_MEASURE: replacement_vs_node_pct[v165-1]=4.6
+HERO_MEASURE: one_disk_vs_node_disk_pct[v165-1]=4.6
+== v165-2 in Splunk, node A, 1796132308 to 1796132398 (90s), agent 0.165, host_metrics 10s
+  node A /proc/diskstats reads+writes: 80972 on every device line, 40486 on non-partition devices, 40486 on nvme0n1 alone; background: 32 in the 20 s before dd, 20 in the 30 s after; dd wrote 40448 blocks (direct)
+  disk_ops.total: 0 points over 0 series, sum 0
+  system.disk.operations delta .sum(by=['host.name']): 9 points over 8 series (device x direction), sum 81498; device nvme0n1 only: 40749
+  compared, percent: query vs node every line 0.6; one-disk query vs node nvme0n1 0.6; disk_ops.total vs query none
+HERO_MEASURE: agent_version_minor[v165-2]=165
+HERO_MEASURE: host_metrics_interval_s[v165-2]=10
+HERO_MEASURE: dd_writes[v165-2]=40448
+HERO_MEASURE: node_disk_ops_all_lines[v165-2]=80972
+HERO_MEASURE: node_disk_ops_whole_disks[v165-2]=40486
+HERO_MEASURE: node_disk_ops_one_disk[v165-2]=40486
+HERO_MEASURE: splunk_disk_ops_total_points[v165-2]=0
+HERO_MEASURE: splunk_system_disk_operations_sum[v165-2]=81498
+HERO_MEASURE: splunk_system_disk_operations_series[v165-2]=8
+HERO_MEASURE: splunk_one_disk_query_sum[v165-2]=40749
+HERO_MEASURE: replacement_vs_node_pct[v165-2]=0.6
+HERO_MEASURE: one_disk_vs_node_disk_pct[v165-2]=0.6
+== v165-3 in Splunk, node A, 1796132399 to 1796132489 (90s), agent 0.165, host_metrics 10s
+  node A /proc/diskstats reads+writes: 82512 on every device line, 41256 on non-partition devices, 41256 on nvme0n1 alone; background: 22 in the 20 s before dd, 30 in the 30 s after; dd wrote 41216 blocks (direct)
+  disk_ops.total: 0 points over 0 series, sum 0
+  system.disk.operations delta .sum(by=['host.name']): 9 points over 8 series (device x direction), sum 83034; device nvme0n1 only: 41517
+  compared, percent: query vs node every line 0.6; one-disk query vs node nvme0n1 0.6; disk_ops.total vs query none
+HERO_MEASURE: agent_version_minor[v165-3]=165
+HERO_MEASURE: host_metrics_interval_s[v165-3]=10
+HERO_MEASURE: dd_writes[v165-3]=41216
+HERO_MEASURE: node_disk_ops_all_lines[v165-3]=82512
+HERO_MEASURE: node_disk_ops_whole_disks[v165-3]=41256
+HERO_MEASURE: node_disk_ops_one_disk[v165-3]=41256
+HERO_MEASURE: splunk_disk_ops_total_points[v165-3]=0
+HERO_MEASURE: splunk_system_disk_operations_sum[v165-3]=83034
+HERO_MEASURE: splunk_system_disk_operations_series[v165-3]=8
+HERO_MEASURE: splunk_one_disk_query_sum[v165-3]=41517
+HERO_MEASURE: replacement_vs_node_pct[v165-3]=0.6
+HERO_MEASURE: one_disk_vs_node_disk_pct[v165-3]=0.6
+== 3. Side by side (Splunk sums for node A over each run's window, and the node's own counters)
+  v164-1 agent 0.164: disk_ops.total points 9; system.disk.operations sum 75640; node every device line 75118; dd writes 37376
+  v164-2 agent 0.164: disk_ops.total points 9; system.disk.operations sum 72268; node every device line 71754; dd writes 35840
+  v164-3 agent 0.164: disk_ops.total points 9; system.disk.operations sum 84148; node every device line 83622; dd writes 41728
+  v165-1 agent 0.165: disk_ops.total points 0; system.disk.operations sum 88122; node every device line 84232; dd writes 41984
+  v165-2 agent 0.165: disk_ops.total points 0; system.disk.operations sum 81498; node every device line 80972; dd writes 40448
+  v165-3 agent 0.165: disk_ops.total points 0; system.disk.operations sum 83034; node every device line 82512; dd writes 41216
+  node A system.disk.operations series in Splunk (device/direction): nvme0n1/read nvme0n1/write nvme0n1p1/read nvme0n1p1/write nvme0n1p127/read nvme0n1p127/write nvme0n1p128/read nvme0n1p128/write
+problems: 0
+HERO_RESULT: fixed
+
