@@ -1,0 +1,201 @@
+$ terraform destroy -input=false -no-color -auto-approve
+# exit 0 after 152s
+
+[... earlier output cut ...]
+ "aws_internet_gateway" "main" {
+      - arn      = "arn:aws:ec2:eu-central-1:<account-id>:internet-gateway/igw-08b091da8f1624d4d" -> null
+      - id       = "igw-08b091da8f1624d4d" -> null
+      - owner_id = "<account-id>" -> null
+      - tags     = {
+          - "Name" = "keep-your-disk-ops-total-178586-igw"
+        } -> null
+      - tags_all = {
+          - "Name"     = "keep-your-disk-ops-total-178586-igw"
+          - "hero-lab" = "keep-your-disk-ops-total-178586"
+        } -> null
+      - vpc_id   = "vpc-0535e368c4235aff4" -> null
+    }
+
+  # aws_route_table.public will be destroyed
+  - resource "aws_route_table" "public" {
+      - arn              = "arn:aws:ec2:eu-central-1:<account-id>:route-table/rtb-0f5fd23faa993d8e3" -> null
+      - id               = "rtb-0f5fd23faa993d8e3" -> null
+      - owner_id         = "<account-id>" -> null
+      - propagating_vgws = [] -> null
+      - route            = [
+          - {
+              - cidr_block                 = "0.0.0.0/0"
+              - gateway_id                 = "igw-08b091da8f1624d4d"
+                # (11 unchanged attributes hidden)
+            },
+        ] -> null
+      - tags             = {
+          - "Name" = "keep-your-disk-ops-total-178586-public"
+        } -> null
+      - tags_all         = {
+          - "Name"     = "keep-your-disk-ops-total-178586-public"
+          - "hero-lab" = "keep-your-disk-ops-total-178586"
+        } -> null
+      - vpc_id           = "vpc-0535e368c4235aff4" -> null
+    }
+
+  # aws_route_table_association.public[0] will be destroyed
+  - resource "aws_route_table_association" "public" {
+      - id             = "rtbassoc-036a4f6a58238c516" -> null
+      - route_table_id = "rtb-0f5fd23faa993d8e3" -> null
+      - subnet_id      = "subnet-06ce5a10d39d2b8a6" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_route_table_association.public[1] will be destroyed
+  - resource "aws_route_table_association" "public" {
+      - id             = "rtbassoc-04df9953985e29607" -> null
+      - route_table_id = "rtb-0f5fd23faa993d8e3" -> null
+      - subnet_id      = "subnet-058ce5b50000b29f4" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_subnet.public[0] will be destroyed
+  - resource "aws_subnet" "public" {
+      - arn                                            = "arn:aws:ec2:eu-central-1:<account-id>:subnet/subnet-06ce5a10d39d2b8a6" -> null
+      - assign_ipv6_address_on_creation                = false -> null
+      - availability_zone                              = "eu-central-1a" -> null
+      - availability_zone_id                           = "euc1-az2" -> null
+      - cidr_block                                     = "10.0.0.0/24" -> null
+      - enable_dns64                                   = false -> null
+      - enable_lni_at_device_index                     = 0 -> null
+      - enable_resource_name_dns_a_record_on_launch    = false -> null
+      - enable_resource_name_dns_aaaa_record_on_launch = false -> null
+      - id                                             = "subnet-06ce5a10d39d2b8a6" -> null
+      - ipv6_native                                    = false -> null
+      - map_customer_owned_ip_on_launch                = false -> null
+      - map_public_ip_on_launch                        = true -> null
+      - owner_id                                       = "<account-id>" -> null
+      - private_dns_hostname_type_on_launch            = "ip-name" -> null
+      - tags                                           = {
+          - "Name" = "keep-your-disk-ops-total-178586-public-0"
+        } -> null
+      - tags_all                                       = {
+          - "Name"     = "keep-your-disk-ops-total-178586-public-0"
+          - "hero-lab" = "keep-your-disk-ops-total-178586"
+        } -> null
+      - vpc_id                                         = "vpc-0535e368c4235aff4" -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # aws_subnet.public[1] will be destroyed
+  - resource "aws_subnet" "public" {
+      - arn                                            = "arn:aws:ec2:eu-central-1:<account-id>:subnet/subnet-058ce5b50000b29f4" -> null
+      - assign_ipv6_address_on_creation                = false -> null
+      - availability_zone                              = "eu-central-1b" -> null
+      - availability_zone_id                           = "euc1-az3" -> null
+      - cidr_block                                     = "10.0.1.0/24" -> null
+      - enable_dns64                                   = false -> null
+      - enable_lni_at_device_index                     = 0 -> null
+      - enable_resource_name_dns_a_record_on_launch    = false -> null
+      - enable_resource_name_dns_aaaa_record_on_launch = false -> null
+      - id                                             = "subnet-058ce5b50000b29f4" -> null
+      - ipv6_native                                    = false -> null
+      - map_customer_owned_ip_on_launch                = false -> null
+      - map_public_ip_on_launch                        = true -> null
+      - owner_id                                       = "<account-id>" -> null
+      - private_dns_hostname_type_on_launch            = "ip-name" -> null
+      - tags                                           = {
+          - "Name" = "keep-your-disk-ops-total-178586-public-1"
+        } -> null
+      - tags_all                                       = {
+          - "Name"     = "keep-your-disk-ops-total-178586-public-1"
+          - "hero-lab" = "keep-your-disk-ops-total-178586"
+        } -> null
+      - vpc_id                                         = "vpc-0535e368c4235aff4" -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # aws_vpc.main will be destroyed
+  - resource "aws_vpc" "main" {
+      - arn                                  = "arn:aws:ec2:eu-central-1:<account-id>:vpc/vpc-0535e368c4235aff4" -> null
+      - assign_generated_ipv6_cidr_block     = false -> null
+      - cidr_block                           = "10.0.0.0/16" -> null
+      - default_network_acl_id               = "acl-04e73f96108bff020" -> null
+      - default_route_table_id               = "rtb-0b7483f9263d0d913" -> null
+      - default_security_group_id            = "sg-07650538204043a1a" -> null
+      - dhcp_options_id                      = "dopt-04bcca463a9499c85" -> null
+      - enable_dns_hostnames                 = true -> null
+      - enable_dns_support                   = true -> null
+      - enable_network_address_usage_metrics = false -> null
+      - id                                   = "vpc-0535e368c4235aff4" -> null
+      - instance_tenancy                     = "default" -> null
+      - ipv6_netmask_length                  = 0 -> null
+      - main_route_table_id                  = "rtb-0b7483f9263d0d913" -> null
+      - owner_id                             = "<account-id>" -> null
+      - tags                                 = {
+          - "Name" = "keep-your-disk-ops-total-178586-vpc"
+        } -> null
+      - tags_all                             = {
+          - "Name"     = "keep-your-disk-ops-total-178586-vpc"
+          - "hero-lab" = "keep-your-disk-ops-total-178586"
+        } -> null
+        # (4 unchanged attributes hidden)
+    }
+
+Plan: 0 to add, 0 to change, 18 to destroy.
+
+Changes to Outputs:
+  - cluster_name = "keep-your-disk-ops-total-178586" -> null
+aws_route_table_association.public[0]: Destroying... [id=rtbassoc-036a4f6a58238c516]
+aws_route_table_association.public[1]: Destroying... [id=rtbassoc-04df9953985e29607]
+aws_instance.node[0]: Destroying... [id=i-05f1c62541ff42007]
+aws_instance.node[1]: Destroying... [id=i-02f1d81fc550488bc]
+aws_route_table_association.public[1]: Destruction complete after 1s
+aws_route_table_association.public[0]: Destruction complete after 1s
+aws_route_table.public: Destroying... [id=rtb-0f5fd23faa993d8e3]
+aws_route_table.public: Destruction complete after 1s
+aws_internet_gateway.main: Destroying... [id=igw-08b091da8f1624d4d]
+aws_instance.node[0]: Still destroying... [id=i-05f1c62541ff42007, 00m10s elapsed]
+aws_instance.node[1]: Still destroying... [id=i-02f1d81fc550488bc, 00m10s elapsed]
+aws_internet_gateway.main: Still destroying... [id=igw-08b091da8f1624d4d, 00m10s elapsed]
+aws_instance.node[1]: Still destroying... [id=i-02f1d81fc550488bc, 00m20s elapsed]
+aws_instance.node[0]: Still destroying... [id=i-05f1c62541ff42007, 00m20s elapsed]
+aws_internet_gateway.main: Still destroying... [id=igw-08b091da8f1624d4d, 00m20s elapsed]
+aws_instance.node[0]: Still destroying... [id=i-05f1c62541ff42007, 00m30s elapsed]
+aws_instance.node[1]: Still destroying... [id=i-02f1d81fc550488bc, 00m30s elapsed]
+aws_internet_gateway.main: Destruction complete after 29s
+aws_instance.node[1]: Destruction complete after 31s
+aws_instance.node[0]: Destruction complete after 32s
+aws_iam_role_policy_attachment.node["arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"]: Destroying... [id=hero-lab-keep-your-disk-ops-total-178586-node-20261201132023757800000002]
+aws_iam_role_policy_attachment.node["arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"]: Destroying... [id=hero-lab-keep-your-disk-ops-total-178586-node-20261201132023857700000003]
+aws_iam_instance_profile.node: Destroying... [id=hero-lab-keep-your-disk-ops-total-178586-node]
+aws_iam_role_policy_attachment.node["arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy"]: Destroying... [id=hero-lab-keep-your-disk-ops-total-178586-node-20261201132023858600000004]
+aws_eks_access_entry.node: Destroying... [id=keep-your-disk-ops-total-178586:arn:aws:iam::<account-id>:role/hero-lab-keep-your-disk-ops-total-178586-node]
+aws_iam_role_policy_attachment.node["arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"]: Destruction complete after 0s
+aws_iam_role_policy_attachment.node["arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy"]: Destruction complete after 0s
+aws_iam_role_policy_attachment.node["arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"]: Destruction complete after 0s
+aws_iam_instance_profile.node: Destruction complete after 0s
+aws_eks_access_entry.node: Destruction complete after 0s
+aws_iam_role.node: Destroying... [id=hero-lab-keep-your-disk-ops-total-178586-node]
+aws_eks_cluster.main: Destroying... [id=keep-your-disk-ops-total-178586]
+aws_iam_role.node: Destruction complete after 1s
+aws_eks_cluster.main: Still destroying... [id=keep-your-disk-ops-total-178586, 00m10s elapsed]
+aws_eks_cluster.main: Still destroying... [id=keep-your-disk-ops-total-178586, 00m20s elapsed]
+aws_eks_cluster.main: Still destroying... [id=keep-your-disk-ops-total-178586, 00m30s elapsed]
+aws_eks_cluster.main: Still destroying... [id=keep-your-disk-ops-total-178586, 00m40s elapsed]
+aws_eks_cluster.main: Still destroying... [id=keep-your-disk-ops-total-178586, 00m50s elapsed]
+aws_eks_cluster.main: Still destroying... [id=keep-your-disk-ops-total-178586, 01m00s elapsed]
+aws_eks_cluster.main: Still destroying... [id=keep-your-disk-ops-total-178586, 01m10s elapsed]
+aws_eks_cluster.main: Still destroying... [id=keep-your-disk-ops-total-178586, 01m20s elapsed]
+aws_eks_cluster.main: Still destroying... [id=keep-your-disk-ops-total-178586, 01m30s elapsed]
+aws_eks_cluster.main: Still destroying... [id=keep-your-disk-ops-total-178586, 01m40s elapsed]
+aws_eks_cluster.main: Destruction complete after 1m45s
+aws_iam_role_policy_attachment.cluster: Destroying... [id=hero-lab-keep-your-disk-ops-total-178586-cluster-20261201132023734200000001]
+aws_subnet.public[1]: Destroying... [id=subnet-058ce5b50000b29f4]
+aws_subnet.public[0]: Destroying... [id=subnet-06ce5a10d39d2b8a6]
+aws_iam_role_policy_attachment.cluster: Destruction complete after 0s
+aws_iam_role.cluster: Destroying... [id=hero-lab-keep-your-disk-ops-total-178586-cluster]
+aws_iam_role.cluster: Destruction complete after 0s
+aws_subnet.public[1]: Destruction complete after 1s
+aws_subnet.public[0]: Destruction complete after 1s
+aws_vpc.main: Destroying... [id=vpc-0535e368c4235aff4]
+aws_vpc.main: Destruction complete after 1s
+
+Destroy complete! Resources: 18 destroyed.
+
