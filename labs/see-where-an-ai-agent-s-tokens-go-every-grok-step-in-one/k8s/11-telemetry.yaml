@@ -1,0 +1,106 @@
+# Tracing and metrics for the agent (telemetry.py), including THE FIX: the invoke_agent and execute_tool spans, fixed mode only.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-telemetry
+  namespace: demo
+data:
+  telemetry.py: |
+    # Tracing and metrics for agent.py. Imported once, before the agent runs. Inputs (env): MODE, MODEL, LAB_RUN, LAB_ENV, OTLP_ENDPOINT.
+    # Every finished span is printed as a SPAN line (name, IDs, parent, gen_ai.*, xai.* and lab.* attributes, never message content) and,
+    # when OTLP_ENDPOINT is set, sent to the Splunk agent on the node. The official OpenTelemetry OpenAI instrumentation makes one chat span
+    # per model call in both modes.
+    # THE FIX (fixed mode only): agent_span() opens "invoke_agent order-checker" around a task and tool_span() opens "execute_tool {name}"
+    # around a tool call, as the OpenTelemetry GenAI agent conventions name them. In plain mode both return a no-op, so nothing else differs.
+    # Metrics are OTLP delta counters every 5 s, for a Splunk dashboard; they never touch the spans.
+    import contextlib, json, os
+
+    from opentelemetry import trace
+    from opentelemetry.instrumentation.openai_v2 import OpenAIInstrumentor
+    from opentelemetry.sdk.metrics import Counter, MeterProvider
+    from opentelemetry.sdk.metrics.export import AggregationTemporality, InMemoryMetricReader, PeriodicExportingMetricReader
+    from opentelemetry.sdk.resources import Resource
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.export import BatchSpanProcessor, SimpleSpanProcessor, SpanExporter, SpanExportResult
+    from opentelemetry.trace import SpanKind
+
+    MODE = os.environ.get("MODE", "plain")
+    MODEL = os.environ.get("MODEL", "grok-4.7")
+    AGENT = "order-checker"
+
+    KEEP = ("gen_ai.", "xai.", "lab.")
+
+    class PrintSpans(SpanExporter):
+        """Prints each finished span: what a trace backend receives. Also remembers the last chat span, so each STEP line can name it."""
+        last_chat = None
+        def export(self, spans):
+            for s in spans:
+                attrs = {k: v for k, v in (s.attributes or {}).items() if k.startswith(KEEP) and "messages" not in k}
+                row = {"name": s.name, "trace_id": format(s.context.trace_id, "032x"), "span_id": format(s.context.span_id, "016x"),
+                       "parent_id": format(s.parent.span_id, "016x") if s.parent else None, "attributes": attrs}
+                if s.name.startswith("chat"):
+                    PrintSpans.last_chat = row
+                print("SPAN " + json.dumps(row), flush=True)
+            return SpanExportResult.SUCCESS
+        def shutdown(self):
+            pass
+
+    resource = Resource.create({"service.name": "order-agent", "deployment.environment": os.environ.get("LAB_ENV", "check"),
+                                "lab.run": os.environ.get("LAB_RUN", "check")})
+    provider = TracerProvider(resource=resource)
+    provider.add_span_processor(SimpleSpanProcessor(PrintSpans()))
+    endpoint = os.environ.get("OTLP_ENDPOINT", "")
+    if endpoint:
+        from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+        provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=endpoint.rstrip("/") + "/v1/traces")))
+    readers = [InMemoryMetricReader()]
+    if endpoint:
+        from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
+        # Delta, not cumulative: Splunk keeps the first value of a cumulative counter only as its baseline (found on 30 Nov).
+        readers.append(PeriodicExportingMetricReader(OTLPMetricExporter(endpoint=endpoint.rstrip("/") + "/v1/metrics",
+                                                                        preferred_temporality={Counter: AggregationTemporality.DELTA}),
+                                                     export_interval_millis=5000))
+    meters = MeterProvider(resource=resource, metric_readers=readers)
+    meter = meters.get_meter("order-agent")
+    m_tokens = meter.create_counter("agent.usage.tokens", unit="{token}", description="Tokens xAI reported, by type")
+    m_step = meter.create_counter("agent.step.prompt_tokens", unit="{token}", description="Prompt tokens sent, by step number")
+    m_cost = meter.create_counter("agent.usage.cost_usd", unit="USD", description="xAI billed cost: cost_in_usd_ticks / 1e10")
+    m_calls = meter.create_counter("agent.model_calls", unit="{call}", description="Model calls, by outcome")
+    m_tools = meter.create_counter("agent.tool_calls", unit="{call}", description="Tool calls, by tool")
+    trace.set_tracer_provider(provider)
+    OpenAIInstrumentor().instrument(tracer_provider=provider)
+    tracer = trace.get_tracer("order-agent")
+
+    def agent_span():
+        if MODE != "fixed":
+            return contextlib.nullcontext(None)
+        return tracer.start_as_current_span(f"invoke_agent {AGENT}", kind=SpanKind.INTERNAL, attributes={
+            "gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": AGENT, "gen_ai.provider.name": "x_ai",
+            "gen_ai.request.model": MODEL})
+
+    def tool_span(name, call_id, step):
+        if MODE != "fixed":
+            return contextlib.nullcontext(None)
+        return tracer.start_as_current_span(f"execute_tool {name}", kind=SpanKind.INTERNAL, attributes={
+            "gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": name, "gen_ai.tool.call.id": call_id,
+            "gen_ai.tool.type": "function", "lab.step": step})
+
+    def metric_totals():
+        """What the app recorded as metrics, summed per name and dimension value, to compare with the STEP and TOOL lines."""
+        totals = {}
+        for rm in readers[0].get_metrics_data().resource_metrics:
+            for sm in rm.scope_metrics:
+                for m in sm.metrics:
+                    for dp in m.data.data_points:
+                        a = dict(dp.attributes)
+                        key = m.name + "".join("." + str(a[k]) for k in ("token_type", "outcome", "step", "tool") if k in a)
+                        totals[key] = round(totals.get(key, 0) + dp.value, 6)
+        return totals
+
+    def finish():
+        """Flush the spans, read the metric totals, then shut the metrics down (the periodic reader sends its last batch here)."""
+        provider.force_flush(30_000)
+        provider.shutdown()
+        totals = metric_totals()
+        meters.shutdown()
+        return totals
