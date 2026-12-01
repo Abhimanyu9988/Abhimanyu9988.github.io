@@ -1,16 +1,17 @@
 {
  "topics": [
   {
-   "title": "Splunk OTel Collector 0.165: disk_ops.total to system.disk.operations",
+   "title": "Keep Your disk_ops.total Charts on Splunk OTel Collector 0.165",
    "titles": [
+    "Keep Your disk_ops.total Charts on Splunk OTel Collector 0.165",
     "Splunk OTel Collector 0.165: disk_ops.total to system.disk.operations",
     "Splunk OTel Collector 0.164 vs 0.165: disk_ops.total and system.disk.operations",
     "Splunk OTel Collector 0.165 Upgrade: Moving disk_ops.total Charts and Detectors",
     "Splunk OTel Collector 0.165: system.disk.operations Instead of disk_ops.total"
    ],
-   "hook": "The Splunk OTel Collector 0.165 stops sending disk_ops.total by default and points to a SignalFlow query on system.disk.operations instead. This lab runs 0.164.0 and 0.165.1 on the same EKS node with the same disk work and reads both metrics back from Splunk next to the node's own kernel counters.",
-   "payoff": "Readers see, run by run, whether disk_ops.total still arrives after the upgrade and how the release note's system.disk.operations query compares with disk_ops.total and with /proc/diskstats, for every device and for the one disk, so they can move a chart or detector with numbers they trust.",
-   "proof": "Agent image and host_metrics interval from the rendered ConfigMaps; node A's /proc/diskstats before and after each run; disk_ops.total and system.disk.operations read back from Splunk by SignalFlow for node A over each run's window; two runs per version.",
+   "hook": "The Splunk OTel Collector 0.165 reports disk activity as the OpenTelemetry-native system.disk.operations, and its release note gives a SignalFlow query for charts built on disk_ops.total. This lab runs 0.164.0 and 0.165.1 on the same EKS node with the same disk work and reads both metrics back from Splunk next to the node's own kernel counters.",
+   "payoff": "Readers see, run by run, what each version sends and how the release note's system.disk.operations query compares with disk_ops.total and with /proc/diskstats, for every device and for the one disk, so they can move a chart or detector with numbers they trust.",
+   "proof": "Agent image and host_metrics interval from the rendered ConfigMaps; node A's /proc/diskstats before and after each run; disk_ops.total and system.disk.operations read back from Splunk by SignalFlow for node A over each run's window; three runs per version.",
    "lab": "EKS 1.34 with two t3.large nodes, the Splunk OTel Collector chart through the proven Prometheus lab's helm install: chart 0.164.0 (Splunk OTel Collector 0.164.0) then an in-place upgrade to chart 0.165.0 (0.165.1), one values.yaml pinning host_metrics to 10 s. Each run: a pod on node A reads /proc/diskstats, idles 20 s, writes 4 KiB O_DIRECT blocks for 40 s, idles 30 s, reads again.",
    "sources": [
     "https://github.com/signalfx/splunk-otel-collector/blob/main/CHANGELOG.md",
@@ -26,18 +27,18 @@
    "signal": "Breaking default in the Splunk OTel Collector 0.165 (chart 0.165.0, released 19 Nov 2026): the signalfx exporter no longer produces disk_ops.total and disk_ops.pending; the CHANGELOG gives a system.disk.operations SignalFlow query instead (contrib PR 52729). Contrib 0.166.0 continues the move (PR 52847). No user reports counted yet.",
    "picked": true,
    "brief": {
-    "reader": "Platform or SRE engineer running the Splunk OTel Collector (host or chart) with Splunk Observability Cloud charts or detectors on disk_ops.total",
-    "decision": "How to move disk_ops.total charts and detectors before or after upgrading to the Splunk OTel Collector 0.165, and whether the release note's system.disk.operations query gives the same numbers",
-    "question": "disk_ops.total stopped arriving after the Splunk OTel Collector 0.165 upgrade. Does data('system.disk.operations', rollup='delta').sum(by=['host.name']) give the same numbers?",
-    "takeaway": "Measured on one EKS node with the same disk work and the same 10 s host metrics interval, two runs per version: Splunk OTel Collector 0.164.0 sends disk_ops.total and 0.165.1 sends none, and how the release note's system.disk.operations query, summed over each run's window, compares with disk_ops.total and with the node's own /proc/diskstats counters, for every device and for the one disk.",
+    "reader": "Platform or SRE engineer running the Splunk OTel Collector (host or chart) with Splunk Observability Cloud charts on disk_ops.total",
+    "decision": "How to carry disk_ops.total charts over to the OpenTelemetry-native system.disk.operations before or after upgrading to the Splunk OTel Collector 0.165, and which query gives the numbers they expect",
+    "question": "Splunk OTel Collector 0.165 reports disk activity as system.disk.operations. Which SignalFlow query on it gives my disk_ops.total chart's numbers?",
+    "takeaway": "Measured on one EKS node with the same disk work and a 10 s host metrics interval, three runs per version: Splunk OTel Collector 0.165.1 reports disk activity as the OpenTelemetry-native system.disk.operations (0.164.0 also sent disk_ops.total), and how the release note's query and a one-disk query, summed over each run's window, compare with disk_ops.total and with the node's own /proc/diskstats counters.",
     "adds": "The Splunk OTel Collector CHANGELOG and contrib PR 52729 say disk_ops.total is no longer produced by default and give the replacement query. No page runs both versions on one node and checks the replacement's numbers against disk_ops.total and the kernel's own counters, or shows which devices feed the sum.",
-    "open_question": "On one EKS node with the same 40 s of O_DIRECT writes and host_metrics at 10 s, two runs per version: how many disk_ops.total points does Splunk hold for the node with Splunk OTel Collector 0.164.0 and with 0.165.1, and how far is the release note's system.disk.operations query, summed over the same window, from disk_ops.total and from the node's /proc/diskstats reads plus writes, for every device and for the one disk?",
+    "open_question": "On one EKS node with the same 40 s of O_DIRECT writes and host_metrics at 10 s, three runs per version: how many disk_ops.total points does Splunk hold for the node with Splunk OTel Collector 0.164.0 and with 0.165.1, and how far is the release note's system.disk.operations query, summed over the same window, from disk_ops.total and from the node's /proc/diskstats reads plus writes, for every device and for the one disk?",
     "tradeoffs": [
      "The release note's query sums every device series the scraper reports, partitions too if listed, so one disk may need a device filter",
      "Pinning host_metrics to 10 s keeps the version the only change; chart 0.165.0 alone would collect every 1m (its new defaultCollectionInterval)",
      "disk_ops.pending moves too (system.disk.pending_operations through include_metrics); this lab measures operations only",
      "Contrib 0.166.0 also stops system.disk.operations.total by default",
-     "One node, one write pattern, two runs per version"
+     "One node, one write pattern, three runs per version"
     ],
     "existing_pages": [
      {
@@ -70,45 +71,35 @@
     "measurements": [
      {
       "id": "agent_version_minor",
-      "what": "minor version of the agent image the DaemonSet runs: v164-1, v164-2, v165-1, v165-2",
+      "what": "minor version of the agent image the DaemonSet runs: v164-1..3, v165-1..3",
       "kind": "comparison",
       "unit": "version",
       "accept": {
        "op": "present"
       },
-      "min_entities": 4
-     },
-     {
-      "id": "host_metrics_interval_s",
-      "what": "host_metrics collection_interval in the agent's rendered ConfigMap (pinned to 10 s in both)",
-      "kind": "comparison",
-      "unit": "seconds",
-      "accept": {
-       "op": "present"
-      },
-      "min_entities": 4
+      "min_entities": 6
      },
      {
       "id": "node_disk_ops_all_lines",
-      "what": "reads plus writes completed on node A over the run's 90 s window, every line of /proc/diskstats (every device the host metrics disk scraper reports, partitions included)",
+      "what": "reads plus writes completed on node A over the run's 90 s window, every line of /proc/diskstats (every device the disk scraper can report)",
       "kind": "comparison",
       "unit": "operations",
       "accept": {
        "op": "gt",
        "value": 0
       },
-      "min_entities": 4
+      "min_entities": 6
      },
      {
-      "id": "node_disk_ops_whole_disks",
-      "what": "the same node counters, devices that are not partitions only",
+      "id": "node_disk_ops_one_disk",
+      "what": "the same node counters for the one disk the writes went to (the busiest device that is not a partition)",
       "kind": "comparison",
       "unit": "operations",
       "accept": {
        "op": "gt",
        "value": 0
       },
-      "min_entities": 4
+      "min_entities": 6
      },
      {
       "id": "splunk_disk_ops_total_points",
@@ -118,7 +109,7 @@
       "accept": {
        "op": "present"
       },
-      "min_entities": 4
+      "min_entities": 6
      },
      {
       "id": "splunk_disk_ops_total_sum",
@@ -128,7 +119,7 @@
       "accept": {
        "op": "present"
       },
-      "min_entities": 2
+      "min_entities": 3
      },
      {
       "id": "splunk_system_disk_operations_sum",
@@ -139,37 +130,47 @@
        "op": "gt",
        "value": 0
       },
-      "min_entities": 4
+      "min_entities": 6
      },
      {
       "id": "splunk_one_disk_query_sum",
-      "what": "the same query kept to the one disk the writes went to (filter device), summed over the window",
+      "what": "the same query with filter('device', <that disk>), summed over the window",
       "kind": "comparison",
       "unit": "operations",
       "accept": {
        "op": "present"
       },
-      "min_entities": 4
+      "min_entities": 6
      },
      {
       "id": "replacement_vs_node_pct",
-      "what": "(release-note query sum minus node counters on every line) divided by the node counters, percent",
+      "what": "(release-note query sum minus node counters on every line) / node counters on every line, percent",
       "kind": "comparison",
       "unit": "percent",
       "accept": {
        "op": "present"
       },
-      "min_entities": 4
+      "min_entities": 6
+     },
+     {
+      "id": "one_disk_vs_node_disk_pct",
+      "what": "(one-disk query sum minus node counters for that disk) / node counters for that disk, percent",
+      "kind": "comparison",
+      "unit": "percent",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 6
      },
      {
       "id": "old_vs_replacement_pct",
-      "what": "(disk_ops.total sum minus release-note query sum) divided by the query sum, percent, same 0.164 agent, node and window",
+      "what": "(disk_ops.total sum minus release-note query sum) / query sum, percent, same 0.164 agent, node and window",
       "kind": "comparison",
       "unit": "percent",
       "accept": {
        "op": "present"
       },
-      "min_entities": 2
+      "min_entities": 3
      }
     ],
     "verdict": "go",
