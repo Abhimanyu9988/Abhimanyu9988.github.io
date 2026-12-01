@@ -1,0 +1,10 @@
+{
+ "run": "46654178586",
+ "issue": 276,
+ "title": "Keep Your disk_ops.total Charts on Splunk OTel Collector 0.165",
+ "model": "claude-sonnet-5-5",
+ "status": "reproduced_and_fixed",
+ "attempts": 1,
+ "minutes": 26.3,
+ "lab_usd": 0.0
+}
