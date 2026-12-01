@@ -1,17 +1,17 @@
 {
  "week": "2026-W49",
  "target": 3,
- "created": "2026-11-30",
+ "created": "2026-12-01",
  "topics": [
   {
-   "issue": 264,
-   "title": "One Question, Many Model Calls: A Grok AI Agent Traced in Splunk APM",
+   "issue": 276,
+   "title": "Splunk OTel Collector 0.165 Upgrade: Moving disk_ops.total Charts and Detectors",
    "state": "queued",
-   "signal": "4 independent reports of this symptom: 1377 reactions and comments across 4 GitHub issues",
+   "signal": "Breaking default in the Splunk OTel Collector 0.165 (chart 0.165.0, released 19 Nov 2026): the signalfx exporter no longer produces disk_ops.total and disk_ops.pending; the CHANGELOG gives a system.disk.operations SignalFlow query instead (contrib PR 52729). Contrib 0.166.0 continues the move (PR 52847). No user reports counted yet.",
    "confirmed": true,
    "picked": true,
    "chat": true,
-   "scores": "Marketing 4/5, Editor 3/5",
+   "scores": "Marketing 3/5, Editor 3/5",
    "model": "claude-sonnet-5-5"
   }
  ]
