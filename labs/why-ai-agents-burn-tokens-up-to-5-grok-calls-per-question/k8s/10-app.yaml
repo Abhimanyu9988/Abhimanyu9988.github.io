@@ -1,0 +1,129 @@
+# The agent loop (agent.py), mounted at /app with telemetry.py (11-telemetry.yaml) and tools.py (12-tools.yaml) by 20-agent.yaml.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-main
+  namespace: demo
+data:
+  agent.py: |
+    # A tool-calling AI agent on the Grok API, traced with OpenTelemetry. Runs TASKS tasks, each the same on-call question.
+    # The loop: send the conversation and the tools; run any tools the model asks for, append its message and each result, call
+    #   again; stop on an answer or after MAX_STEPS calls. Every call resends the whole conversation. No client retries.
+    # Output: STEP (per model call: xAI's usage, the chat span's trace ID), TOOL, TASK (totals), SPAN, METRICS and DONE lines.
+    # fixed: each task runs inside telemetry.agent_span(); when it ends its totals go on that span: gen_ai.usage.input_tokens
+    #   (prompt incl. cached), gen_ai.usage.output_tokens (answer + reasoning), gen_ai.usage.cache_read.input_tokens, and
+    #   xai.usage.cost_usd (this app's own attribute). It must never print the API key.
+    import json, os, sys, time, uuid
+
+    from openai import OpenAI
+
+    import telemetry
+    from telemetry import PrintSpans, agent_span, tool_span, m_calls, m_cost, m_step, m_tokens, m_tools
+    from tools import TOOLS, run_tool
+
+    MODE = telemetry.MODE
+    MODEL = telemetry.MODEL
+    TASKS = int(os.environ.get("TASKS", "4"))
+    MAX_STEPS = int(os.environ.get("MAX_STEPS", "8"))
+    EFFORT = os.environ.get("EFFORT", "low")
+    TICKS_PER_USD = 10_000_000_000          # xAI: cost_in_usd_ticks / 10,000,000,000 = US dollars
+    # Each task's instructions start with its own ticket ID, so its messages can't match another task's or run's cached prompt.
+    SYSTEM = ("You are an on-call assistant for an online store. Check the facts with the tools before you answer. "
+              "Call one tool at a time. When you know the cause, answer in one sentence.")
+    QUESTION = "We sold 200 orders today, but the sales dashboard shows 400. Find out why."
+
+    client = OpenAI(base_url=os.environ.get("BASE_URL", "https://api.x.ai/v1"), api_key=os.environ["XAI_API_KEY"],
+                    timeout=90, max_retries=0)
+
+    def plain(obj):
+        if obj is None:
+            return {}
+        return obj.model_dump() if hasattr(obj, "model_dump") else dict(obj)
+
+    failed = 0
+    for task in range(1, TASKS + 1):
+        ticket = f"{os.environ.get('LAB_RUN', 'check')}-{task}-{uuid.uuid4().hex[:8]}"
+        messages = [{"role": "system", "content": f"Ticket {ticket}. " + SYSTEM}, {"role": "user", "content": QUESTION}]
+        tot = {"prompt": 0, "cached": 0, "completion": 0, "reasoning": 0, "billed_out": 0, "ticks": 0}
+        steps, tools_used, chat_traces, answer, finish = 0, [], [], "", ""
+        with agent_span() as aspan:
+            for step in range(1, MAX_STEPS + 1):
+                PrintSpans.last_chat = None
+                t0 = time.time()
+                try:
+                    r = client.chat.completions.create(model=MODEL, reasoning_effort=EFFORT, messages=messages, tools=TOOLS)
+                except Exception as e:                    # reported and counted; the task stops here
+                    failed += 1
+                    m_calls.add(1, {"mode": MODE, "outcome": "error"})
+                    print("ERROR " + json.dumps({"mode": MODE, "task": task, "step": step, "error": f"{type(e).__name__}: {str(e)[:300]}"}), flush=True)
+                    finish = "error"
+                    break
+                ms = round((time.time() - t0) * 1000)
+                steps = step
+                u = plain(r.usage)
+                cdet, pdet = u.get("completion_tokens_details") or {}, u.get("prompt_tokens_details") or {}
+                p, c = int(u.get("prompt_tokens") or 0), int(u.get("completion_tokens") or 0)
+                cached, reasoning = int(pdet.get("cached_tokens") or 0), int(cdet.get("reasoning_tokens") or 0)
+                apart = int(u.get("total_tokens") or 0) == p + c + reasoning      # xAI counts reasoning apart from completion_tokens
+                billed_out = c + reasoning if apart else c
+                ticks = u.get("cost_in_usd_ticks")
+                for k, v in (("prompt", p), ("cached", cached), ("completion", c), ("reasoning", reasoning), ("billed_out", billed_out),
+                             ("ticks", int(ticks or 0))):
+                    tot[k] += v
+                dims = {"mode": MODE}
+                m_calls.add(1, {**dims, "outcome": "ok"})
+                for kind, n in (("input", p - cached), ("cached_input", cached), ("answer", c), ("reasoning", reasoning)):
+                    m_tokens.add(n, {**dims, "token_type": kind})
+                m_step.add(p, {**dims, "step": str(step)})
+                if ticks is not None:
+                    m_cost.add(int(ticks) / TICKS_PER_USD, dims)
+                msg = r.choices[0].message
+                finish = r.choices[0].finish_reason or ""
+                calls = list(msg.tool_calls or [])
+                chat = PrintSpans.last_chat or {}
+                chat_traces.append(chat.get("trace_id"))
+                print("STEP " + json.dumps({
+                    "mode": MODE, "task": task, "step": step, "ms": ms, "trace_id": chat.get("trace_id"), "chat_span_id": chat.get("span_id"),
+                    "prompt_tokens": p, "cached_tokens": cached, "completion_tokens": c, "reasoning_tokens": reasoning,
+                    "total_tokens": u.get("total_tokens"), "reasoning_apart": apart, "billed_output": billed_out, "cost_in_usd_ticks": ticks,
+                    "finish_reason": finish, "tool_calls": [t.function.name for t in calls],
+                    "span_input_tokens": (chat.get("attributes") or {}).get("gen_ai.usage.input_tokens"),
+                    "span_output_tokens": (chat.get("attributes") or {}).get("gen_ai.usage.output_tokens")}), flush=True)
+                if not calls:
+                    answer = (msg.content or "").strip()
+                    break
+                messages.append({"role": "assistant", "content": msg.content or "",
+                                 "tool_calls": [{"id": t.id, "type": "function",
+                                                 "function": {"name": t.function.name, "arguments": t.function.arguments or "{}"}} for t in calls]})
+                for t in calls:
+                    with tool_span(t.function.name, t.id, step):
+                        t1 = time.time()
+                        try:
+                            args = json.loads(t.function.arguments or "{}")
+                        except ValueError:
+                            args = {}
+                        result = json.dumps(run_tool(t.function.name, args if isinstance(args, dict) else {}))
+                    tools_used.append(t.function.name)
+                    m_tools.add(1, {"mode": MODE, "tool": t.function.name})
+                    print("TOOL " + json.dumps({"mode": MODE, "task": task, "step": step, "name": t.function.name, "call_id": t.id,
+                                                "ms": round((time.time() - t1) * 1000, 2), "result_chars": len(result)}), flush=True)
+                    messages.append({"role": "tool", "tool_call_id": t.id, "content": result})
+            agent_trace = None
+            if aspan is not None:
+                aspan.set_attribute("gen_ai.usage.input_tokens", tot["prompt"])
+                aspan.set_attribute("gen_ai.usage.output_tokens", tot["billed_out"])
+                aspan.set_attribute("gen_ai.usage.cache_read.input_tokens", tot["cached"])
+                aspan.set_attribute("xai.usage.cost_usd", tot["ticks"] / TICKS_PER_USD)
+                aspan.set_attribute("gen_ai.response.finish_reasons", [finish])
+                aspan.set_attribute("lab.steps", steps)
+                aspan.set_attribute("lab.task", task)
+                agent_trace = format(aspan.get_span_context().trace_id, "032x")
+        print("TASK " + json.dumps({"mode": MODE, "task": task, "ticket": ticket, "steps": steps, "tools": tools_used, "finish_reason": finish,
+                                    "prompt_tokens": tot["prompt"], "cached_tokens": tot["cached"], "completion_tokens": tot["completion"],
+                                    "reasoning_tokens": tot["reasoning"], "billed_output": tot["billed_out"], "cost_in_usd_ticks": tot["ticks"],
+                                    "agent_trace_id": agent_trace, "chat_trace_ids": chat_traces, "answer": answer[:200]}), flush=True)
+
+    totals = telemetry.finish()
+    print("METRICS " + json.dumps(dict(sorted(totals.items()))), flush=True)
+    print(f"DONE mode={MODE} tasks={TASKS} effort={EFFORT} failed={failed}", flush=True)
+    sys.exit(0)
