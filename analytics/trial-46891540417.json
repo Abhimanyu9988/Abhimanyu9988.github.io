@@ -1,0 +1,10 @@
+{
+ "run": "46891540417",
+ "issue": 283,
+ "title": "Keep S3 Signatures Out of Splunk APM Traces With OpenTelemetry Python 0.66b3",
+ "model": "claude-sonnet-5-5",
+ "status": "reproduced_and_fixed",
+ "attempts": 1,
+ "minutes": 22.3,
+ "lab_usd": 0.0
+}
