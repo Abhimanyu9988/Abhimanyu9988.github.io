@@ -154,6 +154,16 @@
    }
   },
   "from-broken-ingress-to-healthy-alb-an-eks-and-splunk-hands": {
+   "aws": {
+    "date": "2026-12-02",
+    "passed": true,
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46791442120",
+    "versions": {
+     "aws-load-balancer-controller chart": "3.7.0",
+     "nginx": "1.31-alpine",
+     "splunk-otel-collector chart": "0.165.0"
+    }
+   },
    "free": {
     "date": "2026-12-01",
     "links": {
@@ -455,5 +465,5 @@
    }
   }
  },
- "updated": "2026-12-01T02:55:02Z"
+ "updated": "2026-12-02T02:15:53Z"
 }
