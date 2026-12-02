@@ -55,5 +55,6 @@
   "https://abhimanyu9988.github.io/posts/batch-processor-deprecated-size-sending-queue-in-items/": {},
   "https://abhimanyu9988.github.io/posts/opentelemetry-collector-restarts-mid-outage-file-storage/": {},
   "https://abhimanyu9988.github.io/posts/see-where-an-ai-agent-s-tokens-go-every-grok-step-in-one/": {},
-  "https://abhimanyu9988.github.io/posts/splunk-otel-collector-0-165-keep-disk-ops-total-charts-same/": {}
+  "https://abhimanyu9988.github.io/posts/splunk-otel-collector-0-165-keep-disk-ops-total-charts-same/": {},
+  "https://abhimanyu9988.github.io/posts/presigned-s3-urls-in-splunk-apm-what-opentelemetry-python-0/": {}
 }
