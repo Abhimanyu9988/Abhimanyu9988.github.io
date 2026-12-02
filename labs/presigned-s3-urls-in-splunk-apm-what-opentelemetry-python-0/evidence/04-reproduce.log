@@ -1,0 +1,74 @@
+$ bash reproduce.sh
+# exit 0 after 360s
+
+== 1. Waiting for a worker node
+ip-10-0-0-63.eu-central-1.compute.internal   <none>   v1.34.12-eks-9adbfea
+app node: ip-10-0-0-63.eu-central-1.compute.internal
+== 2. Installing the Splunk OTel Collector (chart 0.163.1), the same in every run
+collector agent ready on 1 node(s), image 0.163.1
+== 3. Building the two virtualenvs (0.66b2 and 0.66b3) on the app node
+
+
+packages that differ between the two virtualenvs: 26 (0 not OpenTelemetry); versions in venv-0.66b2: 0.66b2 1.45.2 in venv-0.66b3: 0.66b3 1.45.3 
+instrumentations: asyncio boto3sqs botocore click dbapi exceptions flask jinja2 logging requests sqlite3 threading urllib3 urllib wsgi 
+same in both: Flask==3.1.3 Werkzeug==3.1.9 boto3==1.44.17 botocore==1.44.17 gunicorn==23.0.0 requests==2.34.2 urllib3==2.8.0 
+6dedfb971c0e1f8fcb53153c75ad03eaf7381d6f3e90657475a95c199e53ded0  /lab/app/orders.py
+build took 47s
+== 4. Deploying orders with zero-code OpenTelemetry
+== 5. Run b2-1: OpenTelemetry Python 0.66b2, 5 presigned downloads
+b2-1: orders-b6866d4d7-cvgnh, OTEL_PY=0.66b2, OTEL_SEMCONV_STABILITY_OPT_IN=http/dup, pid 1: /lab/venv-0.66b2/bin/python /lab/venv-0.66b2/bin/gunicorn --chdir /lab/app --workers 1 --bind 0.0.0.0:8080 orders:app 
+b2-1 packages: opentelemetry-instrumentation-flask==0.66b2 opentelemetry-instrumentation-requests==0.66b2 opentelemetry-instrumentation-wsgi==0.66b2 opentelemetry-sdk==1.45.2 opentelemetry-util-http==0.66b2 
+HERO_MEASURE: otel_contrib_patch[b2-1]=2
+SIGNED run=b2-1 host=showmerit-presign-lab-receipts.s3.eu-central-1.amazonaws.com path=/receipts/101.json params=X-Amz-Algorithm,X-Amz-Credential,X-Amz-Date,X-Amz-Expires,X-Amz-SignedHeaders,X-Amz-Security-Token,X-Amz-Signature
+DOWNLOAD run=b2-1 id=101 http=200 s3_status=403 trace_id=1dd1cec7...
+DOWNLOAD run=b2-1 id=102 http=200 s3_status=403 trace_id=3e63b708...
+DOWNLOAD run=b2-1 id=103 http=200 s3_status=403 trace_id=8026204d...
+DOWNLOAD run=b2-1 id=104 http=200 s3_status=403 trace_id=767c461d...
+DOWNLOAD run=b2-1 id=105 http=200 s3_status=403 trace_id=4e6de5e2...
+FAILED run=b2-1 id=106 http=200 error=ConnectionError trace_id=667f7c70...
+HERO_MEASURE: downloads_answered[b2-1]=5
+HERO_MEASURE: s3_status[b2-1]=403
+== 6. Run b2-2: OpenTelemetry Python 0.66b2, 5 presigned downloads
+b2-2: orders-5db7bbc77b-pbpv5, OTEL_PY=0.66b2, OTEL_SEMCONV_STABILITY_OPT_IN=http/dup, pid 1: /lab/venv-0.66b2/bin/python /lab/venv-0.66b2/bin/gunicorn --chdir /lab/app --workers 1 --bind 0.0.0.0:8080 orders:app 
+b2-2 packages: opentelemetry-instrumentation-flask==0.66b2 opentelemetry-instrumentation-requests==0.66b2 opentelemetry-instrumentation-wsgi==0.66b2 opentelemetry-sdk==1.45.2 opentelemetry-util-http==0.66b2 
+HERO_MEASURE: otel_contrib_patch[b2-2]=2
+SIGNED run=b2-2 host=showmerit-presign-lab-receipts.s3.eu-central-1.amazonaws.com path=/receipts/201.json params=X-Amz-Algorithm,X-Amz-Credential,X-Amz-Date,X-Amz-Expires,X-Amz-SignedHeaders,X-Amz-Security-Token,X-Amz-Signature
+DOWNLOAD run=b2-2 id=201 http=200 s3_status=403 trace_id=bc597389...
+DOWNLOAD run=b2-2 id=202 http=200 s3_status=403 trace_id=6c293fbd...
+DOWNLOAD run=b2-2 id=203 http=200 s3_status=403 trace_id=7e027f47...
+DOWNLOAD run=b2-2 id=204 http=200 s3_status=403 trace_id=846ce355...
+DOWNLOAD run=b2-2 id=205 http=200 s3_status=403 trace_id=5d6c15c5...
+FAILED run=b2-2 id=206 http=200 error=ConnectionError trace_id=fd8ae8e0...
+HERO_MEASURE: downloads_answered[b2-2]=5
+HERO_MEASURE: s3_status[b2-2]=403
+== 7. What Splunk APM stores for each download trace (read by trace ID; up to 5 minutes for the traces to arrive)
+b2-1 in Splunk APM: 5 of 5 download traces, 2.0 spans each; client spans 5, server spans 5; url.full shows signature 5, credential 5, token 5; a value in http.url 5, url.query 5, http.target 5; spans with a value anywhere 10
+b2-1 failed download: trace in Splunk 1, spans with a value anywhere 2, in GET /download-down/<path:key>: tags.http.target; GET /download-down/<path:key>: tags.url.query; GET: logs.0.fields.exception.message; GET: logs.0.fields.exception.stacktrace; GET: tags.exception.message; GET: tags.exception.stacktrace; GET: tags.http.url; GET: tags.otel.status_description; GET: tags.url.full
+HERO_MEASURE: splunk_traces_found[b2-1]=5
+HERO_MEASURE: splunk_spans_per_trace[b2-1]=2.0
+HERO_MEASURE: trace_spans_with_secret[b2-1]=10
+HERO_MEASURE: client_spans_with_secret[b2-1]=5
+HERO_MEASURE: server_spans_with_secret[b2-1]=5
+HERO_MEASURE: client_spans_redacted[b2-1]=0
+HERO_MEASURE: server_spans_redacted[b2-1]=0
+HERO_MEASURE: client_spans_debug_kept[b2-1]=5
+HERO_MEASURE: server_spans_debug_kept[b2-1]=5
+HERO_MEASURE: failed_download_spans_with_secret[b2-1]=2
+b2-2 in Splunk APM: 5 of 5 download traces, 2.0 spans each; client spans 5, server spans 5; url.full shows signature 5, credential 5, token 5; a value in http.url 5, url.query 5, http.target 5; spans with a value anywhere 10
+b2-2 failed download: trace in Splunk 1, spans with a value anywhere 2, in GET /download-down/<path:key>: tags.http.target; GET /download-down/<path:key>: tags.url.query; GET: logs.0.fields.exception.message; GET: logs.0.fields.exception.stacktrace; GET: tags.exception.message; GET: tags.exception.stacktrace; GET: tags.http.url; GET: tags.otel.status_description; GET: tags.url.full
+HERO_MEASURE: splunk_traces_found[b2-2]=5
+HERO_MEASURE: splunk_spans_per_trace[b2-2]=2.0
+HERO_MEASURE: trace_spans_with_secret[b2-2]=10
+HERO_MEASURE: client_spans_with_secret[b2-2]=5
+HERO_MEASURE: server_spans_with_secret[b2-2]=5
+HERO_MEASURE: client_spans_redacted[b2-2]=0
+HERO_MEASURE: server_spans_redacted[b2-2]=0
+HERO_MEASURE: client_spans_debug_kept[b2-2]=5
+HERO_MEASURE: server_spans_debug_kept[b2-2]=5
+HERO_MEASURE: failed_download_spans_with_secret[b2-2]=2
+b2-1, first trace, as Splunk APM returns it (AWS's documented example key and a made-up token, not real secrets):
+  url.full    = https://showmerit-presign-lab-receipts.s3.eu-central-1.amazonaws.com/receipts/101.json?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=<access-key>%2F20261202%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20261202T133828Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEXAMPLELABTOKEN&X-Amz-Signature=83c0250bb4fcc66431f79df6f527ed49ce730df86cd8bfb0fb8ff5858dd9
+  url.query   = X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=<access-key>%2F20261202%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20261202T133828Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEXAMPLELABTOKEN&X-Amz-Signature=83c0250bb4fcc66431f79df6f527ed49ce730df86cd8bfb0fb8ff5858dd9e4e0
+  span names  = GET, GET /download/<path:key>
+HERO_RESULT: reproduced
+
