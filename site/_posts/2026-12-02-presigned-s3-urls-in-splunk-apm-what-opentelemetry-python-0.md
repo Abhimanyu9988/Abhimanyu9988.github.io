@@ -2,14 +2,14 @@
 title: "Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts"
 description: "On EKS, a zero-code Flask service under gunicorn on OpenTelemetry Python 0.66b3 sent REDACTED for X-Amz-Signature, X-Amz-Credential and X-Amz-Security-Token in all four URL attributes for every download that reached S3; 0.66b2 sent all three in clear in url.full. A request that fails to connect stil"
 image: /assets/posts/presigned-s3-urls-in-splunk-apm-what-opentelemetry-python-0/cover.png
-image_alt: "Cover: Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts"
+image_alt: "Splunk APM span properties side by side: the presigned S3 URL in clear on OpenTelemetry Python 0.66b2, REDACTED on 0.66b3"
 tags: ["opentelemetry", "splunk", "python", "aws"]
 channels: []
 lab: labs/presigned-s3-urls-in-splunk-apm-what-opentelemetry-python-0
 linkedin: "My traces held a presigned S3 URL.\nSignature, key ID and session token, in clear.\n\nOpenTelemetry Python contrib 0.66b3 redacts X-Amz-Signature, X-Amz-Credential and X-Amz-Security-Token in client URLs and in gunicorn's request target.\n\nI ran the same downloads through a zero-code Flask service under gunicorn on EKS, on 0.66b2 and on 0.66b3, and read every trace back from Splunk APM by trace ID.\n\nWhat I saw:\n→ 0.66b2: all three in url.full on the requests span, and a signed value in url.query and http.target on the server span, in all 10 download traces.\n→ 0.66b3: REDACTED in all four attributes of all 10 downloads that reached S3, and no field of either span held a value.\n→ The bucket, object key, X-Amz-Date and X-Amz-Expires stayed readable for debugging.\n\nThe fix: move every OpenTelemetry package to the same release. API, SDK and exporter on 1.45.3; opentelemetry-util-http and every instrumentation on 0.66b3. Then check pip inside the running pod.\n\nPlan for two things:\n→ Spans stored before the upgrade keep their values.\n→ When a request fails to connect, its exception event and status description still held a signed value on 0.66b3.\n\nI reproduced it in a disposable AWS lab. The post has every step:\n{LINKS}\n\nDo you scan your traces for signed URLs?\n\nI work at Splunk, part of Cisco. Views are my own.\n\n#OpenTelemetry #Splunk #Python #showmerit"
 replies: []
 ---
-![Cover: Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts](https://abhimanyu9988.github.io/assets/posts/presigned-s3-urls-in-splunk-apm-what-opentelemetry-python-0/cover.png)
+![Splunk APM span properties side by side: the presigned S3 URL in clear on OpenTelemetry Python 0.66b2, REDACTED on 0.66b3](https://abhimanyu9988.github.io/assets/posts/presigned-s3-urls-in-splunk-apm-what-opentelemetry-python-0/cover.png)
 
 OpenTelemetry Python contrib 0.66b3 keeps the secret parts of an S3 presigned URL out of the URL attributes Splunk APM stores. I ran the same downloads through a zero-code Flask service on 0.66b2 and on 0.66b3 and read every trace back from Splunk APM: on 0.66b3, `X-Amz-Signature`, `X-Amz-Credential` and `X-Amz-Security-Token` read `REDACTED` in all four URL attributes of every download that reached S3, while the bucket, object key, `X-Amz-Date` and `X-Amz-Expires` stayed readable.
 
@@ -34,6 +34,8 @@ b2-1 in Splunk APM: 5 of 5 download traces, 2.0 spans each; client spans 5, serv
 
 The lab's printout cuts the `url.full` line at 420 characters. The second 0.66b2 run gave the same counts.
 
+![Splunk APM span properties for the requests client span on 0.66b2: http.url holds X-Amz-Credential, X-Amz-Security-Token and X-Amz-Signature in clear, otel.scope.version 0.66b2. The key ID is AWS's documented example key and the token is made up.](https://abhimanyu9988.github.io/assets/posts/presigned-s3-urls-in-splunk-apm-what-opentelemetry-python-0/splunk-0-66b2-span.png)
+
 ## What 0.66b3 changes: REDACTED on both spans
 
 The only change was the virtualenv: the 26 packages that differ between the two are all OpenTelemetry (0.66b2 and 1.45.2 against 0.66b3 and 1.45.3). Each run started a fresh pod.
@@ -43,6 +45,8 @@ b3-1 in Splunk APM: 5 of 5 download traces, 2.0 spans each; client spans 5, serv
   url.full    = https://showmerit-presign-lab-receipts.s3.eu-central-1.amazonaws.com/receipts/302.json?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=REDACTED&X-Amz-Date=20261202T134233Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Security-Token=REDACTED&X-Amz-Signature=REDACTED
   url.query   = X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=REDACTED&X-Amz-Date=20261202T134233Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Security-Token=REDACTED&X-Amz-Signature=REDACTED
 ```
+
+![Splunk APM span properties for the same client span on 0.66b3: http.url reads REDACTED for X-Amz-Credential, X-Amz-Security-Token and X-Amz-Signature, while the bucket, object key, X-Amz-Date and X-Amz-Expires stay readable; otel.scope.version 0.66b3](https://abhimanyu9988.github.io/assets/posts/presigned-s3-urls-in-splunk-apm-what-opentelemetry-python-0/splunk-0-66b3-span.png)
 
 "Spans with a value anywhere" is a scan of every string Splunk returned for each span: tags, events, logs and status. It read 0 in both 0.66b3 runs, and both 0.66b2 runs read 10. In every 0.66b3 run, all 5 client spans kept the bucket host, object key, date and expiry in `url.full`, and all 5 server spans kept the object key in `url.path` and `http.target` and the date and expiry in `url.query`.
 
