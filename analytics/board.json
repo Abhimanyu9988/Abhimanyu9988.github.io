@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-02T14:08:44Z",
+ "updated": "2026-12-02T14:25:01Z",
  "columns": {
   "needs": [
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/285",
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/288",
     "kind": "Approve or reject",
     "title": "Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/285",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/288",
     "where": "Abhimanyu9988.github.io"
    },
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/284",
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/287",
     "kind": "Approve or reject",
     "title": "Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/284",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/287",
     "where": "Abhimanyu9988.github.io"
    },
    {
@@ -98,10 +98,10 @@
   ],
   "working": [
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46898778041",
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46901829424",
     "kind": "Lab Engineer is testing an article",
     "title": "Running now",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46898778041",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46901829424",
     "where": "Abhimanyu9988.github.io"
    },
    {
