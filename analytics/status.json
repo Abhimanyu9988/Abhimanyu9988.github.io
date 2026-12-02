@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01",
+ "updated": "2026-12-02",
  "team": [
   {
    "role": "Executive Assistant",
@@ -128,10 +128,11 @@
   }
  ],
  "in_review": [
-  "Draft: See Where an AI Agent's Tokens Go: Every Grok Step in One Splunk APM Trace",
   "Draft: Count Flink Restarts in Splunk With OpenTelemetry: 3 Pod Deletions, 7 Restarts"
  ],
  "published": [
+  "Draft: Splunk OTel Collector 0.165: Keep disk_ops.total Charts, Same Numbers",
+  "Draft: See Where an AI Agent's Tokens Go: Every Grok Step in One Splunk APM Trace",
   "Draft: OpenTelemetry Collector Restarts Mid-Outage: file_storage Kept the Queue",
   "Draft: Batch Processor Deprecated? Size sending_queue in Items Before an Outage",
   "Draft: keep the panel's reasons in the job log before commenting"
