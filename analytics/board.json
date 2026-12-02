@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T17:35:43Z",
+ "updated": "2026-12-02T17:53:14Z",
  "columns": {
   "needs": [
    {
@@ -169,13 +169,6 @@
     "kind": "Published",
     "title": "Batch Processor Deprecated? Size sending_queue in Items Before an Outage",
     "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/247",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/242",
-    "kind": "Published",
-    "title": "keep the panel's reasons in the job log before commenting",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/242",
     "where": "Abhimanyu9988.github.io"
    }
   ]
