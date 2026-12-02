@@ -1,0 +1,14 @@
+{
+ "round": 1,
+ "Editor": [
+  {
+   "problem": "The title promises \"Keep S3 Signatures Out of Splunk APM Traces\", but splunk_read only looks at url.full/http.url on the first span that has url.full and url.query/http.target on the first 'GET /download' span. Any other span in the trace, or any other field on these two spans, is never checked. This includes a urllib3 child span (opentelemetry-bootstrap installs that instrumentation), an exception event or a db/other attribute. So a b3 result of 0 shows that four fields are clean, not that the trace is clean.",
+   "fix": "In splunk_read, add a whole-trace column: the number of spans in the trace where any tag, event or log value matches the signature, credential or token pattern. Use the same recursive jq walk over every string in each span. Report it as a new measurement, trace_spans_with_secret (kind count, op present, min_entities 4), and make the fix.sh gate require it to be 0 for b3-1 and b3-2 and above 0 for b2. If the whole-trace count cannot be shown, drop 'Out of Splunk APM Traces' from the title and name the four fields instead."
+  },
+  {
+   "problem": "The takeaway and open question promise to show 'which debugging parts of the URL each version keeps'. Only client_spans_debug_kept (on url.full) exists. Nothing measures whether the gunicorn server span still shows the object key in url.path/http.target and X-Amz-Date/X-Amz-Expires in url.query after the 0.66b3 WSGI redaction. That is exactly the field the release changes on the server side.",
+   "fix": "Add a server_debug_kept column in splunk_read: url.path (or http.target before '?') contains /download/receipts/N.json, and url.query contains X-Amz-Date=<ts> and X-Amz-Expires=300. Add it to the BRIEF measurements (op present, min_entities 4) and report it next to client_spans_debug_kept. Add the same assertion to check.sh so the free check catches a regex mismatch before AWS is paid for."
+  }
+ ],
+ "Marketing": []
+}
