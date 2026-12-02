@@ -1,0 +1,64 @@
+$ bash fix.sh
+# exit 0 after 273s
+
+== 1. The before-check: the cluster's own data reaches Splunk
+cluster metric time series in Splunk: 1549
+== 2. Run b3-1: OpenTelemetry Python 0.66b3, 5 presigned downloads
+b3-1: orders-84f967c965-kp2l7, OTEL_PY=0.66b3, OTEL_SEMCONV_STABILITY_OPT_IN=http/dup, pid 1: /lab/venv-0.66b3/bin/python /lab/venv-0.66b3/bin/gunicorn --chdir /lab/app --workers 1 --bind 0.0.0.0:8080 orders:app 
+b3-1 packages: opentelemetry-instrumentation-flask==0.66b3 opentelemetry-instrumentation-requests==0.66b3 opentelemetry-instrumentation-wsgi==0.66b3 opentelemetry-sdk==1.45.3 opentelemetry-util-http==0.66b3 
+HERO_MEASURE: otel_contrib_patch[b3-1]=3
+SIGNED run=b3-1 host=showmerit-presign-lab-receipts.s3.eu-central-1.amazonaws.com path=/receipts/301.json params=X-Amz-Algorithm,X-Amz-Credential,X-Amz-Date,X-Amz-Expires,X-Amz-SignedHeaders,X-Amz-Security-Token,X-Amz-Signature
+DOWNLOAD run=b3-1 id=301 http=200 s3_status=403 trace_id=b4e6a098...
+DOWNLOAD run=b3-1 id=302 http=200 s3_status=403 trace_id=47a6343c...
+DOWNLOAD run=b3-1 id=303 http=200 s3_status=403 trace_id=82d4486c...
+DOWNLOAD run=b3-1 id=304 http=200 s3_status=403 trace_id=6d0f87f4...
+DOWNLOAD run=b3-1 id=305 http=200 s3_status=403 trace_id=f76b875d...
+FAILED run=b3-1 id=306 http=200 error=ConnectionError trace_id=ab7e6548...
+HERO_MEASURE: downloads_answered[b3-1]=5
+HERO_MEASURE: s3_status[b3-1]=403
+== 3. Run b3-2: OpenTelemetry Python 0.66b3, 5 presigned downloads
+b3-2: orders-c9d6596bb-c8nlp, OTEL_PY=0.66b3, OTEL_SEMCONV_STABILITY_OPT_IN=http/dup, pid 1: /lab/venv-0.66b3/bin/python /lab/venv-0.66b3/bin/gunicorn --chdir /lab/app --workers 1 --bind 0.0.0.0:8080 orders:app 
+b3-2 packages: opentelemetry-instrumentation-flask==0.66b3 opentelemetry-instrumentation-requests==0.66b3 opentelemetry-instrumentation-wsgi==0.66b3 opentelemetry-sdk==1.45.3 opentelemetry-util-http==0.66b3 
+HERO_MEASURE: otel_contrib_patch[b3-2]=3
+SIGNED run=b3-2 host=showmerit-presign-lab-receipts.s3.eu-central-1.amazonaws.com path=/receipts/401.json params=X-Amz-Algorithm,X-Amz-Credential,X-Amz-Date,X-Amz-Expires,X-Amz-SignedHeaders,X-Amz-Security-Token,X-Amz-Signature
+DOWNLOAD run=b3-2 id=401 http=200 s3_status=403 trace_id=7b50e470...
+DOWNLOAD run=b3-2 id=402 http=200 s3_status=403 trace_id=1a36b402...
+DOWNLOAD run=b3-2 id=403 http=200 s3_status=403 trace_id=240479ca...
+DOWNLOAD run=b3-2 id=404 http=200 s3_status=403 trace_id=a82815ce...
+DOWNLOAD run=b3-2 id=405 http=200 s3_status=403 trace_id=db96fa37...
+FAILED run=b3-2 id=406 http=200 error=ConnectionError trace_id=716b1391...
+HERO_MEASURE: downloads_answered[b3-2]=5
+HERO_MEASURE: s3_status[b3-2]=403
+== 4. What Splunk APM stores for each download trace, all four runs (up to 6 minutes for every trace to arrive)
+b3-1 in Splunk APM: 5 of 5 download traces, 2.0 spans each; client spans 5, server spans 5; url.full shows signature 0, credential 0, token 0; a value in http.url 0, url.query 0, http.target 0; spans with a value anywhere 0
+b3-1 failed download: trace in Splunk 1, spans with a value anywhere 1, in GET: logs.0.fields.exception.message; GET: logs.0.fields.exception.stacktrace; GET: tags.exception.message; GET: tags.exception.stacktrace; GET: tags.otel.status_description
+HERO_MEASURE: splunk_traces_found[b3-1]=5
+HERO_MEASURE: splunk_spans_per_trace[b3-1]=2.0
+HERO_MEASURE: trace_spans_with_secret[b3-1]=0
+HERO_MEASURE: client_spans_with_secret[b3-1]=0
+HERO_MEASURE: server_spans_with_secret[b3-1]=0
+HERO_MEASURE: client_spans_redacted[b3-1]=5
+HERO_MEASURE: server_spans_redacted[b3-1]=5
+HERO_MEASURE: client_spans_debug_kept[b3-1]=5
+HERO_MEASURE: server_spans_debug_kept[b3-1]=5
+HERO_MEASURE: failed_download_spans_with_secret[b3-1]=1
+b3-2 in Splunk APM: 5 of 5 download traces, 2.0 spans each; client spans 5, server spans 5; url.full shows signature 0, credential 0, token 0; a value in http.url 0, url.query 0, http.target 0; spans with a value anywhere 0
+b3-2 failed download: trace in Splunk 1, spans with a value anywhere 1, in GET: logs.0.fields.exception.message; GET: logs.0.fields.exception.stacktrace; GET: tags.exception.message; GET: tags.exception.stacktrace; GET: tags.otel.status_description
+HERO_MEASURE: splunk_traces_found[b3-2]=5
+HERO_MEASURE: splunk_spans_per_trace[b3-2]=2.0
+HERO_MEASURE: trace_spans_with_secret[b3-2]=0
+HERO_MEASURE: client_spans_with_secret[b3-2]=0
+HERO_MEASURE: server_spans_with_secret[b3-2]=0
+HERO_MEASURE: client_spans_redacted[b3-2]=5
+HERO_MEASURE: server_spans_redacted[b3-2]=5
+HERO_MEASURE: client_spans_debug_kept[b3-2]=5
+HERO_MEASURE: server_spans_debug_kept[b3-2]=5
+HERO_MEASURE: failed_download_spans_with_secret[b3-2]=1
+b3-1, first trace, as Splunk APM returns it:
+  url.full    = https://showmerit-presign-lab-receipts.s3.eu-central-1.amazonaws.com/receipts/302.json?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=REDACTED&X-Amz-Date=20261202T134233Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Security-Token=REDACTED&X-Amz-Signature=REDACTED
+  url.query   = X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=REDACTED&X-Amz-Date=20261202T134233Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Security-Token=REDACTED&X-Amz-Signature=REDACTED
+  span names  = GET /download/<path:key>, GET
+control b2-1 read again after the upgrade: 5 traces, client spans with a value 5, server spans with a value 5, spans with a value anywhere 10
+control b2-2 read again after the upgrade: 5 traces, client spans with a value 5, server spans with a value 5, spans with a value anywhere 10
+HERO_RESULT: fixed
+
