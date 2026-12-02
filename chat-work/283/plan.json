@@ -1,0 +1,189 @@
+{
+ "topics": [
+  {
+   "title": "Presigned S3 URLs in Splunk APM: OpenTelemetry Python 0.66b2 vs 0.66b3",
+   "titles": [
+    "Presigned S3 URLs in Splunk APM: OpenTelemetry Python 0.66b2 vs 0.66b3",
+    "Keep S3 Signatures Out of Splunk APM Traces With OpenTelemetry Python 0.66b3",
+    "X-Amz-Signature in Splunk APM Traces: OpenTelemetry Python 0.66b2 vs 0.66b3",
+    "Upgrading OpenTelemetry Python to 0.66b3? Check S3 Presigned URLs in Splunk APM",
+    "OpenTelemetry Python 0.66b3: What Splunk APM Stores for an S3 Presigned URL"
+   ],
+   "hook": "OpenTelemetry Python contrib 0.66b3, out on 1 Dec 2026, redacts X-Amz-Signature, X-Amz-Credential and X-Amz-Security-Token in client URLs and redacts gunicorn's raw request target. This lab shows exactly what Splunk APM stores for an S3 presigned URL on 0.66b2 and on 0.66b3, so a team knows what the patch release gives them and what to look for in traces stored before the upgrade.",
+   "payoff": "Readers see, span by span, what Splunk APM stores for a presigned S3 URL on the requests client span and on the gunicorn server span in each version, which parts of the URL stay readable for debugging, and the exact package pins and settings to upgrade.",
+   "proof": "pip metadata from the running pod each run; the trace ID of every download; url.full, http.url, url.query and http.target read back from Splunk APM by trace ID; S3's status; two runs per version.",
+   "lab": "EKS 1.34 with one t3.large node, the Splunk OTel Collector chart 0.163.1 as in the proven retry-storm lab, one Flask service under gunicorn started by opentelemetry-instrument from one of two prebuilt virtualenvs (all OpenTelemetry packages 0.66b2/1.45.2 or 0.66b3/1.45.3, nothing else different). Per run: five downloads, each a boto3 SigV4 presigned S3 GET passed through the service's download proxy and fetched with requests. No S3 bucket or S3 permission is used: boto3 signs the URL locally with AWS's documented example key, S3 answers 403 the same way in every run, and only EKS, EC2 and Splunk are needed.",
+   "sources": [
+    "https://github.com/open-telemetry/opentelemetry-python-contrib/blob/main/CHANGELOG.md",
+    "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/5280",
+    "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/4944",
+    "https://showmerit.com/abhimanyu/articles/service-still-down-after-the-dependency-recovered-retry-storm-in-splunk/"
+   ],
+   "kind": "problem",
+   "lane": "otel_auto_instrumentation",
+   "demand_url": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/5280",
+   "more_demand": [
+    "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/4944",
+    "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/5411",
+    "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/5408"
+   ],
+   "signal": "Patch release OpenTelemetry Python contrib 1.45.3/0.66b3 (1 Dec 2026) backports query-string redaction: SigV4 keys for client spans (PR 5280, backport 5411) and http.target/url.query for WSGI servers such as gunicorn (PR 4944, backport 5408). No user reports counted yet.",
+   "picked": true,
+   "brief": {
+    "reader": "Python developer or platform engineer running zero-code OpenTelemetry (opentelemetry-instrument) with Splunk APM, whose services fetch S3 presigned URLs with requests or serve signed query strings under gunicorn",
+    "decision": "Whether to move the OpenTelemetry Python instrumentation packages from 0.66b2 to 0.66b3 now, and what to look for in the traces Splunk APM already holds",
+    "question": "With zero-code OpenTelemetry Python 0.66b2, does Splunk APM store the X-Amz-Signature, X-Amz-Credential and X-Amz-Security-Token of an S3 presigned URL, and what does it store after the upgrade to 0.66b3?",
+    "takeaway": "Measured on EKS with one Flask service under gunicorn, zero-code OpenTelemetry and the Splunk OTel Collector, two runs per version with five presigned S3 downloads each: which of the three SigV4 values Splunk APM holds in url.full and http.url on the requests client span and in url.query and http.target on the gunicorn server span with 0.66b2 and with 0.66b3, and which debugging parts of the URL each version keeps.",
+    "adds": "The python-contrib CHANGELOG (1.45.3/0.66b3, 1 Dec 2026) and PRs 5280 and 4944 list the parameters now redacted and the gunicorn RAW_URI path. No page shows what Splunk APM actually stores for a SigV4 presigned S3 URL and a gunicorn request before and after the upgrade, or what stays readable for debugging.",
+    "open_question": "With the same Flask app under gunicorn, the same five presigned S3 downloads per run and two runs per version, how many requests client spans and gunicorn server spans in Splunk APM show the X-Amz-Signature, X-Amz-Credential or X-Amz-Security-Token value with OpenTelemetry Python 0.66b2, how many with 0.66b3, and do the bucket, object key, X-Amz-Date and X-Amz-Expires stay readable?",
+    "tradeoffs": [
+     "The URLs are signed by boto3 with AWS's documented example key and a made-up session token, so no real secret reaches Splunk or the evidence; S3 answers both versions the same way (403, unknown key)",
+     "OTEL_SEMCONV_STABILITY_OPT_IN=http/dup, so the old (http.url, http.target) and the stable (url.full, url.query) attributes are both measured",
+     "Spans already stored from 0.66b2 keep their values after the upgrade; only new spans change",
+     "Only the requests client and the WSGI server (Flask under gunicorn) are measured; httpx, ASGI and AWS Lambda redaction ship in the same release but are not in this lab",
+     "One service on one EKS node, two runs per version"
+    ],
+    "existing_pages": [
+     {
+      "title": "OpenTelemetry Python contrib CHANGELOG, Version 1.45.3/0.66b3 (2026-12-01)",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/blob/main/CHANGELOG.md",
+      "covers": "Patch release: opentelemetry-util-http redacts X-Amz-Signature, X-Amz-Credential and X-Amz-Security-Token from url.full/http.url; the WSGI instrumentation redacts http.target and url.query; ASGI and AWS Lambda redact the query."
+     },
+     {
+      "title": "util-http: redact AWS SigV4 query parameters (python-contrib PR 5280)",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/5280",
+      "covers": "Adds the three X-Amz keys to PARAMS_TO_REDACT for client instrumentations such as requests and httpx."
+     },
+     {
+      "title": "wsgi: redact query parameters in http.target and url.query (python-contrib PR 4944)",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/4944",
+      "covers": "Server-side redaction for WSGI; explains that under gunicorn (RAW_URI) and uWSGI (REQUEST_URI) the old redaction branch was never reached."
+     },
+     {
+      "title": "Service Still Down After the Dependency Recovered? See the Retry Storm in Splunk (ShowMerit)",
+      "url": "https://showmerit.com/abhimanyu/articles/service-still-down-after-the-dependency-recovered-retry-storm-in-splunk/",
+      "covers": "The same EKS cluster, Splunk OTel Collector chart and zero-code Flask and requests services at 0.66b2; retries, not URL redaction."
+     }
+    ],
+    "demand": {
+     "level": "weak",
+     "evidence": "Patch release this week (1 Dec 2026) in packages every zero-code OpenTelemetry Python user installs: python-contrib PR 5280 (0 reactions, 4 comments) and PR 4944 (0 reactions, 4 comments), backports 5411 and 5408. open-telemetry/opentelemetry-python-contrib 1,133 stars, psf/requests 54,824, benoitc/gunicorn 10,730, boto/boto3 9,946 (GitHub API, 1 Dec 2026). No user reports counted."
+    },
+    "splunk_fit": "natural",
+    "goal_id": "",
+    "measurements": [
+     {
+      "id": "otel_contrib_patch",
+      "what": "beta patch of opentelemetry-util-http and opentelemetry-instrumentation-wsgi installed in the running pod, from pip metadata: 2 for 0.66b2, 3 for 0.66b3 (runs b2-1, b2-2, b3-1, b3-2)",
+      "kind": "comparison",
+      "unit": "version",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "downloads_answered",
+      "what": "of 5 /download requests per run, how many the service answered with HTTP 200",
+      "kind": "comparison",
+      "unit": "requests",
+      "accept": {
+       "op": "gt",
+       "value": 0
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "s3_status",
+      "what": "HTTP status code S3 returned for the presigned GET, the same request in every run",
+      "kind": "comparison",
+      "unit": "HTTP code",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "splunk_traces_found",
+      "what": "of the run's 5 trace IDs, how many Splunk APM returns",
+      "kind": "comparison",
+      "unit": "traces",
+      "accept": {
+       "op": "gt",
+       "value": 0
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "splunk_spans_per_trace",
+      "what": "spans Splunk APM holds per download trace (server span plus requests client span), run average",
+      "kind": "comparison",
+      "unit": "spans",
+      "accept": {
+       "op": "gt",
+       "value": 0
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "client_spans_with_secret",
+      "what": "requests client spans in Splunk whose url.full or http.url shows the X-Amz-Signature, X-Amz-Credential or X-Amz-Security-Token value",
+      "kind": "comparison",
+      "unit": "spans",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "server_spans_with_secret",
+      "what": "gunicorn server spans in Splunk whose url.query or http.target shows any of the three values",
+      "kind": "comparison",
+      "unit": "spans",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "client_spans_redacted",
+      "what": "client spans whose url.full and http.url both read REDACTED for all three",
+      "kind": "comparison",
+      "unit": "spans",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "server_spans_redacted",
+      "what": "server spans whose url.query and http.target both read REDACTED for all three",
+      "kind": "comparison",
+      "unit": "spans",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "client_spans_debug_kept",
+      "what": "client spans whose url.full still shows the bucket host, the object key, X-Amz-Date and X-Amz-Expires",
+      "kind": "comparison",
+      "unit": "spans",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     }
+    ],
+    "verdict": "go",
+    "reasons": [
+     "A security-relevant patch release this week in the packages every zero-code OpenTelemetry Python user installs",
+     "Measures what the release note doesn't: what Splunk APM really stores for a SigV4 presigned URL and a gunicorn query, before and after",
+     "The package version is the only change: two prebuilt virtualenvs, pip metadata read from the running pod each run",
+     "Builds on the proven retry-storm lab's EKS cluster, Collector chart and zero-code Flask service, plus the proven trace-by-ID reads"
+    ]
+   }
+  }
+ ]
+}
