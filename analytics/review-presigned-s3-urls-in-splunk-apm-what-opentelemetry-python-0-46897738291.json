@@ -1,0 +1,356 @@
+{
+ "mode": "warn",
+ "decision": "revise",
+ "reasons": [
+  "editorial score 3 is below 4",
+  "marketing score 2 is below 4",
+  "editorial: The most valuable finding, that a failed connect on 0.66b3 still leaves a signed value in exception.message, exception.stacktrace and otel.status_description, ends with no action, so the reader can't act on it. Fix: Add one 0.66b3 run with a single change: a masking rule in the Splunk OTel Collector chart that replaces the X-Amz-Signature, X-Amz-Credential and X-Amz-Security-Token values in those three fields. Capture the effective collector config and report failed_download_spans_with_secret before and after. If you don't run it, cut the advice down to what was measured.",
+  "technical: The failed-download result is shown only for 0.66b3, so the reader can't tell whether the upgrade changed anything on the failed-connect path. Fix: Add the b2-1 and b2-2 failed-download lines from the evidence (spans with a value, and the fields), next to the b3-1 line.",
+  "editorial: 'Successful download' is ambiguous because S3 answered 403 to every request; the term really means the downloads that connected. Fix: In the TL;DR and the opening, replace 'successful download' with 'downloads that reached S3 (HTTP 403, example key)'. Rename the 'The fix:' heading to 'Upgrade: pin every OpenTelemetry package to 0.66b3'.",
+  "Claude did not approve: The quoted 0.66b3 failed-download output is altered. The article prints the b3-1 line ending in `GET: tags.otel.status_descripti...` and says \"The line is cut at 400 characters; the last field is `otel.status_description`.\" The evidence (05-fix.log) shows the full line: `...GET: tags.exception.stack Fix: Paste the b3-1 failed-download line exactly as it appears in 05-fix.log, ending in `GET: tags.otel.status_description`, and delete the sentence saying the line is cut at 400 characters. Keep \"Both 0.66b3 runs showed the same fields.\" Also, in the b2-1 url.full excerpt, either drop the trailing `...`"
+ ],
+ "evidence": {
+  "schema": "scan/1",
+  "flags": [],
+  "headline": [
+   {
+    "claim": "0",
+    "number": "0",
+    "noun": "",
+    "supported": true,
+    "where": "01-init.log:2",
+    "basis": "heuristic",
+    "validated": false
+   }
+  ],
+  "contract": {
+   "passed": true,
+   "results": [
+    {
+     "id": "otel_contrib_patch",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "self_reported",
+     "where": "04-reproduce.log:21"
+    },
+    {
+     "id": "splunk_traces_found",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:47"
+    },
+    {
+     "id": "trace_spans_with_secret",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:49"
+    },
+    {
+     "id": "client_spans_with_secret",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:50"
+    },
+    {
+     "id": "server_spans_with_secret",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:51"
+    },
+    {
+     "id": "client_spans_redacted",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "self_reported",
+     "where": "04-reproduce.log:52"
+    },
+    {
+     "id": "server_spans_redacted",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "self_reported",
+     "where": "04-reproduce.log:53"
+    },
+    {
+     "id": "client_spans_debug_kept",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:54"
+    },
+    {
+     "id": "server_spans_debug_kept",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:55"
+    },
+    {
+     "id": "failed_download_spans_with_secret",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:56"
+    }
+   ]
+  },
+  "failures": [],
+  "passed": true
+ },
+ "scorecard": {
+  "scores": {
+   "technical": {
+    "score": 4,
+    "reasons": [
+     "Every headline count matches the contract results (04-reproduce.log:47-56), and the 0.66b2 traces read again after the upgrade act as a working control.",
+     "Only the virtualenv changes between versions, and pip metadata from each running pod confirms it.",
+     "The cause (gunicorn's RAW_URI) is correctly credited to PR 4944 rather than claimed as tested.",
+     "The failed-download result is shown for 0.66b3 only, so the reader can't compare it with 0.66b2."
+    ]
+   },
+   "editorial": {
+    "score": 3,
+    "reasons": [
+     "The main result (REDACTED on four attributes, debugging parts kept) mostly confirms what PR 5280 and PR 4944 already say, but it does so with real Splunk APM reads.",
+     "The real finding beyond the docs (exception.message, exception.stacktrace and otel.status_description on a failed connect) is in the body but has no action attached.",
+     "The title and opening deliver what they promise and give the product the credit; the 'The fix:' heading still reads as if something was broken.",
+     "The prose is plain and the code blocks look like real output, but the 'successful download' wording clashes with S3 returning 403 every time."
+    ]
+   },
+   "marketing": {
+    "score": 2,
+    "reasons": [
+     "Demand is weak: PR 5280 and PR 4944 have 0 reactions and 4 comments each, and no user reports were counted.",
+     "The timing is good (a patch release this week, in packages every zero-code OpenTelemetry Python user installs), but timing is not demand.",
+     "The headline uses words a searcher might type ('Presigned S3 URLs', 'Splunk APM', '0.66b3')."
+    ]
+   }
+  },
+  "blocking": [
+   {
+    "dimension": "editorial",
+    "problem": "The most valuable finding, that a failed connect on 0.66b3 still leaves a signed value in exception.message, exception.stacktrace and otel.status_description, ends with no action, so the reader can't act on it.",
+    "evidence": "\"I didn't test a way to mask them, so treat exception.message, exception.stacktrace and the status description on HTTP client spans as fields that can still carry a signed value.\"",
+    "fix": "Add one 0.66b3 run with a single change: a masking rule in the Splunk OTel Collector chart that replaces the X-Amz-Signature, X-Amz-Credential and X-Amz-Security-Token values in those three fields. Capture the effective collector config and report failed_download_spans_with_secret before and after. If you don't run it, cut the advice down to what was measured."
+   },
+   {
+    "dimension": "technical",
+    "problem": "The failed-download result is shown only for 0.66b3, so the reader can't tell whether the upgrade changed anything on the failed-connect path.",
+    "evidence": "\"Both 0.66b3 runs showed the same fields.\" No 0.66b2 failed-download line appears anywhere in the post.",
+    "fix": "Add the b2-1 and b2-2 failed-download lines from the evidence (spans with a value, and the fields), next to the b3-1 line."
+   },
+   {
+    "dimension": "editorial",
+    "problem": "'Successful download' is ambiguous because S3 answered 403 to every request; the term really means the downloads that connected.",
+    "evidence": "TL;DR: \"0.66b3: in all 10 successful download traces\" vs \"S3 answered 403 to every download in both versions\"",
+    "fix": "In the TL;DR and the opening, replace 'successful download' with 'downloads that reached S3 (HTTP 403, example key)'. Rename the 'The fix:' heading to 'Upgrade: pin every OpenTelemetry package to 0.66b3'."
+   }
+  ],
+  "flags_addressed": [],
+  "claims": [
+   {
+    "text": "opentelemetry-util-http 0.66b3 adds X-Amz-Signature, X-Amz-Credential and X-Amz-Security-Token to the parameters it redacts from url.full and http.url",
+    "class": "sourced",
+    "source_ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/5280"
+   },
+   {
+    "text": "The WSGI instrumentation in 0.66b3 redacts http.target and url.query",
+    "class": "sourced",
+    "source_ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/4944"
+   },
+   {
+    "text": "Under gunicorn, which sets RAW_URI, the old WSGI redaction branch never ran",
+    "class": "sourced",
+    "source_ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/4944"
+   },
+   {
+    "text": "Release 1.45.3/0.66b3 ships these redactions as a patch release",
+    "class": "sourced",
+    "source_ref": "https://github.com/open-telemetry/opentelemetry-python-contrib/blob/main/CHANGELOG.md"
+   },
+   {
+    "text": "The failed connect to port 9 stands in for any connect failure (DNS, proxy, TLS)",
+    "class": "hypothesis",
+    "source_ref": ""
+   },
+   {
+    "text": "exception.message, exception.stacktrace and the status description on HTTP client spans can carry a signed value in general, beyond the one refused-connection case tested",
+    "class": "hypothesis",
+    "source_ref": ""
+   }
+  ],
+  "prompt_version": "editor/dce97c8b60"
+ },
+ "brief": {
+  "reader": "Python developer or platform engineer running zero-code OpenTelemetry (opentelemetry-instrument) with Splunk APM, whose services fetch S3 presigned URLs with requests or serve signed query strings under gunicorn",
+  "decision": "Whether to move the OpenTelemetry Python instrumentation packages from 0.66b2 to 0.66b3 now, and what to look for in the traces Splunk APM already holds",
+  "question": "With zero-code OpenTelemetry Python 0.66b2, does Splunk APM store the X-Amz-Signature, X-Amz-Credential and X-Amz-Security-Token of an S3 presigned URL, and what does it store after the upgrade to 0.66b3?",
+  "takeaway": "Measured on EKS with one Flask service under gunicorn, zero-code OpenTelemetry and the Splunk OTel Collector, two runs per version with five presigned S3 downloads each: which of the three SigV4 values Splunk APM holds in url.full and http.url on the requests client span and in url.query and http.target on the gunicorn server span with 0.66b2 and with 0.66b3, and which debugging parts of the URL each version keeps, whether any other field of any span still shows a value, and what a download that fails to connect leaves in the trace.",
+  "adds": "The python-contrib CHANGELOG (1.45.3/0.66b3, 1 Dec 2026) and PRs 5280 and 4944 list the parameters now redacted and the gunicorn RAW_URI path. No page shows what Splunk APM actually stores for a SigV4 presigned S3 URL and a gunicorn request before and after the upgrade, or what stays readable for debugging.",
+  "open_question": "With the same Flask app under gunicorn, the same five presigned S3 downloads per run and two runs per version, how many requests client spans and gunicorn server spans in Splunk APM show the X-Amz-Signature, X-Amz-Credential or X-Amz-Security-Token value with OpenTelemetry Python 0.66b2, how many with 0.66b3, do the bucket, object key, X-Amz-Date and X-Amz-Expires stay readable on both spans, and does any other field of any span (events, status) show a value, including for a download that fails to connect?",
+  "tradeoffs": [
+   "The URLs are signed by boto3 with AWS's documented example key and a made-up session token, so no real secret reaches Splunk or the evidence; S3 answers both versions the same way (403, unknown key)",
+   "OTEL_SEMCONV_STABILITY_OPT_IN=http/dup, so the old (http.url, http.target) and the stable (url.full, url.query) attributes are both measured",
+   "Spans already stored from 0.66b2 keep their values after the upgrade; only new spans change",
+   "Instrumentations are the set opentelemetry-bootstrap lists for this app (requests, urllib3, botocore, Flask, WSGI and the defaults); only the requests client and the WSGI server carry the URL, and httpx, ASGI and AWS Lambda redaction ship in the same release but are not in this lab",
+   "One service on one EKS node, two runs per version; the failed download is one per run, to an endpoint that refuses the connection (port 9 on the pod), standing in for any connect failure"
+  ],
+  "existing_pages": [
+   {
+    "title": "OpenTelemetry Python contrib CHANGELOG, Version 1.45.3/0.66b3 (2026-12-01)",
+    "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/blob/main/CHANGELOG.md",
+    "covers": "Patch release: opentelemetry-util-http redacts X-Amz-Signature, X-Amz-Credential and X-Amz-Security-Token from url.full/http.url; the WSGI instrumentation redacts http.target and url.query; ASGI and AWS Lambda redact the query."
+   },
+   {
+    "title": "util-http: redact AWS SigV4 query parameters (python-contrib PR 5280)",
+    "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/5280",
+    "covers": "Adds the three X-Amz keys to PARAMS_TO_REDACT for client instrumentations such as requests and httpx."
+   },
+   {
+    "title": "wsgi: redact query parameters in http.target and url.query (python-contrib PR 4944)",
+    "url": "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/4944",
+    "covers": "Server-side redaction for WSGI; explains that under gunicorn (RAW_URI) and uWSGI (REQUEST_URI) the old redaction branch was never reached."
+   },
+   {
+    "title": "Service Still Down After the Dependency Recovered? See the Retry Storm in Splunk (ShowMerit)",
+    "url": "https://showmerit.com/abhimanyu/articles/service-still-down-after-the-dependency-recovered-retry-storm-in-splunk/",
+    "covers": "The same EKS cluster, Splunk OTel Collector chart and zero-code Flask and requests services at 0.66b2; retries, not URL redaction."
+   }
+  ],
+  "demand": {
+   "level": "weak",
+   "evidence": "Patch release this week (1 Dec 2026) in packages every zero-code OpenTelemetry Python user installs: python-contrib PR 5280 (0 reactions, 4 comments) and PR 4944 (0 reactions, 4 comments), backports 5411 and 5408. open-telemetry/opentelemetry-python-contrib 1,133 stars, psf/requests 54,824, benoitc/gunicorn 10,730, boto/boto3 9,946 (GitHub API, 1 Dec 2026). No user reports counted."
+  },
+  "splunk_fit": "natural",
+  "goal_id": "",
+  "measurements": [
+   {
+    "id": "otel_contrib_patch",
+    "what": "beta patch of opentelemetry-util-http and opentelemetry-instrumentation-wsgi installed in the running pod, from pip metadata: 2 for 0.66b2, 3 for 0.66b3 (runs b2-1, b2-2, b3-1, b3-2)",
+    "kind": "comparison",
+    "unit": "version",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "splunk_traces_found",
+    "what": "of the run's 5 download trace IDs, how many Splunk APM returns",
+    "kind": "comparison",
+    "unit": "traces",
+    "accept": {
+     "op": "gt",
+     "value": 0
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "trace_spans_with_secret",
+    "what": "spans in the run's 5 download traces where any string Splunk holds (every tag, event, log and status, not just the URL attributes) shows the X-Amz-Signature, X-Amz-Credential or X-Amz-Security-Token value",
+    "kind": "comparison",
+    "unit": "spans",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "client_spans_with_secret",
+    "what": "requests client spans in Splunk whose url.full or http.url shows any of the three values",
+    "kind": "comparison",
+    "unit": "spans",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "server_spans_with_secret",
+    "what": "gunicorn server spans in Splunk whose url.query or http.target shows any of the three values",
+    "kind": "comparison",
+    "unit": "spans",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "client_spans_redacted",
+    "what": "client spans whose url.full and http.url both read REDACTED for all three",
+    "kind": "comparison",
+    "unit": "spans",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "server_spans_redacted",
+    "what": "server spans whose url.query and http.target both read REDACTED for all three",
+    "kind": "comparison",
+    "unit": "spans",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "client_spans_debug_kept",
+    "what": "client spans whose url.full still shows the bucket host, the object key, X-Amz-Date and X-Amz-Expires",
+    "kind": "comparison",
+    "unit": "spans",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "server_spans_debug_kept",
+    "what": "server spans whose url.path and http.target still show the object key and whose url.query still shows X-Amz-Date and X-Amz-Expires",
+    "kind": "comparison",
+    "unit": "spans",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "failed_download_spans_with_secret",
+    "what": "in the run's one download whose endpoint refuses the connection (requests raises), spans where any string Splunk holds shows one of the three values",
+    "kind": "comparison",
+    "unit": "spans",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 4
+   }
+  ],
+  "verdict": "go",
+  "reasons": [
+   "A security-relevant patch release this week in the packages every zero-code OpenTelemetry Python user installs",
+   "Measures what the release note doesn't: what Splunk APM really stores for a SigV4 presigned URL and a gunicorn query, before and after",
+   "The package version is the only change: two prebuilt virtualenvs, pip metadata read from the running pod each run",
+   "Builds on the proven retry-storm lab's EKS cluster, Collector chart and zero-code Flask service, plus the proven trace-by-ID reads"
+  ],
+  "gate1": {
+   "passed": true,
+   "reasons": []
+  }
+ },
+ "usd": 1.5016
+}
