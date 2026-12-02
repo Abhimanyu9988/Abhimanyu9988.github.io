@@ -1,7 +1,21 @@
 {
- "updated": "2026-12-02T14:25:01Z",
+ "updated": "2026-12-02T14:40:35Z",
  "columns": {
   "needs": [
+   {
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/290",
+    "kind": "Approve or reject",
+    "title": "Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/290",
+    "where": "Abhimanyu9988.github.io"
+   },
+   {
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/289",
+    "kind": "Approve or reject",
+    "title": "Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/289",
+    "where": "Abhimanyu9988.github.io"
+   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/288",
     "kind": "Approve or reject",
@@ -43,101 +57,52 @@
     "title": "Opentelemetrycollector crd: Specific receivers do not create services",
     "url": "https://github.com/open-telemetry/opentelemetry-operator/issues/5742",
     "where": "opentelemetry-operator"
+   },
+   {
+    "id": "Check failed:Could not check changes requested on his prs",
+    "kind": "Check failed",
+    "title": "Could not check changes requested on his prs",
+    "url": "",
+    "where": ""
    }
   ],
   "maybe": [
    {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52877",
-    "kind": "Mentioned",
-    "title": "[receiver/kubeletstats] Added k8s.pod.filesystem.inode.used metric",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52877",
-    "where": "opentelemetry-collector-contrib"
+    "id": "Check failed:Could not check pr mentions",
+    "kind": "Check failed",
+    "title": "Could not check pr mentions",
+    "url": "",
+    "where": ""
    },
    {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/51874",
-    "kind": "Mentioned",
-    "title": "[chore][receiver/k8scluster] migrated semconv from v1.9.0 to v1.40.0 in metadata.go",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/51874",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52264",
-    "kind": "Mentioned",
-    "title": "Promote `kubeletstats` Receiver to Stable - Observability",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52264",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/40444",
-    "kind": "Mentioned",
-    "title": "Memory Limit Utilization metrics do not use the Working Set",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/40444",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/open-telemetry/semantic-conventions/issues/4074",
-    "kind": "Mentioned",
-    "title": "Add k8s controller spec",
-    "url": "https://github.com/open-telemetry/semantic-conventions/issues/4074",
-    "where": "semantic-conventions"
-   },
-   {
-    "id": "https://github.com/open-telemetry/semantic-conventions/issues/4156",
-    "kind": "Mentioned",
-    "title": "[k8s] Promote k8s pod volume metrics to release candidate",
-    "url": "https://github.com/open-telemetry/semantic-conventions/issues/4156",
-    "where": "semantic-conventions"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/50111",
-    "kind": "Mentioned",
-    "title": "[receiver/sqlserver] Query-plan obfuscation produces invalid XML with duplicate xmlns attributes",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/50111",
-    "where": "opentelemetry-collector-contrib"
+    "id": "Check failed:Could not check mentions",
+    "kind": "Check failed",
+    "title": "Could not check mentions",
+    "url": "",
+    "where": ""
    }
   ],
   "working": [
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46901829424",
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46905011754",
     "kind": "Lab Engineer is testing an article",
     "title": "Running now",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46901829424",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46905011754",
     "where": "Abhimanyu9988.github.io"
    },
    {
-    "id": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
-    "kind": "Your PR",
-    "title": "docs: Document how to avoid duplicate Prometheus scraping in agent mode",
-    "url": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
-    "where": "splunk-otel-collector-chart"
+    "id": "Check failed:Could not check your open PRs",
+    "kind": "Check failed",
+    "title": "Could not check your open PRs",
+    "url": "",
+    "where": ""
    },
    {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53281",
-    "kind": "Your PR",
-    "title": "[chore] Nominate Abhimanyu Bajaj as triager",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53281",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52832",
-    "kind": "Your PR",
-    "title": "[receiver/flinkmetrics] Support additional JVM garbage collectors",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52832",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/Appdynamics/process-monitoring-extension/pull/25",
-    "kind": "Your PR",
-    "title": "Update dependencies to remediate reported vulnerabilities (2.3.6)",
-    "url": "https://github.com/Appdynamics/process-monitoring-extension/pull/25",
-    "where": "process-monitoring-extension"
-   },
-   {
-    "id": "https://github.com/CiscoDevNet/appdynamics-charts/pull/36",
-    "kind": "Your PR",
-    "title": "ENV variables fix in InfraViz",
-    "url": "https://github.com/CiscoDevNet/appdynamics-charts/pull/36",
-    "where": "appdynamics-charts"
+    "id": "Check failed:Could not check your merged PRs",
+    "kind": "Check failed",
+    "title": "Could not check your merged PRs",
+    "url": "",
+    "where": ""
    }
   ],
   "next": [
