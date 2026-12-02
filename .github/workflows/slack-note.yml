@@ -1,0 +1,45 @@
+name: slack-note
+# Posts one short note to #general and tags Abhi, e.g. "Someone replied to your Reddit post", from a chat or a scheduled task.
+# It only posts the text it is given. It cannot publish, spend, deploy or start a lab.
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: "The note (at most 3 short lines; a longer note goes into the thread)"
+        required: true
+      role:
+        description: "Who posts it (a role in pipeline/roles/registry.json)"
+        default: community
+permissions:
+  contents: read
+concurrency:
+  group: slack-note
+  cancel-in-progress: false
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: post
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          NOTE_TEXT: ${{ inputs.text }}
+          NOTE_ROLE: ${{ inputs.role }}
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          sys.path.insert(0, "pipeline")
+          import roles, slack
+          role = os.environ.get("NOTE_ROLE") or "community"
+          try:
+              roles.get(role)
+          except Exception:
+              role = "community"
+          if not slack.enabled():
+              print("::error title=slack::SLACK_BOT_TOKEN is not set")
+              sys.exit(1)
+          sys.exit(0 if slack.say(role, os.environ["NOTE_TEXT"], mention=True) else 1)
+          PY
