@@ -1,12 +1,19 @@
 {
- "updated": "2026-12-02T13:56:13Z",
+ "updated": "2026-12-02T14:08:44Z",
  "columns": {
   "needs": [
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/215",
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/285",
     "kind": "Approve or reject",
-    "title": "Count Flink Restarts in Splunk With OpenTelemetry: 3 Pod Deletions, 7 Restarts",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/215",
+    "title": "Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/285",
+    "where": "Abhimanyu9988.github.io"
+   },
+   {
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/284",
+    "kind": "Approve or reject",
+    "title": "Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/284",
     "where": "Abhimanyu9988.github.io"
    },
    {
@@ -91,10 +98,10 @@
   ],
   "working": [
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46896528677",
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46898778041",
     "kind": "Lab Engineer is testing an article",
     "title": "Running now",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46896528677",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/46898778041",
     "where": "Abhimanyu9988.github.io"
    },
    {
@@ -131,13 +138,6 @@
     "title": "ENV variables fix in InfraViz",
     "url": "https://github.com/CiscoDevNet/appdynamics-charts/pull/36",
     "where": "appdynamics-charts"
-   },
-   {
-    "id": "Check failed:Could not check your merged PRs",
-    "kind": "Check failed",
-    "title": "Could not check your merged PRs",
-    "url": "",
-    "where": ""
    }
   ],
   "next": [
