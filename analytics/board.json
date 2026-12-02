@@ -1,21 +1,7 @@
 {
- "updated": "2026-12-02T23:20:55Z",
+ "updated": "2026-12-02T23:45:49Z",
  "columns": {
   "needs": [
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/291",
-    "kind": "Approve or reject",
-    "title": "Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/291",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/291",
-    "kind": "Review",
-    "title": "Draft: Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/291",
-    "where": "Abhimanyu9988.github.io"
-   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/128",
     "kind": "Review",
@@ -150,6 +136,13 @@
    }
   ],
   "done": [
+   {
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/291",
+    "kind": "Published",
+    "title": "Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/291",
+    "where": "Abhimanyu9988.github.io"
+   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/282",
     "kind": "Published",
