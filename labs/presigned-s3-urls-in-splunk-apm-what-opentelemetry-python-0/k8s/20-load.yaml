@@ -1,0 +1,59 @@
+# The client: one small pod on the app node that asks orders for presigned links and downloads them through its proxy.
+# drive.py prints one DOWNLOAD line per download (HTTP code, S3's status, trace ID), one FAILED line for the download whose
+# endpoint refuses the connection, and the names of the signed URL's query parameters, never their values.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: drive
+  namespace: demo
+data:
+  drive.py: |
+    # usage: drive.py RUN FIRST COUNT. Downloads receipts FIRST..FIRST+COUNT-1, one at a time, each its own trace, then one failed download.
+    import json, sys, urllib.parse, urllib.request
+    run, first, count = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+    BASE = "http://orders:8080"
+    def get(path):
+        with urllib.request.urlopen(BASE + path, timeout=20) as r:
+            return r.status, json.loads(r.read())
+    for n in range(first, first + count):
+        try:
+            _, body = get(f"/presign?id={n}")
+            u = urllib.parse.urlsplit(body["url"])
+            if n == first:
+                names = [p.split("=", 1)[0] for p in u.query.split("&")]
+                print(f"SIGNED run={run} host={u.hostname} path={u.path} params={','.join(names)}", flush=True)
+            code, got = get(f"/download{u.path}?{u.query}")
+            tid = got["trace_id"] if got["trace_id"].strip("0") else "none"   # an all-zero trace ID means tracing is off
+            print(f"DOWNLOAD run={run} id={n} http={code} s3_status={got['s3_status']} trace_id={tid}", flush=True)
+        except Exception as e:
+            print(f"DOWNLOAD run={run} id={n} http=0 s3_status=0 trace_id=none error={type(e).__name__}", flush=True)
+    # One more per run through the route whose endpoint refuses the connection: what a failed request leaves in the trace.
+    n = first + count
+    try:
+        u = urllib.parse.urlsplit(get(f"/presign?id={n}")[1]["url"])
+        code, got = get(f"/download-down{u.path}?{u.query}")
+        tid = got["trace_id"] if got["trace_id"].strip("0") else "none"
+        print(f"FAILED run={run} id={n} http={code} error={got['error'] or 'none'} trace_id={tid}", flush=True)
+    except Exception as e:
+        print(f"FAILED run={run} id={n} http=0 error={type(e).__name__} trace_id=none", flush=True)
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  namespace: demo
+spec:
+  nodeName: APP_NODE
+  enableServiceLinks: false
+  restartPolicy: Never
+  volumes:
+    - name: drive
+      configMap: { name: drive }
+  containers:
+    - name: client
+      image: python:3.12-slim
+      command: ["sleep", "86400"]
+      volumeMounts:
+        - { name: drive, mountPath: /drive, readOnly: true }
+      resources:
+        requests: { cpu: 50m, memory: 64Mi }
