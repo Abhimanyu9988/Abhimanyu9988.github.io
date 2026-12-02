@@ -33,15 +33,15 @@
     "reader": "Python developer or platform engineer running zero-code OpenTelemetry (opentelemetry-instrument) with Splunk APM, whose services fetch S3 presigned URLs with requests or serve signed query strings under gunicorn",
     "decision": "Whether to move the OpenTelemetry Python instrumentation packages from 0.66b2 to 0.66b3 now, and what to look for in the traces Splunk APM already holds",
     "question": "With zero-code OpenTelemetry Python 0.66b2, does Splunk APM store the X-Amz-Signature, X-Amz-Credential and X-Amz-Security-Token of an S3 presigned URL, and what does it store after the upgrade to 0.66b3?",
-    "takeaway": "Measured on EKS with one Flask service under gunicorn, zero-code OpenTelemetry and the Splunk OTel Collector, two runs per version with five presigned S3 downloads each: which of the three SigV4 values Splunk APM holds in url.full and http.url on the requests client span and in url.query and http.target on the gunicorn server span with 0.66b2 and with 0.66b3, and which debugging parts of the URL each version keeps.",
+    "takeaway": "Measured on EKS with one Flask service under gunicorn, zero-code OpenTelemetry and the Splunk OTel Collector, two runs per version with five presigned S3 downloads each: which of the three SigV4 values Splunk APM holds in url.full and http.url on the requests client span and in url.query and http.target on the gunicorn server span with 0.66b2 and with 0.66b3, and which debugging parts of the URL each version keeps, whether any other field of any span still shows a value, and what a download that fails to connect leaves in the trace.",
     "adds": "The python-contrib CHANGELOG (1.45.3/0.66b3, 1 Dec 2026) and PRs 5280 and 4944 list the parameters now redacted and the gunicorn RAW_URI path. No page shows what Splunk APM actually stores for a SigV4 presigned S3 URL and a gunicorn request before and after the upgrade, or what stays readable for debugging.",
-    "open_question": "With the same Flask app under gunicorn, the same five presigned S3 downloads per run and two runs per version, how many requests client spans and gunicorn server spans in Splunk APM show the X-Amz-Signature, X-Amz-Credential or X-Amz-Security-Token value with OpenTelemetry Python 0.66b2, how many with 0.66b3, and do the bucket, object key, X-Amz-Date and X-Amz-Expires stay readable?",
+    "open_question": "With the same Flask app under gunicorn, the same five presigned S3 downloads per run and two runs per version, how many requests client spans and gunicorn server spans in Splunk APM show the X-Amz-Signature, X-Amz-Credential or X-Amz-Security-Token value with OpenTelemetry Python 0.66b2, how many with 0.66b3, do the bucket, object key, X-Amz-Date and X-Amz-Expires stay readable on both spans, and does any other field of any span (events, status) show a value, including for a download that fails to connect?",
     "tradeoffs": [
      "The URLs are signed by boto3 with AWS's documented example key and a made-up session token, so no real secret reaches Splunk or the evidence; S3 answers both versions the same way (403, unknown key)",
      "OTEL_SEMCONV_STABILITY_OPT_IN=http/dup, so the old (http.url, http.target) and the stable (url.full, url.query) attributes are both measured",
      "Spans already stored from 0.66b2 keep their values after the upgrade; only new spans change",
-     "Only the requests client and the WSGI server (Flask under gunicorn) are measured; httpx, ASGI and AWS Lambda redaction ship in the same release but are not in this lab",
-     "One service on one EKS node, two runs per version"
+     "Instrumentations are the set opentelemetry-bootstrap lists for this app (requests, urllib3, botocore, Flask, WSGI and the defaults); only the requests client and the WSGI server carry the URL, and httpx, ASGI and AWS Lambda redaction ship in the same release but are not in this lab",
+     "One service on one EKS node, two runs per version; the failed download is one per run, to an endpoint that refuses the connection (port 9 on the pod), standing in for any connect failure"
     ],
     "existing_pages": [
      {
@@ -83,29 +83,8 @@
       "min_entities": 4
      },
      {
-      "id": "downloads_answered",
-      "what": "of 5 /download requests per run, how many the service answered with HTTP 200",
-      "kind": "comparison",
-      "unit": "requests",
-      "accept": {
-       "op": "gt",
-       "value": 0
-      },
-      "min_entities": 4
-     },
-     {
-      "id": "s3_status",
-      "what": "HTTP status code S3 returned for the presigned GET, the same request in every run",
-      "kind": "comparison",
-      "unit": "HTTP code",
-      "accept": {
-       "op": "present"
-      },
-      "min_entities": 4
-     },
-     {
       "id": "splunk_traces_found",
-      "what": "of the run's 5 trace IDs, how many Splunk APM returns",
+      "what": "of the run's 5 download trace IDs, how many Splunk APM returns",
       "kind": "comparison",
       "unit": "traces",
       "accept": {
@@ -115,19 +94,18 @@
       "min_entities": 4
      },
      {
-      "id": "splunk_spans_per_trace",
-      "what": "spans Splunk APM holds per download trace (server span plus requests client span), run average",
+      "id": "trace_spans_with_secret",
+      "what": "spans in the run's 5 download traces where any string Splunk holds (every tag, event, log and status, not just the URL attributes) shows the X-Amz-Signature, X-Amz-Credential or X-Amz-Security-Token value",
       "kind": "comparison",
       "unit": "spans",
       "accept": {
-       "op": "gt",
-       "value": 0
+       "op": "present"
       },
       "min_entities": 4
      },
      {
       "id": "client_spans_with_secret",
-      "what": "requests client spans in Splunk whose url.full or http.url shows the X-Amz-Signature, X-Amz-Credential or X-Amz-Security-Token value",
+      "what": "requests client spans in Splunk whose url.full or http.url shows any of the three values",
       "kind": "comparison",
       "unit": "spans",
       "accept": {
@@ -168,6 +146,26 @@
      {
       "id": "client_spans_debug_kept",
       "what": "client spans whose url.full still shows the bucket host, the object key, X-Amz-Date and X-Amz-Expires",
+      "kind": "comparison",
+      "unit": "spans",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "server_spans_debug_kept",
+      "what": "server spans whose url.path and http.target still show the object key and whose url.query still shows X-Amz-Date and X-Amz-Expires",
+      "kind": "comparison",
+      "unit": "spans",
+      "accept": {
+       "op": "present"
+      },
+      "min_entities": 4
+     },
+     {
+      "id": "failed_download_spans_with_secret",
+      "what": "in the run's one download whose endpoint refuses the connection (requests raises), spans where any string Splunk holds shows one of the three values",
       "kind": "comparison",
       "unit": "spans",
       "accept": {
