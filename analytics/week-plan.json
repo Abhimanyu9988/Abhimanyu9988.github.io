@@ -2,5 +2,17 @@
  "week": "2026-W49",
  "target": 3,
  "created": "2026-12-02",
- "topics": []
+ "topics": [
+  {
+   "issue": 283,
+   "title": "Keep S3 Signatures Out of Splunk APM Traces With OpenTelemetry Python 0.66b3",
+   "state": "queued",
+   "signal": "Patch release OpenTelemetry Python contrib 1.45.3/0.66b3 (1 Dec 2026) backports query-string redaction: SigV4 keys for client spans (PR 5280, backport 5411) and http.target/url.query for WSGI servers such as gunicorn (PR 4944, backport 5408). No user reports counted yet.",
+   "confirmed": true,
+   "picked": true,
+   "chat": true,
+   "scores": "Marketing 3/5, Editor 3/5",
+   "model": "claude-sonnet-5-5"
+  }
+ ]
 }
