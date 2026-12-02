@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T20:05:47Z",
+ "updated": "2026-12-02T21:21:41Z",
  "columns": {
   "needs": [
    {
@@ -162,13 +162,6 @@
     "kind": "Published",
     "title": "OpenTelemetry Collector Restarts Mid-Outage: file_storage Kept the Queue",
     "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/256",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/247",
-    "kind": "Published",
-    "title": "Batch Processor Deprecated? Size sending_queue in Items Before an Outage",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/247",
     "where": "Abhimanyu9988.github.io"
    }
   ]
