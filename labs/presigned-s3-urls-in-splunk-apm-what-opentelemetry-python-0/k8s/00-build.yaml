@@ -1,0 +1,161 @@
+# The app (orders.py) and two virtualenvs on the app node, built once by one Job: /opt/lab/venv-0.66b2 and /opt/lab/venv-0.66b3.
+# Every package is pinned and the same in both, except the OpenTelemetry packages: 0.66b2/1.45.2 or 0.66b3/1.45.3. The
+# instrumentations are the set `opentelemetry-bootstrap -a requirements` lists for this app, as a zero-code user would install.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-src
+  namespace: demo
+data:
+  common.txt: |
+    flask==3.1.3
+    gunicorn==23.0.0
+    requests==2.34.2
+    boto3==1.44.17
+    botocore==1.44.17
+  otel-0.66b2.txt: |
+    opentelemetry-api==1.45.2
+    opentelemetry-sdk==1.45.2
+    opentelemetry-exporter-otlp-proto-http==1.45.2
+    opentelemetry-distro==0.66b2
+    opentelemetry-instrumentation==0.66b2
+    opentelemetry-util-http==0.66b2
+    opentelemetry-semantic-conventions==0.66b2
+    opentelemetry-instrumentation-asyncio==0.66b2
+    opentelemetry-instrumentation-dbapi==0.66b2
+    opentelemetry-instrumentation-exceptions==0.66b2
+    opentelemetry-instrumentation-logging==0.66b2
+    opentelemetry-instrumentation-sqlite3==0.66b2
+    opentelemetry-instrumentation-threading==0.66b2
+    opentelemetry-instrumentation-urllib==0.66b2
+    opentelemetry-instrumentation-wsgi==0.66b2
+    opentelemetry-instrumentation-boto3sqs==0.66b2
+    opentelemetry-instrumentation-botocore==0.66b2
+    opentelemetry-instrumentation-click==0.66b2
+    opentelemetry-instrumentation-flask==0.66b2
+    opentelemetry-instrumentation-jinja2==0.66b2
+    opentelemetry-instrumentation-requests==0.66b2
+    opentelemetry-instrumentation-urllib3==0.66b2
+  otel-0.66b3.txt: |
+    opentelemetry-api==1.45.3
+    opentelemetry-sdk==1.45.3
+    opentelemetry-exporter-otlp-proto-http==1.45.3
+    opentelemetry-distro==0.66b3
+    opentelemetry-instrumentation==0.66b3
+    opentelemetry-util-http==0.66b3
+    opentelemetry-semantic-conventions==0.66b3
+    opentelemetry-instrumentation-asyncio==0.66b3
+    opentelemetry-instrumentation-dbapi==0.66b3
+    opentelemetry-instrumentation-exceptions==0.66b3
+    opentelemetry-instrumentation-logging==0.66b3
+    opentelemetry-instrumentation-sqlite3==0.66b3
+    opentelemetry-instrumentation-threading==0.66b3
+    opentelemetry-instrumentation-urllib==0.66b3
+    opentelemetry-instrumentation-wsgi==0.66b3
+    opentelemetry-instrumentation-boto3sqs==0.66b3
+    opentelemetry-instrumentation-botocore==0.66b3
+    opentelemetry-instrumentation-click==0.66b3
+    opentelemetry-instrumentation-flask==0.66b3
+    opentelemetry-instrumentation-jinja2==0.66b3
+    opentelemetry-instrumentation-requests==0.66b3
+    opentelemetry-instrumentation-urllib3==0.66b3
+  orders.py: |
+    # orders: hands out receipt download links and serves them through a small download proxy. Zero-code OpenTelemetry:
+    # opentelemetry-instrument starts gunicorn, and this code has no tracing setup in it.
+    #   GET /presign?id=N        boto3 signs an S3 GET for receipts/N.json (SigV4 query-string auth, 300 s)
+    #   GET /download/<key>?...  forwards the signed query string to S3 with requests, and answers with S3's status and the
+    #                            trace ID of this request, so the lab can read the same trace back from Splunk APM
+    #   GET /download-down/<key>?...  the same, to an endpoint that refuses the connection (port 9 on this pod), standing in
+    #                            for any failed connect (DNS, proxy, TLS, refused): requests raises instead of answering
+    import os
+    import boto3, requests
+    from botocore.config import Config
+    from flask import Flask, request
+    from opentelemetry import trace
+
+    app = Flask(__name__)
+    REGION = os.environ.get("AWS_REGION", "eu-central-1")
+    BUCKET = os.environ.get("RECEIPT_BUCKET", "showmerit-presign-lab-receipts")
+    # AWS's documented example key pair and a made-up session token, so no real secret can reach a trace, a log or Splunk.
+    # boto3 still computes a real SigV4 signature over them; S3 refuses it (unknown key) the same way in every run.
+    s3 = boto3.client("s3", region_name=REGION, endpoint_url=f"https://s3.{REGION}.amazonaws.com",
+                      config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}),
+                      aws_access_key_id="<access-key>",
+                      aws_secret_access_key="<redacted>",
+                      aws_session_token="<redacted>")
+
+    @app.get("/presign")
+    def presign():
+        key = f"receipts/{int(request.args.get('id', '0'))}.json"
+        return {"url": s3.generate_presigned_url("get_object", Params={"Bucket": BUCKET, "Key": key}, ExpiresIn=300)}
+
+    def fetch(base, key):
+        try:
+            status, error = requests.get(f"{base}/{key}?{request.query_string.decode()}", timeout=10).status_code, ""
+        except requests.RequestException as e:
+            status, error = 0, type(e).__name__
+        tid = format(trace.get_current_span().get_span_context().trace_id, "032x")
+        return {"trace_id": tid, "s3_status": status, "error": error}
+
+    @app.get("/download/<path:key>")
+    def download(key):
+        return fetch(f"https://{BUCKET}.s3.{REGION}.amazonaws.com", key)
+
+    @app.get("/download-down/<path:key>")
+    def download_down(key):
+        return fetch("https://127.0.0.1:9", key)
+
+    @app.get("/healthz")
+    def healthz():
+        return "ok"
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: build
+  namespace: demo
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 420
+  template:
+    spec:
+      restartPolicy: Never
+      nodeName: APP_NODE
+      volumes:
+        - name: src
+          configMap:
+            name: app-src
+        - name: lab
+          hostPath:
+            path: /opt/lab
+            type: DirectoryOrCreate
+      containers:
+        - name: build
+          image: python:3.12-slim
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+          volumeMounts:
+            - { name: src, mountPath: /src, readOnly: true }
+            - { name: lab, mountPath: /lab }
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              rm -rf /lab/venv-0.66b2 /lab/venv-0.66b3 /lab/app && mkdir -p /lab/app
+              cp /src/orders.py /lab/app/
+              for v in 0.66b2 0.66b3; do
+                python -m venv /lab/venv-$v
+                for i in 1 2 3; do /lab/venv-$v/bin/pip install -q --no-cache-dir -r /src/common.txt -r /src/otel-$v.txt && break; echo "pip attempt $i failed"; sleep 10; done
+                /lab/venv-$v/bin/pip freeze --all | sort > /lab/freeze-$v.txt
+              done
+              d=$(diff /lab/freeze-0.66b2.txt /lab/freeze-0.66b3.txt | grep '^[<>]' || true)
+              echo "packages that differ between the two virtualenvs: $(echo "$d" | grep -c '^<') ($(echo "$d" | grep '^[<>]' | grep -vc ' opentelemetry-') not OpenTelemetry); versions in venv-0.66b2: $(echo "$d" | grep '^<' | sed 's/.*==//' | sort -u | tr '\n' ' ')in venv-0.66b3: $(echo "$d" | grep '^>' | sed 's/.*==//' | sort -u | tr '\n' ' ')"
+              echo "instrumentations: $(grep -o '^opentelemetry-instrumentation-[a-z0-9]*' /lab/freeze-0.66b3.txt | sed 's/opentelemetry-instrumentation-//' | tr '\n' ' ')"
+              echo "same in both: $(comm -12 /lab/freeze-0.66b2.txt /lab/freeze-0.66b3.txt | grep -iE '^(flask|gunicorn|requests|boto3|botocore|urllib3|werkzeug)==' | tr '\n' ' ')"
+              sha256sum /lab/app/orders.py
