@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T18:27:49Z",
+ "updated": "2026-12-02T19:40:34Z",
  "columns": {
   "needs": [
    {
@@ -8,13 +8,6 @@
     "title": "Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts",
     "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/291",
     "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53862",
-    "kind": "Review",
-    "title": "[chore] Update core dependencies",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53862",
-    "where": "opentelemetry-collector-contrib"
    },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/128",
