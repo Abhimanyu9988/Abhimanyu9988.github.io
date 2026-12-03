@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T13:57:40Z",
+ "updated": "2026-12-03T14:32:51Z",
  "columns": {
   "needs": [
    {
@@ -84,46 +84,18 @@
   ],
   "working": [
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/47120221091",
-    "kind": "Lab Engineer is testing an article",
-    "title": "Running now",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/47120221091",
-    "where": "Abhimanyu9988.github.io"
+    "id": "Check failed:Could not check your open PRs",
+    "kind": "Check failed",
+    "title": "Could not check your open PRs",
+    "url": "",
+    "where": ""
    },
    {
-    "id": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
-    "kind": "Your PR",
-    "title": "docs: Document how to avoid duplicate Prometheus scraping in agent mode",
-    "url": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
-    "where": "splunk-otel-collector-chart"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53281",
-    "kind": "Your PR",
-    "title": "[chore] Nominate Abhimanyu Bajaj as triager",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53281",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52832",
-    "kind": "Your PR",
-    "title": "[receiver/flinkmetrics] Support additional JVM garbage collectors",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52832",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/Appdynamics/process-monitoring-extension/pull/25",
-    "kind": "Your PR",
-    "title": "Update dependencies to remediate reported vulnerabilities (2.3.6)",
-    "url": "https://github.com/Appdynamics/process-monitoring-extension/pull/25",
-    "where": "process-monitoring-extension"
-   },
-   {
-    "id": "https://github.com/CiscoDevNet/appdynamics-charts/pull/36",
-    "kind": "Your PR",
-    "title": "ENV variables fix in InfraViz",
-    "url": "https://github.com/CiscoDevNet/appdynamics-charts/pull/36",
-    "where": "appdynamics-charts"
+    "id": "Check failed:Could not check your merged PRs",
+    "kind": "Check failed",
+    "title": "Could not check your merged PRs",
+    "url": "",
+    "where": ""
    }
   ],
   "next": [
