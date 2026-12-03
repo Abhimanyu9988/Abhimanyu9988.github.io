@@ -1,14 +1,7 @@
 {
- "updated": "2026-12-03T22:04:19Z",
+ "updated": "2026-12-03T22:20:16Z",
  "columns": {
   "needs": [
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/299",
-    "kind": "Approve or reject",
-    "title": "Collector 0.166: Keep Labels With resource_constant_labels",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/299",
-    "where": "Abhimanyu9988.github.io"
-   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/128",
     "kind": "Review",
@@ -143,6 +136,13 @@
    }
   ],
   "done": [
+   {
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/299",
+    "kind": "Published",
+    "title": "Collector 0.166: Keep Labels With resource_constant_labels",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/299",
+    "where": "Abhimanyu9988.github.io"
+   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/291",
     "kind": "Published",
