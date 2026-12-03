@@ -1,0 +1,50 @@
+name: tts
+# Turns a short narration script into an MP3 with OpenAI text-to-speech, for the article Shorts.
+# OpenAI's usage policies require telling listeners the voice is AI-generated, so every Short's
+# description carries "Narration: AI voice". The MP3 comes back as the run's artifact "narration".
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Narration text (under 900 characters, about 45 seconds)"
+        required: true
+      voice:
+        description: "Built-in OpenAI voice (e.g. cedar, marin, ash, coral)"
+        default: cedar
+      style:
+        description: "How to speak"
+        default: "Calm, clear engineer explaining a finding to a colleague. Natural pace, no hype."
+permissions:
+  contents: read
+jobs:
+  speak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: speak
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SCRIPT: ${{ inputs.script }}
+          VOICE: ${{ inputs.voice }}
+          STYLE: ${{ inputs.style }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request
+          text = os.environ["SCRIPT"].strip()
+          if not text or len(text) > 900:
+              print("::error title=tts::script must be 1-900 characters"); sys.exit(1)
+          body = json.dumps({"model": "gpt-4o-mini-tts", "voice": os.environ.get("VOICE") or "cedar",
+                             "input": text, "instructions": os.environ.get("STYLE", ""),
+                             "response_format": "mp3"}).encode()
+          req = urllib.request.Request("https://api.openai.com/v1/audio/speech", data=body,
+                                       headers={"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"],
+                                                "Content-Type": "application/json"})
+          with urllib.request.urlopen(req, timeout=120) as r, open("narration.mp3", "wb") as f:
+              f.write(r.read())
+          print("narration.mp3", os.path.getsize("narration.mp3"), "bytes")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narration
+          path: narration.mp3
+          retention-days: 7
