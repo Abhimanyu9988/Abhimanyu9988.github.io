@@ -1,7 +1,7 @@
 {
  "topics": [
   {
-   "title": "OpenTelemetry Collector 0.166 Prometheus Exporter: Resource Labels Move",
+   "title": "Upgrading to OpenTelemetry Collector 0.166? Keep Pod Labels in Prometheus",
    "titles": [
     "OpenTelemetry Collector 0.166 Prometheus Exporter: Resource Labels Move",
     "OpenTelemetry Collector 0.165 vs 0.166: Prometheus Exporter Resource Labels",
@@ -102,42 +102,35 @@
       "min_entities": 6
      },
      {
-      "id": "metric_name_matches_v165",
-      "what": "1 if the request count metric has v165-legacy-1's name both at /metrics and in Splunk, else 0 (runs with data; 0.166.0 also makes add_metric_suffixes ignored)",
-      "kind": "comparison",
-      "unit": "flag",
-      "accept": {
-       "op": "present"
-      },
-      "min_entities": 4
-     },
-     {
-      "id": "metrics_pod_label_series",
-      "what": "of those series, how many carry the k8s_pod_name label (one per orders pod is 2)",
+      "id": "kept_pod_label_series",
+      "what": "POST request count series at the Collector's /metrics that carry k8s_pod_name, runs v165-legacy-1, v165-legacy-2, v166-constant-1, v166-constant-2 (the reference and the replacement): one per pod is 2",
       "kind": "comparison",
       "unit": "series",
       "accept": {
-       "op": "present"
+       "op": "eq",
+       "value": 2
       },
       "min_entities": 4
      },
      {
-      "id": "metrics_labels_differing_from_v165",
-      "what": "label names on this run's POST count series that are not on v165-legacy-1's, plus those missing",
+      "id": "kept_label_names_differing",
+      "what": "label names on the POST request count series at /metrics added or missing against v165-legacy-1, runs v165-legacy-1, v165-legacy-2, v166-constant-1, v166-constant-2 (the reference and the replacement)",
       "kind": "comparison",
       "unit": "labels",
       "accept": {
-       "op": "present"
+       "op": "eq",
+       "value": 0
       },
       "min_entities": 4
      },
      {
-      "id": "metrics_post_count",
-      "what": "the POST count series at /metrics summed",
+      "id": "kept_count_minus_pods",
+      "what": "POST 200 count at /metrics minus the orders the two pods counted themselves, runs v165-legacy-1, v165-legacy-2, v166-constant-1, v166-constant-2 (the reference and the replacement)",
       "kind": "comparison",
       "unit": "requests",
       "accept": {
-       "op": "present"
+       "op": "eq",
+       "value": 0
       },
       "min_entities": 4
      },
@@ -152,24 +145,37 @@
       "min_entities": 6
      },
      {
-      "id": "splunk_pod_dim_series",
-      "what": "of those, how many carry a k8s_pod_name dimension",
+      "id": "kept_splunk_pod_dim_series",
+      "what": "request count series in Splunk (found by lab_run) with a k8s_pod_name dimension, runs v165-legacy-1, v165-legacy-2, v166-constant-1, v166-constant-2 (the reference and the replacement)",
       "kind": "comparison",
       "unit": "series",
       "accept": {
-       "op": "present"
+       "op": "eq",
+       "value": 2
       },
-      "min_entities": 6
+      "min_entities": 4
      },
      {
-      "id": "splunk_post_count",
-      "what": "newest value of every POST 200 request count series in Splunk for the run (by lab_run), summed",
+      "id": "kept_splunk_count_minus_pods",
+      "what": "newest POST 200 values in Splunk summed, minus the orders the pods counted, runs v165-legacy-1, v165-legacy-2, v166-constant-1, v166-constant-2 (the reference and the replacement)",
       "kind": "comparison",
       "unit": "requests",
       "accept": {
-       "op": "present"
+       "op": "eq",
+       "value": 0
       },
-      "min_entities": 6
+      "min_entities": 4
+     },
+     {
+      "id": "metric_name_matches_v165",
+      "what": "1 if the request count metric has v165-legacy-1's name at /metrics and in Splunk (0.166.0 also makes add_metric_suffixes ignored), runs v165-legacy-1, v165-legacy-2, v166-constant-1, v166-constant-2 (the reference and the replacement)",
+      "kind": "comparison",
+      "unit": "flag",
+      "accept": {
+       "op": "eq",
+       "value": 1
+      },
+      "min_entities": 4
      }
     ],
     "verdict": "go",
