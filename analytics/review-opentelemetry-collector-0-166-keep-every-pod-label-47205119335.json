@@ -1,0 +1,367 @@
+{
+ "mode": "warn",
+ "decision": "revise",
+ "reasons": [
+  "editorial score 3 is below 4",
+  "marketing score 3 is below 4",
+  "technical: The TL;DR claims counts matched in every run. The two 0.166.0 runs with the unchanged config showed 0 in Splunk against 200 counted by the pods, so the claim is stronger than the evidence. Fix: Change it to: \"counts matched the pods' 200 orders in all four 0.165.0 and resource_constant_labels runs, at /metrics and in Splunk.\"",
+  "editorial: The opening leads with the cost (charts go flat, the Collector never starts) instead of what the reader gains. Abhi's rule puts measured costs in the body, not the opening. Fix: Open with the result: on 0.166.0, one exporter block, resource_constant_labels included [\"*\"], kept all 22 label names, both pods' series and every order count, at /metrics and in Splunk. Then add one sentence saying 0.166.0 rejects the old resource_to_telemetry_conversion block at startup, so the change has to go in before the upgrade.",
+  "technical: The time estimate leaves out EKS provisioning and teardown. The 23.7 minutes measured covers reproduce.sh and fix.sh only. Fix: Say the scripts take about 24 minutes and terraform apply/destroy for the 2-node EKS cluster adds its own time, or measure the full end-to-end time and state that.",
+  "editorial: The Sources section links the README on main, not the v0.166.0 version the claims are about. The title given for the earlier lab doesn't match the BRIEF. Fix: Pin the README link to blob/v0.166.0/exporter/prometheusexporter/README.md and use the published title of the earlier article."
+ ],
+ "evidence": {
+  "schema": "scan/1",
+  "flags": [],
+  "headline": [
+   {
+    "claim": "0.166",
+    "number": "0.166",
+    "noun": "",
+    "supported": true,
+    "where": "04-reproduce.log:55",
+    "basis": "heuristic",
+    "validated": false
+   }
+  ],
+  "contract": {
+   "passed": true,
+   "results": [
+    {
+     "id": "collector_minor",
+     "status": "ok",
+     "values": 6,
+     "needed": 6,
+     "provenance": "self_reported",
+     "where": "04-reproduce.log:17"
+    },
+    {
+     "id": "collector_ready",
+     "status": "ok",
+     "values": 6,
+     "needed": 6,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:18"
+    },
+    {
+     "id": "collector_error_names_gate",
+     "status": "ok",
+     "values": 6,
+     "needed": 6,
+     "provenance": "self_reported",
+     "where": "04-reproduce.log:20"
+    },
+    {
+     "id": "kept_pod_label_series",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:27"
+    },
+    {
+     "id": "kept_label_names_differing",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:28"
+    },
+    {
+     "id": "kept_count_minus_pods",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:30"
+    },
+    {
+     "id": "splunk_post_series",
+     "status": "ok",
+     "values": 6,
+     "needed": 6,
+     "provenance": "corroborated",
+     "where": "05-fix.log:52"
+    },
+    {
+     "id": "kept_splunk_pods_labelled",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "05-fix.log:61"
+    },
+    {
+     "id": "kept_splunk_count_minus_pods",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "05-fix.log:62"
+    },
+    {
+     "id": "metric_name_matches_v165",
+     "status": "ok",
+     "values": 4,
+     "needed": 4,
+     "provenance": "corroborated",
+     "where": "05-fix.log:58"
+    }
+   ]
+  },
+  "failures": [],
+  "passed": true
+ },
+ "scorecard": {
+  "scores": {
+   "technical": {
+    "score": 4,
+    "reasons": [
+     "The cause has evidence behind it: the image digest, the readiness flag, the restart count and the Collector's own error line naming exporter.prometheus.DisableResourceToTelemetryConversion (04-reproduce.log). All 10 contract items passed and 9 of them are corroborated.",
+     "The fix is checked at two points: the label names at /metrics against v165-legacy-1 (0 differ out of 22), and the Splunk dimensions and counts read back by lab_run. The metric name is also confirmed unchanged, so a renamed metric can't pass as a label match.",
+     "The TL;DR says counts matched 'in every run'. The v166-legacy runs had 0 in Splunk against 200 counted by the pods.",
+     "'About 25 minutes' matches the 23.7-minute scripted run. It leaves out terraform apply for a 2-node EKS cluster and the destroy. Out of six runs, the post shows full /metrics output for only v166-legacy-1, v166-constant-2 and the v165 label list."
+    ]
+   },
+   "editorial": {
+    "score": 3,
+    "reasons": [
+     "The reader and the decision are clear: change the exporter block before upgrading to 0.166. The YAML can be pasted straight in, and the 'What I didn't test' list is honest.",
+     "The opening and the first H2 lead with the failure ('charts go flat', 'never started') instead of what the reader gains. The gain is in the title but shows up in the body only in paragraph two.",
+     "The finding is mostly confirmation: the README already maps enabled: true to included: [\"*\"], and config.go Validate() already rejects the old section. What's new is end-to-end proof that labels, metric names and Splunk counts are identical. That helps, but it's thin. A pre-deploy check (validating 0.166.0 against the old config) or the rolling-update case would give the reader something the docs don't.",
+     "It reads as templated: the TL;DR Problem/Cause/Fix block, 'What you'll see:' headings and even sentence rhythm. The log excerpts do look like a real session."
+    ]
+   },
+   "marketing": {
+    "score": 3,
+    "reasons": [
+     "The BRIEF rates demand as weak: issues 53367 and 53372 have 0 reactions and 2 comments each, and it says 'No user reports counted yet.' That isn't a linked reader signal, so I can't score above 3.",
+     "The TOPIC says '3 independent reports\u2026 8 reactions', which contradicts the BRIEF and isn't linked. I didn't count it.",
+     "The timing is good (a breaking default released this month) and the title has the version number upgraders will search for. Splunk fits naturally because the reader's dashboards are what break."
+    ]
+   }
+  },
+  "blocking": [
+   {
+    "dimension": "technical",
+    "problem": "The TL;DR claims counts matched in every run. The two 0.166.0 runs with the unchanged config showed 0 in Splunk against 200 counted by the pods, so the claim is stronger than the evidence.",
+    "evidence": "\"counts matched the pods' 200 orders in every run\" vs \"v166-legacy-1 in Splunk by lab_run: ... POST 200 0 ... pods counted 200\"",
+    "fix": "Change it to: \"counts matched the pods' 200 orders in all four 0.165.0 and resource_constant_labels runs, at /metrics and in Splunk.\""
+   },
+   {
+    "dimension": "editorial",
+    "problem": "The opening leads with the cost (charts go flat, the Collector never starts) instead of what the reader gains. Abhi's rule puts measured costs in the body, not the opening.",
+    "evidence": "\"You upgrade the OpenTelemetry Collector, and your request charts go flat. The app is fine and still counting every order. The Collector itself never started.\"",
+    "fix": "Open with the result: on 0.166.0, one exporter block, resource_constant_labels included [\"*\"], kept all 22 label names, both pods' series and every order count, at /metrics and in Splunk. Then add one sentence saying 0.166.0 rejects the old resource_to_telemetry_conversion block at startup, so the change has to go in before the upgrade."
+   },
+   {
+    "dimension": "technical",
+    "problem": "The time estimate leaves out EKS provisioning and teardown. The 23.7 minutes measured covers reproduce.sh and fix.sh only.",
+    "evidence": "\"Try it yourself in about 25 minutes\"; RUN minutes=23.7",
+    "fix": "Say the scripts take about 24 minutes and terraform apply/destroy for the 2-node EKS cluster adds its own time, or measure the full end-to-end time and state that."
+   },
+   {
+    "dimension": "editorial",
+    "problem": "The Sources section links the README on main, not the v0.166.0 version the claims are about. The title given for the earlier lab doesn't match the BRIEF.",
+    "evidence": "Sources: \".../blob/main/exporter/prometheusexporter/README.md\" and \"I Sold 200 Orders. My Dashboard Said 400.\" vs BRIEF \"Count Every Order Once With Prometheus and OpenTelemetry Side by Side in Splunk\"",
+    "fix": "Pin the README link to blob/v0.166.0/exporter/prometheusexporter/README.md and use the published title of the earlier article."
+   }
+  ],
+  "flags_addressed": [],
+  "claims": [
+   {
+    "text": "Contrib 0.166.0 promotes the exporter.prometheus.DisableResourceToTelemetryConversion feature gate to beta, so resource_to_telemetry_conversion is disabled by default",
+    "class": "sourced",
+    "source_ref": "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/CHANGELOG.md"
+   },
+   {
+    "text": "The exporter README marks resource_to_telemetry_conversion deprecated and says the equivalent of enabled: true is resource_constant_labels with included: [\"*\"]",
+    "class": "sourced",
+    "source_ref": "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.166.0/exporter/prometheusexporter/README.md"
+   },
+   {
+    "text": "The CHANGELOG names a feature gate that brings the old section back for now",
+    "class": "sourced",
+    "source_ref": "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/CHANGELOG.md"
+   },
+   {
+    "text": "With a rolling update, an old pod might keep serving while the new one fails",
+    "class": "hypothesis",
+    "source_ref": ""
+   },
+   {
+    "text": "Try it yourself in about 25 minutes",
+    "class": "estimate",
+    "source_ref": ""
+   },
+   {
+    "text": "If you only need a few attributes as labels, you can list them in included instead of \"*\"",
+    "class": "sourced",
+    "source_ref": "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.166.0/exporter/prometheusexporter/README.md"
+   }
+  ],
+  "prompt_version": "editor/dce97c8b60"
+ },
+ "brief": {
+  "reader": "Platform or SRE engineer who runs an OpenTelemetry Collector (contrib distribution) with the Prometheus exporter and sets resource_to_telemetry_conversion so pod and namespace labels reach Prometheus scrapers, Splunk Observability Cloud included",
+  "decision": "Whether to change the Prometheus exporter config before upgrading the OpenTelemetry Collector to 0.166, and whether resource_constant_labels with included: [\"*\"] gives dashboards the same labels and series as before",
+  "question": "OpenTelemetry Collector contrib 0.166 disables resource_to_telemetry_conversion on the Prometheus exporter by default. What happens to a Collector that still has it, and does resource_constant_labels bring back the same labels in Prometheus and Splunk?",
+  "takeaway": "Measured on EKS with two zero-code Python pods pushing OTLP to one contrib Collector whose Prometheus exporter the Splunk OTel Collector agent scrapes, two runs each: what the Collector does on 0.165.0 and on 0.166.0 with the same resource_to_telemetry_conversion config (starts or not, labels at /metrics and in Splunk), and what 0.166.0 with resource_constant_labels included [\"*\"] exposes, label for label, against 0.165.0, with request counts checked against the pods' own counts.",
+  "adds": "The contrib CHANGELOG (v0.166.0) and the exporter README say the deprecated resource_to_telemetry_conversion section is disabled by default and point to resource_constant_labels, with a feature gate to restore it for now. No page runs the same config on 0.165.0 and 0.166.0 and shows what a running Collector, its /metrics and a Splunk chart see, or checks that the replacement gives the same labels and counts.",
+  "open_question": "With the same two pods, the same 200 orders per run and two runs per setup, does the 0.166.0 Collector start with an unchanged resource_to_telemetry_conversion config, how many POST count series at /metrics and in Splunk carry k8s_pod_name on 0.165.0, on 0.166.0 unchanged and on 0.166.0 with resource_constant_labels, how many label names differ from 0.165.0, and do the counts equal what the pods counted?",
+  "tradeoffs": [
+   "The Collector is restarted for every run (Recreate), so each run's /metrics starts empty; a rolling update would keep an old pod serving while a new one fails, which this lab does not measure",
+   "The feature gate that restores the old section for now (--feature-gates=-exporter.prometheus.DisableResourceToTelemetryConversion) is named from the CHANGELOG, not measured",
+   "add_metric_suffixes is ignored from 0.166.0; the lab sets neither it nor translation_strategy and records the metric names each version exposes",
+   "One Collector replica, one metric (the zero-code request duration histogram), two runs per setup",
+   "The Splunk OTel Collector agent (chart 0.163.1) scrapes the Collector with one node-scoped pod discovery job, as in the proven Prometheus lab, so each target has one scraper"
+  ],
+  "existing_pages": [
+   {
+    "title": "OpenTelemetry Collector contrib CHANGELOG, v1.5.0/v0.166.0",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/CHANGELOG.md",
+    "covers": "Breaking: exporter.prometheus.DisableResourceToTelemetryConversion promoted to beta, so resource_to_telemetry_conversion is disabled by default in favour of resource_constant_labels; DisableAddMetricSuffixes stable; sending_queue deprecated."
+   },
+   {
+    "title": "Prometheus exporter README (contrib v0.166.0)",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.166.0/exporter/prometheusexporter/README.md",
+    "covers": "resource_constant_labels included/excluded patterns; resource_to_telemetry_conversion enabled: true maps to included: [\"*\"]."
+   },
+   {
+    "title": "Deprecate resource_to_telemetry_conversion (contrib issue 48861)",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/48861",
+    "covers": "Tracking issue for the move to resource_constant_labels and the feature gate."
+   },
+   {
+    "title": "Count Every Order Once With Prometheus and OpenTelemetry Side by Side in Splunk (ShowMerit)",
+    "url": "https://showmerit.com/abhimanyu/articles/count-every-order-once-with-prometheus-and-opentelemetry/",
+    "covers": "The same EKS cluster, orders app, load and Splunk OTel Collector agent scrape jobs on chart 0.163.1; scrape duplication, not exporter labels."
+   }
+  ],
+  "demand": {
+   "level": "weak",
+   "evidence": "Breaking default this month in a widely used Collector component: contrib v0.166.0 (release PR 53518 merged 24 Nov 2026), issue 48861; follow-ups 53367 (remove resource_to_telemetry_conversion) and 53372 (promote the exporter to stable), 0 reactions and 2 comments each. open-telemetry/opentelemetry-collector-contrib 5,078 stars, open-telemetry/opentelemetry-collector 7,827 (GitHub API, 2 Dec 2026). No user reports counted yet."
+  },
+  "splunk_fit": "natural",
+  "goal_id": "",
+  "measurements": [
+   {
+    "id": "collector_minor",
+    "what": "minor version of the contrib Collector image the pod runs, from the pod spec: 165 or 166 (runs v165-legacy-1, v165-legacy-2, v166-legacy-1, v166-legacy-2, v166-constant-1, v166-constant-2)",
+    "kind": "comparison",
+    "unit": "version",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 6
+   },
+   {
+    "id": "collector_ready",
+    "what": "1 if the Collector pod was Ready at the end of the run, about a minute after it started (the lab waits up to 60 s for it before the load), else 0",
+    "kind": "comparison",
+    "unit": "flag",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 6
+   },
+   {
+    "id": "collector_error_names_gate",
+    "what": "1 if the Collector's own error line (when it is not Ready) names the exporter.prometheus.DisableResourceToTelemetryConversion feature gate, else 0",
+    "kind": "comparison",
+    "unit": "flag",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 6
+   },
+   {
+    "id": "kept_pod_label_series",
+    "what": "POST request count series at the Collector's /metrics that carry k8s_pod_name, runs v165-legacy-1, v165-legacy-2, v166-constant-1, v166-constant-2 (the reference and the replacement): one per pod is 2",
+    "kind": "comparison",
+    "unit": "series",
+    "accept": {
+     "op": "eq",
+     "value": 2
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "kept_label_names_differing",
+    "what": "label names on the POST request count series at /metrics added or missing against v165-legacy-1, runs v165-legacy-1, v165-legacy-2, v166-constant-1, v166-constant-2 (the reference and the replacement)",
+    "kind": "comparison",
+    "unit": "labels",
+    "accept": {
+     "op": "eq",
+     "value": 0
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "kept_count_minus_pods",
+    "what": "POST 200 count at /metrics minus the orders the two pods counted themselves, runs v165-legacy-1, v165-legacy-2, v166-constant-1, v166-constant-2 (the reference and the replacement)",
+    "kind": "comparison",
+    "unit": "requests",
+    "accept": {
+     "op": "eq",
+     "value": 0
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "splunk_post_series",
+    "what": "series of the request count metric (any name matching http_server_request_duration*_count) in Splunk for the run, found by lab_run, a label the agent's scrape job copies from the Collector pod's annotation, not from the exporter",
+    "kind": "comparison",
+    "unit": "series",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 6
+   },
+   {
+    "id": "kept_splunk_pods_labelled",
+    "what": "orders pods with a labelled request count series in Splunk (distinct k8s_pod_name values among the run's series, found by lab_run; every series must carry the label), runs v165-legacy-1, v165-legacy-2, v166-constant-1, v166-constant-2 (the reference and the replacement)",
+    "kind": "comparison",
+    "unit": "pods",
+    "accept": {
+     "op": "eq",
+     "value": 2
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "kept_splunk_count_minus_pods",
+    "what": "newest POST 200 values in Splunk summed, minus the orders the pods counted, runs v165-legacy-1, v165-legacy-2, v166-constant-1, v166-constant-2 (the reference and the replacement)",
+    "kind": "comparison",
+    "unit": "requests",
+    "accept": {
+     "op": "eq",
+     "value": 0
+    },
+    "min_entities": 4
+   },
+   {
+    "id": "metric_name_matches_v165",
+    "what": "1 if the request count metric has v165-legacy-1's name at /metrics and in Splunk (0.166.0 also makes add_metric_suffixes ignored), runs v165-legacy-1, v165-legacy-2, v166-constant-1, v166-constant-2 (the reference and the replacement)",
+    "kind": "comparison",
+    "unit": "flag",
+    "accept": {
+     "op": "eq",
+     "value": 1
+    },
+    "min_entities": 4
+   }
+  ],
+  "verdict": "go",
+  "reasons": [
+   "A breaking default this month in the Collector's Prometheus exporter, met by everyone who uses resource_to_telemetry_conversion for pod and namespace labels",
+   "Measures what the release note doesn't: what a running Collector, its /metrics and a Splunk chart see after the upgrade, and whether the replacement gives the same labels and counts",
+   "One change per step: the Collector image version, then one exporter setting; the rendered config and the image are read back every run",
+   "Builds on the proven Prometheus lab's EKS cluster, orders app, load and Splunk agent scrape job"
+  ],
+  "gate1": {
+   "passed": true,
+   "reasons": []
+  }
+ },
+ "usd": 1.8239
+}
