@@ -1,0 +1,23 @@
+{
+ "round": 1,
+ "Editor": [
+  {
+   "problem": "Splunk finds each run's series by the `run` dimension. That dimension exists only because the exporter turns resource attributes into labels, which is the behaviour under test. If 0.166.0 with legacy.yaml starts but drops resource labels, splunk_post_series reads 0 for v166-legacy. The article would then say 'no data' when the truth is 'data without k8s_pod_name'. The v166-constant check (sp_series == 2 && sp_pod == 2) has the same circular dependency, so a partial result from resource_constant_labels would also disappear instead of being measured.",
+   "fix": "Tag every run with something that does not depend on the exporter. In values.yaml, add a relabel_config that copies __meta_kubernetes_pod_annotation_lab_run (the Collector pod's lab/run annotation, already set per run) into a scrape label such as lab_run. Look up all six runs in Splunk by lab_run. Then report splunk_post_series (every series for the run) and splunk_pod_dim_series (those with k8s_pod_name) as separate numbers. Do the same at /metrics by counting all POST series, not only those whose labels survived."
+  },
+  {
+   "problem": "0.166.0 also makes DisableAddMetricSuffixes stable, so the exported metric name may differ from 0.165.0. The /metrics reader matches ^http_server_request_duration.*_count$, but Splunk is queried under the fixed name http_server_request_duration_seconds_count. A renamed metric would show as 0 series or missing labels in Splunk, and that change would be blamed on the label setting.",
+   "fix": "In splunk_run_patiently, query Splunk with a wildcard (sf_metric:http_server_request_duration*count) filtered by the run label from the first fix. Record the exact metric name found per run as its own measurement (splunk_metric_name, op present, min_entities 6), and record metrics_names from /metrics for all six runs. Count series under whatever name each version actually exposes."
+  }
+ ],
+ "Marketing": [
+  {
+   "problem": "The title is label-like: it opens with a component and version string, and it never uses the words an engineer would search for (resource_to_telemetry_conversion, resource_constant_labels, upgrade). Someone who hits this will search for the config key or the missing k8s_pod_name label, not 'Prometheus Exporter in ... 0.166'.",
+   "fix": "Retitle around the reader's upgrade question and name the config key. For example: 'Upgrading to OpenTelemetry Collector 0.166? Keep Your Pod Labels in Prometheus and Splunk with resource_constant_labels'. Keep the positive framing, with the new setting as the answer."
+  },
+  {
+   "problem": "The title promises 'keep your pod labels', but the plan has no pass condition for that promise. metrics_labels_differing_from_v165 and the Splunk series measurements only need to be 'present'. The title would stay even if v166-constant exposed different labels or counts.",
+   "fix": "Fix the claim in the plan before the run. Treat the title as supported only if both v166-constant runs show 0 differing label names, the same k8s_pod_name series count as v165 at /metrics and in Splunk, and request counts equal to the pods' counts. If any of these fail, switch to a title about what resource_constant_labels exposes, and do not use 'Keep'."
+  }
+ ]
+}
