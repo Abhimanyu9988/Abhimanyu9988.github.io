@@ -1,0 +1,125 @@
+# Two orders pods, one on each node (orders-a on NODE_A, orders-b on NODE_B), behind one Service. Both run from their
+# node's virtualenv (k8s/00-build.yaml, unchanged from the Prometheus lab). Zero-code OpenTelemetry starts each one and
+# pushes metrics over OTLP to the contrib Collector (Service otelcol, k8s/15-collector.yaml). Each pod's resource carries
+# k8s.pod.name, k8s.node.name, k8s.namespace.name and the run, the attributes the Collector's Prometheus exporter turns into
+# labels. LAB_RUN is set per run, so each run's series are its own, and both pods restart with counters at 0.
+# orders.py counts every order itself (GET /scrapes), the reference for every count in Prometheus and Splunk.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-a
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: orders, copy: a }
+  template:
+    metadata:
+      labels: { app: orders, copy: a }
+    spec:
+      nodeName: NODE_A
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 3
+      volumes:
+        - name: lab
+          hostPath: { path: /opt/lab }
+      containers:
+        - name: app
+          image: python:3.12-slim
+          command: ["/lab/venv/bin/opentelemetry-instrument", "/lab/venv/bin/python", "/lab/app/orders.py"]
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef: { fieldPath: metadata.name }
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef: { fieldPath: spec.nodeName }
+            - { name: LAB_RUN, value: "none" }
+            - { name: OTEL_SERVICE_NAME, value: orders }
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otelcol.demo.svc:4318" }
+            - { name: OTEL_EXPORTER_OTLP_PROTOCOL, value: http/protobuf }
+            - { name: OTEL_RESOURCE_ATTRIBUTES, value: "deployment.environment=LAB_ENV,deployment.environment.name=LAB_ENV,k8s.pod.name=$(POD_NAME),k8s.node.name=$(NODE_NAME),k8s.namespace.name=demo,run=$(LAB_RUN)" }
+            - { name: OTEL_TRACES_EXPORTER, value: none }
+            - { name: OTEL_METRICS_EXPORTER, value: otlp }
+            - { name: OTEL_METRIC_EXPORT_INTERVAL, value: "10000" }
+            - { name: OTEL_LOGS_EXPORTER, value: none }
+            - { name: OTEL_SEMCONV_STABILITY_OPT_IN, value: http }
+            - { name: OTEL_PYTHON_FLASK_EXCLUDED_URLS, value: "metrics,scrapes,healthz" }
+            - { name: PROMETHEUS_DISABLE_CREATED_SERIES, value: "True" }
+            - { name: PYTHONUNBUFFERED, value: "1" }
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - { name: lab, mountPath: /lab, readOnly: true }
+          resources:
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            periodSeconds: 2
+            failureThreshold: 60
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-b
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: orders, copy: b }
+  template:
+    metadata:
+      labels: { app: orders, copy: b }
+    spec:
+      nodeName: NODE_B
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 3
+      volumes:
+        - name: lab
+          hostPath: { path: /opt/lab }
+      containers:
+        - name: app
+          image: python:3.12-slim
+          command: ["/lab/venv/bin/opentelemetry-instrument", "/lab/venv/bin/python", "/lab/app/orders.py"]
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef: { fieldPath: metadata.name }
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef: { fieldPath: spec.nodeName }
+            - { name: LAB_RUN, value: "none" }
+            - { name: OTEL_SERVICE_NAME, value: orders }
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otelcol.demo.svc:4318" }
+            - { name: OTEL_EXPORTER_OTLP_PROTOCOL, value: http/protobuf }
+            - { name: OTEL_RESOURCE_ATTRIBUTES, value: "deployment.environment=LAB_ENV,deployment.environment.name=LAB_ENV,k8s.pod.name=$(POD_NAME),k8s.node.name=$(NODE_NAME),k8s.namespace.name=demo,run=$(LAB_RUN)" }
+            - { name: OTEL_TRACES_EXPORTER, value: none }
+            - { name: OTEL_METRICS_EXPORTER, value: otlp }
+            - { name: OTEL_METRIC_EXPORT_INTERVAL, value: "10000" }
+            - { name: OTEL_LOGS_EXPORTER, value: none }
+            - { name: OTEL_SEMCONV_STABILITY_OPT_IN, value: http }
+            - { name: OTEL_PYTHON_FLASK_EXCLUDED_URLS, value: "metrics,scrapes,healthz" }
+            - { name: PROMETHEUS_DISABLE_CREATED_SERIES, value: "True" }
+            - { name: PYTHONUNBUFFERED, value: "1" }
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - { name: lab, mountPath: /lab, readOnly: true }
+          resources:
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            periodSeconds: 2
+            failureThreshold: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+  namespace: demo
+spec:
+  selector: { app: orders }
+  ports:
+    - port: 8080
