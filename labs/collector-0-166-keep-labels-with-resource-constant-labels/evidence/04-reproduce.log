@@ -1,0 +1,79 @@
+$ bash reproduce.sh
+# exit 0 after 505s
+
+== 1. Waiting for 2 worker nodes
+node A: ip-10-0-0-161.eu-central-1.compute.internal; node B: ip-10-0-1-126.eu-central-1.compute.internal (the Collector runs on node B)
+== 2. Builds on both nodes, both Collector images pulled on node B, and the Splunk OTel Collector agent, all at once
+agent: chart splunk-otel-collector-0.163.1, ready on 2 nodes, job otelcol-prometheus-exporter (node-scoped, port 8889, 10s, honor_labels, lab_run from the pod annotation) to signalfx
+Flask==3.1.3 opentelemetry-distro==0.66b2 opentelemetry-exporter-otlp-proto-http==1.45.2 opentelemetry-instrumentation-flask==0.66b2 opentelemetry-sdk==1.45.2 prometheus_client==0.26.0 waitress==3.0.2 04f5251c9f9e6c6fd220ee162877ee8276c8b032f3bd8c669544cdc26bd5d643  /lab/app/orders.py 
+builds took 3s; 0.166.0 image pulled on node B: otelcol-contrib version 0.166.0
+== 3. orders-a on node A, orders-b on node B, one Service
+== Run v165-legacy-1 (Collector 0.165.0, legacy.yaml)
+v165-legacy-1 Collector: image otel/opentelemetry-collector-contrib:0.165.0, args --config=/conf/legacy.yaml, Ready 1 after 4s, restarts 0
+  legacy.yaml exporter: prometheus: endpoint: 0.0.0.0:8889 resource_to_telemetry_conversion: enabled: true 
+v165-legacy-1: orders sent 200, ok 200; the pods counted 200 (orders-a-5f7cc84d-z52l4 101; orders-b-5c68fd8c45-hjz98 99; )
+HERO_MEASURE: orders_ok[v165-legacy-1]=200
+v165-legacy-1 Collector at the end of the run: Ready 1, restarts 0, image 0.165 (digest sha256:e40d61f10c9a)
+HERO_MEASURE: collector_minor[v165-legacy-1]=165
+HERO_MEASURE: collector_ready[v165-legacy-1]=1
+HERO_MEASURE: collector_restarts[v165-legacy-1]=0
+HERO_MEASURE: collector_error_names_gate[v165-legacy-1]=0
+HERO_MEASURE: metrics_reachable[v165-legacy-1]=1
+v165-legacy-1 /metrics: 2 POST count series, 2 with k8s_pod_name (pods: orders-a-5f7cc84d-z52l4,orders-b-5c68fd8c45-hjz98), POST 200 count 200; every metric: 40 series, 40 with k8s_pod_name; target_info series 2; names http_server_request_duration_seconds_bucket,http_server_request_duration_seconds_count,http_server_request_duration_seconds_sum
+v165-legacy-1 /metrics label names on the POST count series (22): deployment_environment,deployment_environment_name,http_request_method,http_response_status_code,http_route,instance,job,k8s_namespace_name,k8s_node_name,k8s_pod_name,network_protocol_version,otel_scope_name,otel_scope_schema_url,otel_scope_version,run,service_instance_id,service_name,telemetry_auto_version,telemetry_sdk_language,telemetry_sdk_name,telemetry_sdk_version,url_scheme
+HERO_MEASURE: metrics_pod_label_series[v165-legacy-1]=2
+HERO_MEASURE: metrics_post_count[v165-legacy-1]=200
+v165-legacy-1 label names that differ from v165-legacy-1: 0 
+HERO_MEASURE: kept_pod_label_series[v165-legacy-1]=2
+HERO_MEASURE: kept_label_names_differing[v165-legacy-1]=0
+v165-legacy-1 /metrics count minus pods: 200 - 200 = 0
+HERO_MEASURE: kept_count_minus_pods[v165-legacy-1]=0
+== Run v165-legacy-2 (Collector 0.165.0, legacy.yaml)
+v165-legacy-2 Collector: image otel/opentelemetry-collector-contrib:0.165.0, args --config=/conf/legacy.yaml, Ready 1 after 3s, restarts 0
+  legacy.yaml exporter: prometheus: endpoint: 0.0.0.0:8889 resource_to_telemetry_conversion: enabled: true 
+v165-legacy-2: orders sent 200, ok 200; the pods counted 200 (orders-a-6d4fbbc689-5s9z8 100; orders-b-59c6747b9b-r2542 100; )
+HERO_MEASURE: orders_ok[v165-legacy-2]=200
+v165-legacy-2 Collector at the end of the run: Ready 1, restarts 0, image 0.165 (digest sha256:e40d61f10c9a)
+HERO_MEASURE: collector_minor[v165-legacy-2]=165
+HERO_MEASURE: collector_ready[v165-legacy-2]=1
+HERO_MEASURE: collector_restarts[v165-legacy-2]=0
+HERO_MEASURE: collector_error_names_gate[v165-legacy-2]=0
+HERO_MEASURE: metrics_reachable[v165-legacy-2]=1
+v165-legacy-2 /metrics: 2 POST count series, 2 with k8s_pod_name (pods: orders-a-6d4fbbc689-5s9z8,orders-b-59c6747b9b-r2542), POST 200 count 200; every metric: 40 series, 40 with k8s_pod_name; target_info series 2; names http_server_request_duration_seconds_bucket,http_server_request_duration_seconds_count,http_server_request_duration_seconds_sum
+HERO_MEASURE: metrics_pod_label_series[v165-legacy-2]=2
+HERO_MEASURE: metrics_post_count[v165-legacy-2]=200
+v165-legacy-2 label names that differ from v165-legacy-1: 0 
+HERO_MEASURE: kept_pod_label_series[v165-legacy-2]=2
+HERO_MEASURE: kept_label_names_differing[v165-legacy-2]=0
+v165-legacy-2 /metrics count minus pods: 200 - 200 = 0
+HERO_MEASURE: kept_count_minus_pods[v165-legacy-2]=0
+== Run v166-legacy-1 (Collector 0.166.0, legacy.yaml)
+v166-legacy-1 Collector: image otel/opentelemetry-collector-contrib:0.166.0, args --config=/conf/legacy.yaml, Ready 0 after 19s, restarts 2
+  legacy.yaml exporter: prometheus: endpoint: 0.0.0.0:8889 resource_to_telemetry_conversion: enabled: true 
+v166-legacy-1: orders sent 200, ok 200; the pods counted 200 (orders-a-59b4f87747-nt77p 90; orders-b-767c77c64b-v7rd2 110; )
+HERO_MEASURE: orders_ok[v166-legacy-1]=200
+v166-legacy-1 Collector at the end of the run: Ready 0, restarts 4, image 0.166 (digest sha256:3e18fe04181d)
+  v166-legacy-1 Collector log: Error: invalid configuration: exporters::prometheus: resource_to_telemetry_conversion is disabled by the exporter.prometheus.DisableResourceToTelemetryConversion feature gate; use resource_constant_labels instead
+HERO_MEASURE: collector_minor[v166-legacy-1]=166
+HERO_MEASURE: collector_ready[v166-legacy-1]=0
+HERO_MEASURE: collector_restarts[v166-legacy-1]=4
+HERO_MEASURE: collector_error_names_gate[v166-legacy-1]=1
+HERO_MEASURE: metrics_reachable[v166-legacy-1]=0
+v166-legacy-1 /metrics: not reachable (URLError: <urlopen error [Errno 111] Connection refused>)
+== Run v166-legacy-2 (Collector 0.166.0, legacy.yaml)
+v166-legacy-2 Collector: image otel/opentelemetry-collector-contrib:0.166.0, args --config=/conf/legacy.yaml, Ready 0 after 24s, restarts 2
+  legacy.yaml exporter: prometheus: endpoint: 0.0.0.0:8889 resource_to_telemetry_conversion: enabled: true 
+v166-legacy-2: orders sent 200, ok 200; the pods counted 200 (orders-a-5fbbfb5578-dgvsn 80; orders-b-6b64fcd64c-kwbrs 120; )
+HERO_MEASURE: orders_ok[v166-legacy-2]=200
+v166-legacy-2 Collector at the end of the run: Ready 0, restarts 4, image 0.166 (digest sha256:3e18fe04181d)
+  v166-legacy-2 Collector log: Error: invalid configuration: exporters::prometheus: resource_to_telemetry_conversion is disabled by the exporter.prometheus.DisableResourceToTelemetryConversion feature gate; use resource_constant_labels instead
+HERO_MEASURE: collector_minor[v166-legacy-2]=166
+HERO_MEASURE: collector_ready[v166-legacy-2]=0
+HERO_MEASURE: collector_restarts[v166-legacy-2]=4
+HERO_MEASURE: collector_error_names_gate[v166-legacy-2]=1
+HERO_MEASURE: metrics_reachable[v166-legacy-2]=0
+v166-legacy-2 /metrics: not reachable (URLError: <urlopen error [Errno 111] Connection refused>)
+== 4. Before and after the upgrade, same config
+0.165.0 runs that showed the labelled before-state: 2 of 2; 0.166.0 runs with the same config that differ (no /metrics, or no pod label): 2 of 2
+HERO_RESULT: reproduced
+
