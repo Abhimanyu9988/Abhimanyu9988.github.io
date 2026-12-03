@@ -1,14 +1,5 @@
 {
- "round": 2,
+ "round": 3,
  "Editor": [],
- "Marketing": [
-  {
-   "problem": "The title is unchanged and is still label-like. It opens with the component and version string, reads like a changelog line, and has no hook for the reader's upgrade question. Engineers who hit this will search for the config key, resource_constant_labels, or for pod labels in Prometheus after the 0.166 upgrade. This was blocked before and not fixed.",
-   "fix": "Replace it with a title built around the upgrade question and the answer. For example: 'Upgrading to OpenTelemetry Collector 0.166? Keep Your Pod Labels in Prometheus and Splunk with resource_constant_labels'. Use 'Keep' only if the pass condition below is met. Otherwise use a fallback such as 'What resource_constant_labels Exposes in OpenTelemetry Collector 0.166 for Prometheus and Splunk', which is still positive."
-  },
-  {
-   "problem": "The plan still has no pass condition for the title's promise. metrics_labels_differing_from_v165, metrics_pod_label_series, metrics_post_count and splunk_post_series all use accept {op: present}, so any value would pass. The title could say the labels are kept even if v166-constant exposed different labels or counts.",
-   "fix": "Write the claim into the plan before the run. Treat the 'keep your labels' title as supported only if both v166-constant runs show 0 in metrics_labels_differing_from_v165, the same k8s_pod_name series count as v165 at /metrics and in Splunk (2 per run), and POST counts equal to the pods' own counts. Set the accept ops on these measurements to equality checks (eq 0, eq the v165 value, eq the pods' count) rather than 'present'. If any check fails, the title must use the fallback about what resource_constant_labels exposes, without 'Keep'."
-  }
- ]
+ "Marketing": []
 }
