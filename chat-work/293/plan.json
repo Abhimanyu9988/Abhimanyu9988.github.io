@@ -92,21 +92,20 @@
       "min_entities": 6
      },
      {
-      "id": "orders_ok",
-      "what": "orders that succeeded, counted by the load",
+      "id": "collector_error_names_gate",
+      "what": "1 if the Collector's own error line (when it is not Ready) names the exporter.prometheus.DisableResourceToTelemetryConversion feature gate, else 0",
       "kind": "comparison",
-      "unit": "orders",
+      "unit": "flag",
       "accept": {
-       "op": "gt",
-       "value": 0
+       "op": "present"
       },
       "min_entities": 6
      },
      {
-      "id": "metrics_post_series",
-      "what": "series of http_server_request_duration_seconds_count for POST at the Collector's /metrics",
+      "id": "metric_name_matches_v165",
+      "what": "1 if the request count metric has v165-legacy-1's name both at /metrics and in Splunk, else 0 (runs with data; 0.166.0 also makes add_metric_suffixes ignored)",
       "kind": "comparison",
-      "unit": "series",
+      "unit": "flag",
       "accept": {
        "op": "present"
       },
@@ -144,7 +143,7 @@
      },
      {
       "id": "splunk_post_series",
-      "what": "series of http_server_request_duration_seconds_count in Splunk for the run (run dimension), scraped by the Splunk OTel Collector agent",
+      "what": "series of the request count metric (any name matching http_server_request_duration*_count) in Splunk for the run, found by lab_run, a label the agent's scrape job copies from the Collector pod's annotation, not from the exporter",
       "kind": "comparison",
       "unit": "series",
       "accept": {
@@ -164,7 +163,7 @@
      },
      {
       "id": "splunk_post_count",
-      "what": "newest value of every POST 200 series in Splunk for the run, summed",
+      "what": "newest value of every POST 200 request count series in Splunk for the run (by lab_run), summed",
       "kind": "comparison",
       "unit": "requests",
       "accept": {
