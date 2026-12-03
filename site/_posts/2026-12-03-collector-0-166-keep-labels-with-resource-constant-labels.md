@@ -2,14 +2,14 @@
 title: "Collector 0.166: Keep Labels With resource_constant_labels"
 description: "On EKS, OpenTelemetry Collector contrib 0.166.0 rejected the Prometheus exporter's resource_to_telemetry_conversion at startup. resource_constant_labels included [\"*\"] kept the same 22 label names at /metrics, the same dimension names in Splunk, and counts equal to the pods' 200 orders."
 image: /assets/posts/collector-0-166-keep-labels-with-resource-constant-labels/cover.png
-image_alt: "Terminal output showing Collector 0.166.0 failing to start on the old resource_to_telemetry_conversion setting and then running with resource_constant_labels, with the order count matching the pods."
+image_alt: "Splunk Observability Cloud chart of orders per pod by run, 3 Dec 2026 21:49-22:03 Brussels: two labelled pods on Collector 0.165.0, nothing during the two 0.166.0 runs with the old setting, then both pods again with resource_constant_labels"
 tags: ["opentelemetry", "prometheus", "splunk", "kubernetes"]
 channels: []
 lab: labs/collector-0-166-keep-labels-with-resource-constant-labels
 linkedin: "My app took 200 orders.\nMy chart showed none.\n\nThe app was fine. The OpenTelemetry Collector refused to start after I upgraded it to contrib 0.166.0. OpenTelemetry already has the answer: resource_constant_labels.\n\nThe reason is one setting on the Prometheus exporter. 0.166.0 disables resource_to_telemetry_conversion by default (its feature gate went to beta). With enabled: true still in the config, the Collector stops at startup: \"resource_to_telemetry_conversion is disabled ... use resource_constant_labels instead\".\n\nWhat I measured on EKS, two runs each, 200 orders per run:\n→ 0.165.0: 2 series with the pod label, 200 orders, at /metrics and in Splunk.\n→ 0.166.0, same config: never Ready, 4 restarts, 0 orders in Splunk.\n→ 0.166.0 with the replacement: 0 of 22 label names changed, 200 = 200.\n\nThe fix, in the exporter:\nresource_constant_labels:\n  included: [\"*\"]\n\nTakeaways:\n→ Search your Collector configs for resource_to_telemetry_conversion before you upgrade.\n→ Alert on the scrape target's up metric, not only on your request charts.\n→ included: [\"*\"] keeps every resource attribute as a label, like enabled: true did.\n\nI reproduced it in a throwaway AWS account, and the post has every step:\n{LINKS}\n\nHave you checked your Collector configs for 0.166 yet?\n\nI work at Splunk, part of Cisco. Views are my own.\n\n#OpenTelemetry #Prometheus #Splunk #showmerit"
 replies: []
 ---
-![Terminal output showing Collector 0.166.0 failing to start on the old resource_to_telemetry_conversion setting and then running with resource_constant_labels, with the order count matching the pods.](https://abhimanyu9988.github.io/assets/posts/collector-0-166-keep-labels-with-resource-constant-labels/cover.png)
+![Splunk Observability Cloud chart of orders per pod by run, 3 Dec 2026 21:49-22:03 Brussels: two labelled pods on Collector 0.165.0, nothing during the two 0.166.0 runs with the old setting, then both pods again with resource_constant_labels](https://abhimanyu9988.github.io/assets/posts/collector-0-166-keep-labels-with-resource-constant-labels/cover.png)
 
 On OpenTelemetry Collector contrib 0.166.0, one exporter block, `resource_constant_labels` with `included: ["*"]`, kept all 22 label names, both pods' series and every order count, at `/metrics` and in Splunk Observability Cloud. I measured it on EKS against 0.165.0, two runs each.
 
@@ -38,7 +38,7 @@ v166-legacy-1 in Splunk by lab_run: up 1 series, max 0; no request count metric:
 
 The second 0.166.0 run was the same: never Ready, 4 restarts, 0 orders in Splunk against 200 counted by the pods, while the app served all 200.
 
-![0.166.0 with the old config: Collector never Ready, error names the replacement](https://abhimanyu9988.github.io/assets/posts/collector-0-166-keep-labels-with-resource-constant-labels/step-1.png)
+![Splunk chart of the agent's up metric for the Collector's scrape target, by run: 1 on 0.165.0, 0 for both 0.166.0 runs with the old setting (21:54-21:58), 1 again with resource_constant_labels](https://abhimanyu9988.github.io/assets/posts/collector-0-166-keep-labels-with-resource-constant-labels/splunk-collector-up.png)
 
 ## Why one old setting now stops the Collector
 
@@ -76,9 +76,11 @@ v166-constant-2 in Splunk by lab_run: up 1 series, max 1; http_server_request_du
 
 Both pods kept their own labelled series, with the same metric name as 0.165.0. At `/metrics` no label name was added or missing against the 22 on 0.165.0, and in Splunk no dimension name was added or missing among those the agent keeps. Both runs counted exactly what the pods counted.
 
-![The one-block change, and 0.166.0 Ready with the new config](https://abhimanyu9988.github.io/assets/posts/collector-0-166-keep-labels-with-resource-constant-labels/step-2.png)
+![Splunk chart of http_server_request_duration_seconds_count (POST) per pod by run: two labelled pods at about 100 orders each on 0.165.0 and on 0.166.0 with resource_constant_labels, nothing in between](https://abhimanyu9988.github.io/assets/posts/collector-0-166-keep-labels-with-resource-constant-labels/splunk-orders-per-pod.png)
 
-![Splunk readback for the fixed run: pods labelled, counts match](https://abhimanyu9988.github.io/assets/posts/collector-0-166-keep-labels-with-resource-constant-labels/step-3.png)
+![Splunk data table at 21:52:10, Collector 0.165.0: orders-a 101 and orders-b 99](https://abhimanyu9988.github.io/assets/posts/collector-0-166-keep-labels-with-resource-constant-labels/splunk-table-0165.png)
+
+![Splunk data table at about 22:01, Collector 0.166.0 with resource_constant_labels: orders-b 103 and orders-a 97, 200 in total](https://abhimanyu9988.github.io/assets/posts/collector-0-166-keep-labels-with-resource-constant-labels/splunk-table-0166-constant.png)
 
 ## Keep fewer labels if you want
 
