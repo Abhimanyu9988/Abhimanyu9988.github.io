@@ -1,0 +1,6 @@
+$ aws ec2 delete-security-group --group-id sg-080ae105f896470ff
+# exit 254 after 1s
+
+
+aws: [ERROR]: An error occurred (DependencyViolation) when calling the DeleteSecurityGroup operation: resource sg-080ae105f896470ff has a dependent object
+
