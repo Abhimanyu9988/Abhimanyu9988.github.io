@@ -1,0 +1,10 @@
+{
+ "run": "47120221091",
+ "issue": 293,
+ "title": "Upgrading to OpenTelemetry Collector 0.166? Keep Pod Labels in Prometheus",
+ "model": "claude-sonnet-5-5",
+ "status": "reproduced_fix_failed",
+ "attempts": 1,
+ "minutes": 28.8,
+ "lab_usd": 0.0
+}
