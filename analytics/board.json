@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T21:44:59Z",
+ "updated": "2026-12-03T22:04:19Z",
  "columns": {
   "needs": [
    {
@@ -8,13 +8,6 @@
     "title": "Collector 0.166: Keep Labels With resource_constant_labels",
     "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/299",
     "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53910",
-    "kind": "Review",
-    "title": "[chore] Update core dependencies",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53910",
-    "where": "opentelemetry-collector-contrib"
    },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/128",
