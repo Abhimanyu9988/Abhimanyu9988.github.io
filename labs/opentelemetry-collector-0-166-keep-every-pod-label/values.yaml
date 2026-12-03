@@ -1,0 +1,46 @@
+# The Splunk OTel Collector agent (chart 0.163.1, a DaemonSet) scrapes the contrib Collector's Prometheus exporter with one
+# job. Pod discovery has a field selector for the agent's own node (the proven fix from the Prometheus lab), so only the
+# agent on the Collector's node scrapes it, and only its port 8889 (the exporter), every 10 s. Same in every run.
+# lab_run comes from the Collector pod's own lab/run annotation (set per run), so every scraped series, and the agent's
+# `up` for the target, carry the run whatever the exporter does with resource attributes, the thing under test.
+# honor_labels: true keeps the exporter's own job and instance (one per orders process), so the receiver matches each
+# target_info to its own process. Without it, every series takes the target's job and instance, all target_info series
+# collide, and the free rehearsal showed Splunk giving one pod's labels to the other pod's series.
+agent:
+  config:
+    receivers:
+      prometheus/otelcol:
+        config:
+          scrape_configs:
+            - job_name: otelcol-prometheus-exporter
+              honor_labels: true
+              scrape_interval: 10s
+              kubernetes_sd_configs:
+                - role: pod
+                  namespaces:
+                    names: [demo]
+                  selectors:
+                    - role: pod
+                      field: spec.nodeName=${env:K8S_NODE_NAME}
+              relabel_configs:
+                - source_labels: [__meta_kubernetes_pod_label_app]
+                  regex: otelcol
+                  action: keep
+                - source_labels: [__meta_kubernetes_pod_container_port_number]
+                  regex: "8889"
+                  action: keep
+                - source_labels: [__meta_kubernetes_pod_annotation_lab_run]
+                  target_label: lab_run
+              # Keep the labels the lab charts on. With every resource attribute as a label (22 on these series) plus the
+              # agent's own resource attributes, the paid run on EKS (where the eks and ec2 detectors add cloud.* and
+              # host.* attributes) got `up` into Splunk but no request count series, while the kind rehearsal (fewer
+              # attributes) got them: most likely over Splunk's limit of 36 dimensions per series. target_info is cut too.
+              metric_relabel_configs:
+                - action: labelkeep
+                  regex: __name__|le|job|instance|lab_run|run|k8s_pod_name|k8s_node_name|k8s_namespace_name|http_request_method|http_response_status_code|http_route
+    service:
+      pipelines:
+        metrics/otelcol:
+          receivers: [prometheus/otelcol]
+          processors: [memory_limiter, batch, resource_detection, resource]
+          exporters: [signalfx]
