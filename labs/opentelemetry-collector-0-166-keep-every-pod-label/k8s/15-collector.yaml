@@ -1,0 +1,122 @@
+# One contrib OpenTelemetry Collector Deployment: the orders pods push OTLP to it, and its Prometheus exporter serves their
+# metrics on :8889, where the Splunk OTel Collector agent on the same node scrapes them. Two exporter configs, one key each:
+#   legacy.yaml    resource_to_telemetry_conversion: enabled: true  (every resource attribute becomes a label)
+#   constant.yaml  resource_constant_labels: included: ["*"]        (the README's replacement for the same thing)
+# Nothing else differs between them. Per run, lib.sh fills in VERSION (the image tag), CONFIG (legacy or constant), RUN and
+# NODE_B; RUN, the run's label, also becomes the lab_run label on everything the agent scrapes from the pod (values.yaml).
+# Strategy Recreate: the old pod is gone before the new one starts, so every run's /metrics starts empty.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: otelcol-conf
+  namespace: demo
+data:
+  legacy.yaml: |
+    extensions:
+      health_check:
+        endpoint: 0.0.0.0:13133
+    receivers:
+      otlp:
+        protocols:
+          http:
+            endpoint: 0.0.0.0:4318
+    exporters:
+      prometheus:
+        endpoint: 0.0.0.0:8889
+        resource_to_telemetry_conversion:
+          enabled: true
+    service:
+      extensions: [health_check]
+      pipelines:
+        metrics:
+          receivers: [otlp]
+          exporters: [prometheus]
+  constant.yaml: |
+    extensions:
+      health_check:
+        endpoint: 0.0.0.0:13133
+    receivers:
+      otlp:
+        protocols:
+          http:
+            endpoint: 0.0.0.0:4318
+    exporters:
+      prometheus:
+        endpoint: 0.0.0.0:8889
+        resource_constant_labels:
+          included: ["*"]
+    service:
+      extensions: [health_check]
+      pipelines:
+        metrics:
+          receivers: [otlp]
+          exporters: [prometheus]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: otelcol
+  namespace: demo
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: otelcol }
+  template:
+    metadata:
+      labels: { app: otelcol }
+      annotations:
+        lab/run: "RUN"
+    spec:
+      nodeName: NODE_B
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 5
+      volumes:
+        - name: conf
+          configMap:
+            name: otelcol-conf
+      containers:
+        - name: otelcol
+          image: otel/opentelemetry-collector-contrib:VERSION
+          args: ["--config=/conf/CONFIG.yaml"]
+          ports:
+            - { name: otlp-http, containerPort: 4318 }
+            - { name: prom, containerPort: 8889 }
+            - { name: health, containerPort: 13133 }
+          readinessProbe:
+            httpGet: { path: /, port: 13133 }
+            periodSeconds: 2
+            failureThreshold: 60
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: conf, mountPath: /conf, readOnly: true }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: otelcol
+  namespace: demo
+spec:
+  selector: { app: otelcol }
+  ports:
+    - { name: otlp-http, port: 4318 }
+    - { name: prom, port: 8889 }
+---
+# Pulls the 0.166.0 image onto node B while the builds run, so no run waits for a pull. It only prints the version.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pull-166
+  namespace: demo
+spec:
+  restartPolicy: Never
+  nodeName: NODE_B
+  containers:
+    - name: pull
+      image: otel/opentelemetry-collector-contrib:0.166.0
+      args: ["--version"]
+      resources:
+        requests: { cpu: 10m, memory: 32Mi }
