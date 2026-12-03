@@ -1,7 +1,21 @@
 {
- "updated": "2026-12-03T21:19:19Z",
+ "updated": "2026-12-03T21:30:56Z",
  "columns": {
   "needs": [
+   {
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/298",
+    "kind": "Approve or reject",
+    "title": "OpenTelemetry Collector 0.166: Keep Every Pod Label",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/298",
+    "where": "Abhimanyu9988.github.io"
+   },
+   {
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/297",
+    "kind": "Approve or reject",
+    "title": "OpenTelemetry Collector 0.166: Keep Every Pod Label",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/297",
+    "where": "Abhimanyu9988.github.io"
+   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/296",
     "kind": "Approve or reject",
@@ -98,10 +112,10 @@
   ],
   "working": [
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/47205119335",
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/47207036907",
     "kind": "Lab Engineer is testing an article",
     "title": "Running now",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/47205119335",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/47207036907",
     "where": "Abhimanyu9988.github.io"
    },
    {
