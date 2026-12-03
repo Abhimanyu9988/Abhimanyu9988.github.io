@@ -1,0 +1,124 @@
+$ bash fix.sh
+# exit 0 after 229s
+
+== 1. The one change: the exporter block in legacy.yaml and in constant.yaml (nothing else differs)
+  <     resource_to_telemetry_conversion:
+  <       enabled: true
+  >     resource_constant_labels:
+  >       included: ["*"]
+== Run v166-constant-1 (Collector 0.166.0, constant.yaml)
+v166-constant-1 Collector: image otel/opentelemetry-collector-contrib:0.166.0, args --config=/conf/constant.yaml, Ready 1 after 3s, restarts 0
+  constant.yaml exporter: prometheus: endpoint: 0.0.0.0:8889 resource_constant_labels: included: ["*"] 
+v166-constant-1: orders sent 200, ok 200; the pods counted 200 (orders-a-6dfc987c64-vdhtd 95; orders-b-5c99d6579c-c8tt7 105; )
+HERO_MEASURE: orders_ok[v166-constant-1]=200
+v166-constant-1 Collector at the end of the run: Ready 1, restarts 0, image 0.166 (digest sha256:3e18fe04181d)
+HERO_MEASURE: collector_minor[v166-constant-1]=166
+HERO_MEASURE: collector_ready[v166-constant-1]=1
+HERO_MEASURE: collector_restarts[v166-constant-1]=0
+HERO_MEASURE: collector_error_names_gate[v166-constant-1]=0
+HERO_MEASURE: metrics_reachable[v166-constant-1]=1
+v166-constant-1 /metrics: 2 POST count series, 2 with k8s_pod_name (pods: orders-a-6dfc987c64-vdhtd,orders-b-5c99d6579c-c8tt7), POST 200 count 200; every metric: 40 series, 40 with k8s_pod_name; target_info series 2; names http_server_request_duration_seconds_bucket,http_server_request_duration_seconds_count,http_server_request_duration_seconds_sum
+HERO_MEASURE: metrics_pod_label_series[v166-constant-1]=2
+HERO_MEASURE: metrics_post_count[v166-constant-1]=200
+v166-constant-1 label names that differ from v165-legacy-1: 0 
+HERO_MEASURE: kept_pod_label_series[v166-constant-1]=2
+HERO_MEASURE: kept_label_names_differing[v166-constant-1]=0
+v166-constant-1 /metrics count minus pods: 200 - 200 = 0
+HERO_MEASURE: kept_count_minus_pods[v166-constant-1]=0
+== Run v166-constant-2 (Collector 0.166.0, constant.yaml)
+v166-constant-2 Collector: image otel/opentelemetry-collector-contrib:0.166.0, args --config=/conf/constant.yaml, Ready 1 after 3s, restarts 0
+  constant.yaml exporter: prometheus: endpoint: 0.0.0.0:8889 resource_constant_labels: included: ["*"] 
+v166-constant-2: orders sent 200, ok 200; the pods counted 200 (orders-a-5f6dc499df-7lbp6 97; orders-b-5cd8665fcb-p6dqb 103; )
+HERO_MEASURE: orders_ok[v166-constant-2]=200
+v166-constant-2 Collector at the end of the run: Ready 1, restarts 0, image 0.166 (digest sha256:3e18fe04181d)
+HERO_MEASURE: collector_minor[v166-constant-2]=166
+HERO_MEASURE: collector_ready[v166-constant-2]=1
+HERO_MEASURE: collector_restarts[v166-constant-2]=0
+HERO_MEASURE: collector_error_names_gate[v166-constant-2]=0
+HERO_MEASURE: metrics_reachable[v166-constant-2]=1
+v166-constant-2 /metrics: 2 POST count series, 2 with k8s_pod_name (pods: orders-a-5f6dc499df-7lbp6,orders-b-5cd8665fcb-p6dqb), POST 200 count 200; every metric: 40 series, 40 with k8s_pod_name; target_info series 2; names http_server_request_duration_seconds_bucket,http_server_request_duration_seconds_count,http_server_request_duration_seconds_sum
+HERO_MEASURE: metrics_pod_label_series[v166-constant-2]=2
+HERO_MEASURE: metrics_post_count[v166-constant-2]=200
+v166-constant-2 label names that differ from v165-legacy-1: 0 
+HERO_MEASURE: kept_pod_label_series[v166-constant-2]=2
+HERO_MEASURE: kept_label_names_differing[v166-constant-2]=0
+v166-constant-2 /metrics count minus pods: 200 - 200 = 0
+HERO_MEASURE: kept_count_minus_pods[v166-constant-2]=0
+== 2. Every run in Splunk
+v165-legacy-1 in Splunk by lab_run: up 1 series, max 1; http_server_request_duration_seconds_count: 2 series, 2 with k8s_pod_name; POST 200 200 (max 10 s point, epoch 1796331044-1796331668); pods counted 200
+  v165-legacy-1 pods with a labelled series: 2
+  v165-legacy-1 dimensions: AWSUniqueId,cloud.account.id,cloud.availability_zone,cloud.platform,cloud.provider,cloud.region,host.id,host.image.id,host.name,host.type,http_request_method,http_response_status_code,http_route,k8s.cluster.name,k8s.container.name,k8s.namespace.name,k8s.node.name,k8s.pod.name,k8s.pod.uid,k8s.replicaset.name,k8s_namespace_name,k8s_node_name,k8s_pod_name,lab_run,os.type,run,server.address,service.instance.id,service.name,sf_metric,url.scheme
+HERO_MEASURE: pod_orders[v165-legacy-1]=200
+HERO_MEASURE: splunk_post_series[v165-legacy-1]=2
+HERO_MEASURE: splunk_pod_dim_series[v165-legacy-1]=2
+HERO_MEASURE: splunk_pods_labelled[v165-legacy-1]=2
+HERO_MEASURE: splunk_post_count[v165-legacy-1]=200
+HERO_MEASURE: splunk_up_max[v165-legacy-1]=1
+  v165-legacy-1 metric name: /metrics http_server_request_duration_seconds_count, Splunk http_server_request_duration_seconds_count, match 1
+HERO_MEASURE: metric_name_matches_v165[v165-legacy-1]=1
+  v165-legacy-1 dimension names that differ from v165-legacy-1: 0 
+  v165-legacy-1 Splunk count minus pods: 200 - 200 = 0
+HERO_MEASURE: kept_splunk_pods_labelled[v165-legacy-1]=2
+HERO_MEASURE: kept_splunk_count_minus_pods[v165-legacy-1]=0
+v165-legacy-2 in Splunk by lab_run: up 1 series, max 1; http_server_request_duration_seconds_count: 2 series, 2 with k8s_pod_name; POST 200 200 (max 10 s point, epoch 1796331138-1796331675); pods counted 200
+  v165-legacy-2 pods with a labelled series: 2
+HERO_MEASURE: pod_orders[v165-legacy-2]=200
+HERO_MEASURE: splunk_post_series[v165-legacy-2]=2
+HERO_MEASURE: splunk_pod_dim_series[v165-legacy-2]=2
+HERO_MEASURE: splunk_pods_labelled[v165-legacy-2]=2
+HERO_MEASURE: splunk_post_count[v165-legacy-2]=200
+HERO_MEASURE: splunk_up_max[v165-legacy-2]=1
+  v165-legacy-2 metric name: /metrics http_server_request_duration_seconds_count, Splunk http_server_request_duration_seconds_count, match 1
+HERO_MEASURE: metric_name_matches_v165[v165-legacy-2]=1
+  v165-legacy-2 dimension names that differ from v165-legacy-1: 0 
+  v165-legacy-2 Splunk count minus pods: 200 - 200 = 0
+HERO_MEASURE: kept_splunk_pods_labelled[v165-legacy-2]=2
+HERO_MEASURE: kept_splunk_count_minus_pods[v165-legacy-2]=0
+v166-legacy-1 in Splunk by lab_run: up 1 series, max 0; no request count metric: 0 series, 0 with k8s_pod_name; POST 200 0 (max 10 s point, epoch 1796331249-1796331677); pods counted 200
+  v166-legacy-1 pods with a labelled series: 0
+HERO_MEASURE: pod_orders[v166-legacy-1]=200
+HERO_MEASURE: splunk_post_series[v166-legacy-1]=0
+HERO_MEASURE: splunk_pod_dim_series[v166-legacy-1]=0
+HERO_MEASURE: splunk_pods_labelled[v166-legacy-1]=0
+HERO_MEASURE: splunk_post_count[v166-legacy-1]=0
+HERO_MEASURE: splunk_up_max[v166-legacy-1]=0
+v166-legacy-2 in Splunk by lab_run: up 1 series, max 0; no request count metric: 0 series, 0 with k8s_pod_name; POST 200 0 (max 10 s point, epoch 1796331367-1796331679); pods counted 200
+  v166-legacy-2 pods with a labelled series: 0
+HERO_MEASURE: pod_orders[v166-legacy-2]=200
+HERO_MEASURE: splunk_post_series[v166-legacy-2]=0
+HERO_MEASURE: splunk_pod_dim_series[v166-legacy-2]=0
+HERO_MEASURE: splunk_pods_labelled[v166-legacy-2]=0
+HERO_MEASURE: splunk_post_count[v166-legacy-2]=0
+HERO_MEASURE: splunk_up_max[v166-legacy-2]=0
+v166-constant-1 in Splunk by lab_run: up 1 series, max 1; http_server_request_duration_seconds_count: 2 series, 2 with k8s_pod_name; POST 200 200 (max 10 s point, epoch 1796331469-1796331684); pods counted 200
+  v166-constant-1 pods with a labelled series: 2
+HERO_MEASURE: pod_orders[v166-constant-1]=200
+HERO_MEASURE: splunk_post_series[v166-constant-1]=2
+HERO_MEASURE: splunk_pod_dim_series[v166-constant-1]=2
+HERO_MEASURE: splunk_pods_labelled[v166-constant-1]=2
+HERO_MEASURE: splunk_post_count[v166-constant-1]=200
+HERO_MEASURE: splunk_up_max[v166-constant-1]=1
+  v166-constant-1 metric name: /metrics http_server_request_duration_seconds_count, Splunk http_server_request_duration_seconds_count, match 1
+HERO_MEASURE: metric_name_matches_v165[v166-constant-1]=1
+  v166-constant-1 dimension names that differ from v165-legacy-1: 0 
+  v166-constant-1 Splunk count minus pods: 200 - 200 = 0
+HERO_MEASURE: kept_splunk_pods_labelled[v166-constant-1]=2
+HERO_MEASURE: kept_splunk_count_minus_pods[v166-constant-1]=0
+v166-constant-2 in Splunk by lab_run: up 1 series, max 1; http_server_request_duration_seconds_count: 2 series, 2 with k8s_pod_name; POST 200 200 (max 10 s point, epoch 1796331562-1796331686); pods counted 200
+  v166-constant-2 pods with a labelled series: 2
+HERO_MEASURE: pod_orders[v166-constant-2]=200
+HERO_MEASURE: splunk_post_series[v166-constant-2]=2
+HERO_MEASURE: splunk_pod_dim_series[v166-constant-2]=2
+HERO_MEASURE: splunk_pods_labelled[v166-constant-2]=2
+HERO_MEASURE: splunk_post_count[v166-constant-2]=200
+HERO_MEASURE: splunk_up_max[v166-constant-2]=1
+  v166-constant-2 metric name: /metrics http_server_request_duration_seconds_count, Splunk http_server_request_duration_seconds_count, match 1
+HERO_MEASURE: metric_name_matches_v165[v166-constant-2]=1
+  v166-constant-2 dimension names that differ from v165-legacy-1: 0 
+  v166-constant-2 Splunk count minus pods: 200 - 200 = 0
+HERO_MEASURE: kept_splunk_pods_labelled[v166-constant-2]=2
+HERO_MEASURE: kept_splunk_count_minus_pods[v166-constant-2]=0
+== 3. resource_constant_labels on 0.166.0 against resource_to_telemetry_conversion on 0.165.0, at /metrics
+problems: 0
+HERO_RESULT: fixed
+
