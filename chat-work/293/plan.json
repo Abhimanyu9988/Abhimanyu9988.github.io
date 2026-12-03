@@ -145,10 +145,10 @@
       "min_entities": 6
      },
      {
-      "id": "kept_splunk_pod_dim_series",
-      "what": "request count series in Splunk (found by lab_run) with a k8s_pod_name dimension, runs v165-legacy-1, v165-legacy-2, v166-constant-1, v166-constant-2 (the reference and the replacement)",
+      "id": "kept_splunk_pods_labelled",
+      "what": "orders pods with a labelled request count series in Splunk (distinct k8s_pod_name values among the run's series, found by lab_run; every series must carry the label), runs v165-legacy-1, v165-legacy-2, v166-constant-1, v166-constant-2 (the reference and the replacement)",
       "kind": "comparison",
-      "unit": "series",
+      "unit": "pods",
       "accept": {
        "op": "eq",
        "value": 2
