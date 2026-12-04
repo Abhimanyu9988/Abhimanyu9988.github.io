@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T22:20:16Z",
+ "updated": "2026-12-04T05:42:04Z",
  "columns": {
   "needs": [
    {
@@ -32,6 +32,13 @@
    }
   ],
   "maybe": [
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52907",
+    "kind": "Mentioned",
+    "title": "[exporter/azuredataexplorer] Compress the payload the ingest options declare as gzip",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52907",
+    "where": "opentelemetry-collector-contrib"
+   },
    {
     "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52877",
     "kind": "Mentioned",
