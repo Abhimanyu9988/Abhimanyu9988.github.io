@@ -1,0 +1,17 @@
+name: demo-clipboard-otel
+on:
+  push:
+    branches: [demo/clipboard-otel]
+    paths: [demos/clipboard-otel/**, .github/workflows/demo-clipboard-otel.yml]
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install opentelemetry-sdk==1.45.0 opentelemetry-exporter-otlp-proto-http==1.45.0
+      - run: python demos/clipboard-otel/send_spans.py
+        env:
+          SPLUNK_REALM: us1
+          SPLUNK_ACCESS_TOKEN: ${{ secrets.SPLUNK_ACCESS_TOKEN }}
