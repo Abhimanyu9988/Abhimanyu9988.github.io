@@ -16,7 +16,7 @@ provider = TracerProvider(resource=Resource.create({
 provider.add_span_processor(SimpleSpanProcessor(OTLPSpanExporter(
     endpoint=f"https://ingest.{realm}.signalfx.com/v2/trace/otlp",
     headers={"X-SF-Token": token})))
-tracer = trace.get_tracer("wallet-send-demo")
+tracer = provider.get_tracer("wallet-send-demo")
 
 def mask(a):  # keep only the ends in telemetry, never the full address
     return a[:6] + "..." + a[-4:]
