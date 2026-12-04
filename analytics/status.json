@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03",
+ "updated": "2026-12-04",
  "team": [
   {
    "role": "Executive Assistant",
@@ -129,6 +129,7 @@
  ],
  "in_review": [],
  "published": [
+  "Draft: Collector 0.166: Keep Labels With resource_constant_labels",
   "Draft: Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts",
   "Draft: Splunk OTel Collector 0.165: Keep disk_ops.total Charts, Same Numbers",
   "Draft: See Where an AI Agent's Tokens Go: Every Grok Step in One Splunk APM Trace",
