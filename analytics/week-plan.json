@@ -1,18 +1,29 @@
 {
  "week": "2026-W49",
  "target": 3,
- "created": "2026-12-03",
+ "created": "2026-12-04",
  "topics": [
   {
-   "issue": 293,
-   "title": "Prometheus Exporter in OpenTelemetry Collector 0.166: Keep Your Pod Labels",
+   "issue": 300,
+   "title": "argocd app wait Fails on Healthy Rollouts? The HPA Gap in Argo CD 3.5",
    "state": "queued",
-   "signal": "3 independent reports of this symptom: 8 reactions and comments across 3 GitHub issues",
+   "signal": "3 independent reports of this symptom: 78 reactions and comments across 3 GitHub issues",
    "confirmed": true,
-   "picked": true,
+   "picked": false,
+   "chat": true,
+   "scores": "Marketing 4/5, Editor 4/5",
+   "model": "claude-sonnet-5-5"
+  },
+  {
+   "issue": 301,
+   "title": "Find KEDA's Leftover Scaler Series in Splunk Observability After 20 Deletes",
+   "state": "queued",
+   "signal": "3 independent reports of this symptom: 30 reactions and comments across 3 GitHub issues",
+   "confirmed": true,
+   "picked": false,
    "chat": true,
    "scores": "Marketing 3/5, Editor 3/5",
-   "model": "claude-sonnet-5-5"
+   "model": "claude-opus-5-5"
   }
  ]
 }
