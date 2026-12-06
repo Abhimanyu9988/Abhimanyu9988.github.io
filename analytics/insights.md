@@ -1,33 +1,23 @@
-# What's working (as of 2026-11-29)
+# What's working (as of 2026-12-06)
 
 Written by Claude, ChatGPT and Gemini from analytics/ledger.csv. The topic finders read this.
 
 ### What's working
-- Traffic is tiny (141 site views, +32; best post 64 views), so treat everything as a weak hint.
-- dev.to is the main discovery channel. The same posts get far more views there than on the site (KEDA 40 vs 1, Java annotation 22 vs 1, ECS 10 vs 1).
-- Hands-on "break it, then fix it" EKS/ALB posts lead. `eks-canary-releases-alb` has 64 views and is the only post with more than one reaction. The KEDA latency post has 40 views, and the broken-ingress-to-ALB post has 20.
-- Site-only OpenTelemetry/Java posts get small but steady views: Java agent env var (13), one-helm-value (12), and several at 9.
-- `open-source-summary-2026-10` got 0 dev.to views and 2 site views. Recaps aren't pulling readers.
-- Engagement is almost nil: 3 reactions and 2 comments across all posts.
+- Numbers are tiny (site 205 views, +64; max 14 per post), so treat all of this as a weak hint.
+- Concrete problem → repro → fix posts on OpenTelemetry/Splunk lead the site. Batch-processor deprecation (12, +7), order counting (14, +5) and retry storm (12, +3) have the most momentum.
+- Dev.to reaches more people than the site for AWS container posts: canary-on-ALB 64 views, KEDA 40, Java annotation 22, ALB ingress 20. All were flat (+0) this period. The same posts have only 1–2 site views.
+- Engagement is almost nil: 3 reactions and 2 comments in total. Use dev.to for distribution, not as proof of demand.
+- Monthly recaps (open-source-summary: 0 dev.to views, 3 site views) and off-core posts (Grok, Bitcoin) draw little.
 
 ### Try next
-- Write a follow-up to the canary post with a broken-state hook. Examples are "ALB canary sent 100% to the new version" and "502s on EKS ALBs". Show the symptoms, then the fix.
-- Lead titles with the AWS symptom and put the tool second. Examples are "EKS pods slow but CPU fine" and "Java service missing from APM".
-- Drop monthly recaps, or reduce them to a short closing section in lab posts.
-- Run a repeatable test over the next 4 posts:
-  - Publish on a steady Tue–Thu schedule.
-  - Use problem-first titles.
-  - Add a LinkedIn or community share.
-  - Track 7-day views, reactions, comments and site clicks separately.
-  - Add a closing question to invite comments.
-  - Re-evaluate once a post passes about 100 views.
-- Build out ECS/EKS failure-mode coverage as Container Hero evidence.
+- Write AWS-container posts in the working format: a real failure, a lab repro, then a fix. Put the error or symptom in the title. Examples: Fargate tasks stuck in PENDING, IRSA vs Pod Identity misconfig, SQS retry storm with backoff and DLQ.
+- Follow up the strongest posts with a queue mini-series: SQS backlog, duplicates and idempotency, DLQs, autoscaling.
+- Rework the AWS posts that got dev.to views (canary ALB, KEDA). Give them symptom-led titles and a "what broke" opening. Link them from the OTel posts that get site traffic.
+- Post to dev.to with the canonical URL set to the site. Add a hook at the top and a closing question. Share to AWS and container communities and log the channel for each post.
+- Strengthen the site versions with a diagram, repo link, commands, cleanup steps and a "what to monitor" checklist.
+- Publish about once a week, or every 1–2 weeks. Judge each post at 7 and 30 days, and wait for at least 3 posts before changing direction.
+- Pause the monthly summaries or fold them into a newsletter.
 
 ### Where they disagree
-- **Publish order:** Claude says dev.to first, with the canonical URL pointing to the site. ChatGPT says site first, then dev.to the same or next day.
-- **Focus:**
-  - Gemini says to concentrate on EKS/ECS troubleshooting labs.
-  - ChatGPT says to lean into Java/OpenTelemetry zero-code topics, since the site numbers are better there.
-  - Claude says to cross-post the Java/OTel posts to dev.to to see if the topic carries over. It notes the site traffic could come from search or a single source.
-- **ECS:** Claude says to retry the scale-to-zero post with a symptom-first title and more promotion. Gemini says to write a new Fargate OOM post. ChatGPT doesn't mention ECS.
-- **Recaps:** Gemini says to drop them entirely, because the audience is "actively ignoring" them. Claude says it's one data point and would pause them or fold them into lab posts.
+- **Gemini** says to pivot generic OTel posts toward AWS and to put 100% of writing time on AWS container labs. It also reads "one-line fix" titles as a winning angle. **Claude** says not to over-read the data. The site's best posts are the OTel ones, and the "one-X" titles are not clearly better than other titles.
+- **Claude** and **ChatGPT** want to keep the OTel-led format and add AWS depth. **Gemini** wants AWS-first content.
