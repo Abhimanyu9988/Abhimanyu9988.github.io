@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T06:53:02Z",
+ "updated": "2026-12-06T21:14:31Z",
  "columns": {
   "needs": [
    {
@@ -169,13 +169,6 @@
     "kind": "Published",
     "title": "See Where an AI Agent's Tokens Go: Every Grok Step in One Splunk APM Trace",
     "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/273",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/256",
-    "kind": "Published",
-    "title": "OpenTelemetry Collector Restarts Mid-Outage: file_storage Kept the Queue",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/256",
     "where": "Abhimanyu9988.github.io"
    }
   ]
