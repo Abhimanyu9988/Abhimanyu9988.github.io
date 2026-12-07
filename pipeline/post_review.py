@@ -91,14 +91,16 @@ def hook_md(result):
     return summary_md("the LinkedIn opening", result).replace("## Clean pass for", "## Hook check (Marketing and the Editor) for")
 
 def text_post():
-    """A standalone post: ChatGPT and Opus double-check it against its sources. Exit 1 unless both approve."""
+    """A standalone post: ChatGPT and Opus double-check it against its sources. Exit 1 unless both approve. A post_kind
+    containing "auto-reply" (a reply the team posts on its own) is also checked by Gemini, and all three must approve."""
     text, kind = os.environ.get("POST_TEXT", "").strip(), " ".join(os.environ.get("POST_KIND", "post").split())[:60] or "post"
     if len(text) > 20000:
         sys.exit("POST_TEXT is too long for a post")
     sources = os.environ.get("POST_SOURCES", "").strip()[:30000]
     budget.check()                                  # before the first paid call, as every job does
-    result = llm.clean_pass({"kind": kind, "text": text}, f"SOURCES:\n{sources or '(none given)'}", who=llm.DOUBLE_CHECK, kind=kind)
-    ok = all(r["approve"] for r in result.values()) and set(result) == set(llm.DOUBLE_CHECK)
+    who = llm.REPLY_CHECK if "auto-reply" in kind.lower() else llm.DOUBLE_CHECK   # auto-replies post with nobody in the loop
+    result = llm.clean_pass({"kind": kind, "text": text}, f"SOURCES:\n{sources or '(none given)'}", who=who, kind=kind)
+    ok = all(r["approve"] for r in result.values()) and set(result) == set(who)
     md = summary_md(kind, result).replace("## Clean pass", "## Double check")
     if "linkedin" in kind.lower():                  # Abhi, 7 Dec 2026: a LinkedIn post must also stop the scroll
         hook = llm.hook_check(text)
