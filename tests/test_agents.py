@@ -2052,6 +2052,23 @@ try:
     _b16.lab_spent(203, tree={"truncated": True, "tree": []}); check("lab limit: an incomplete listing stops the run", False)
 except RuntimeError:
     check("lab limit: an incomplete listing stops the run", True)
+# ---------- LinkedIn hook check (7 Dec 2026) ----------
+_old = "My deploy finished. Kubernetes said 1 of 1 pods ready.\nThen Argo CD turned the app red."
+_new = "Argo CD 3.5 flagged my healthy app red on every rollout.\n\nKubernetes said 1 of 1 pods ready."
+_l16.ask = lambda who, s, p, schema, tool=None, **k: {"approve": "Argo CD 3.5" in p.split("POST:")[1][:80], "problem": "scene-setting opening", "better_first_line": "Argo CD 3.5 flagged my healthy app red"}
+_hk_old, _hk_new = _l16.hook_check(_old), _l16.hook_check(_new)
+check("hook check: a scene-setting opening is blocked, with a better first line", not _hk_old["chatgpt"]["approve"] and
+      "Argo CD 3.5" in _hk_old["claude"]["blocking"][0]["fix"])
+check("hook check: an opening with the product and the surprise passes", all(r["approve"] for r in _hk_new.values()))
+check("hook check: code blocks a first line of 60 characters or more", not _l16.hook_check("x" * 60 + "\nmore")["code"]["approve"])
+check("hook check: an empty post is a block", not _l16.hook_check("  \n")["code"]["approve"])
+_l16.ask = _boom
+check("hook check: a failed call blocks, never passes", not _l16.hook_check(_new)["claude"]["approve"])
+_l16.ask = _real_ask
+_prs = (ROOT / "pipeline/post_review.py").read_text()
+check("post review: an article's LinkedIn post and a standalone LinkedIn post both get the hook check", _prs.count("llm.hook_check(") == 2)
+check("post review: the budget is checked before the hook check", _prs.index("budget.check()") < _prs.index("llm.hook_check("))
+
 import post_review
 check("post review: a slug must look like one", not post_review.SLUG.fullmatch("../x") and post_review.SLUG.fullmatch("retry-storm"))
 

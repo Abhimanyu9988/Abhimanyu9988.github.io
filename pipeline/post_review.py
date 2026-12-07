@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """ChatGPT, Gemini and Claude Opus each give an article and its LinkedIn post a pass or a block, judged against the lab's
 evidence. For anything else that will be posted (a weekly LinkedIn post, a Reddit draft), ChatGPT's best model and Claude
-Opus double-check the text against its sources.
+Opus double-check the text against its sources. Any LinkedIn post, an article's or a standalone one, also gets the hook
+check (llm.hook_check): code limits the first line's length, and ChatGPT and Opus, as Marketing and the Editor, block an
+opening that wouldn't stop the scroll (Abhi, 7 Dec 2026).
 
 Abhi's rules: a post is ready only when every reviewer approves (ChatGPT and Gemini since 16 Nov 2026, Opus added
 25 Nov 2026), and nothing is posted or updated until ChatGPT and Opus have both double-checked it. The draft job runs the same check on every draft
@@ -80,9 +82,13 @@ def draft_slug(title):
 def summary_md(name, result):
     lines = [f"## Clean pass for {name}", ""]
     for who, r in result.items():
-        lines.append(f"- **{llm.NAMES.get(who, who)}: {'approved' if r['approve'] else 'blocked'}**")
+        lines.append(f"- **{llm.NAMES.get(who, who if who != 'code' else 'Code')}: {'approved' if r['approve'] else 'blocked'}**")
         lines += [f"  - {b.get('problem')} Fix: {b.get('fix')}" for b in r.get("blocking") or []]
     return "\n".join(lines) + "\n"
+
+def hook_md(result):
+    """Marketing and the Editor's verdict on the LinkedIn opening, as its own section of the job summary."""
+    return summary_md("the LinkedIn opening", result).replace("## Clean pass for", "## Hook check (Marketing and the Editor) for")
 
 def text_post():
     """A standalone post: ChatGPT and Opus double-check it against its sources. Exit 1 unless both approve."""
@@ -93,7 +99,12 @@ def text_post():
     budget.check()                                  # before the first paid call, as every job does
     result = llm.clean_pass({"kind": kind, "text": text}, f"SOURCES:\n{sources or '(none given)'}", who=llm.DOUBLE_CHECK, kind=kind)
     ok = all(r["approve"] for r in result.values()) and set(result) == set(llm.DOUBLE_CHECK)
-    md = summary_md(kind, result).replace("## Clean pass", "## Double check") + f"\nDOUBLE CHECK: {'PASS' if ok else 'BLOCK'}\n"
+    md = summary_md(kind, result).replace("## Clean pass", "## Double check")
+    if "linkedin" in kind.lower():                  # Abhi, 7 Dec 2026: a LinkedIn post must also stop the scroll
+        hook = llm.hook_check(text)
+        ok = ok and all(r["approve"] for r in hook.values())
+        md += "\n" + hook_md(hook)
+    md += f"\nDOUBLE CHECK: {'PASS' if ok else 'BLOCK'}\n"
     print(md)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
@@ -117,11 +128,16 @@ def main():
     budget.check()                                  # before the first paid call, as every job does
     result = llm.clean_pass(post, context)
     md = summary_md(name, result)
+    ok = all(r["approve"] for r in result.values())
+    if str(post.get("linkedin") or "").strip():     # Abhi, 7 Dec 2026: the article's LinkedIn post must also stop the scroll
+        hook = llm.hook_check(post["linkedin"])
+        ok = ok and all(r["approve"] for r in hook.values())
+        md += "\n" + hook_md(hook)
     print(md)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             f.write(md)
-    if not all(r["approve"] for r in result.values()):
+    if not ok:
         sys.exit(1)
 
 if __name__ == "__main__":
