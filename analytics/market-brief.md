@@ -6,29 +6,29 @@ Abhi's own topic ideas. Put these first:
 End of his ideas.
 
 What worked for others:
-- Nobody in the research reached Splunk MVP by publishing volume. Splunk says MVPs are selected automatically from community contributions. The first cohort came from Splunk Answers participation and top User Group leaders. Splunk says there is no application, and the specific criteria are kept secret.
-- Young So, a new SplunkTrust member for 2026–27, built the AWS-DFD-Visualizer app on Splunkbase and wrote long-form Community blog posts. He also appears among the top solution authors in a September 2026 digest. His visibility came from tools, in-depth posts and answering questions, not from a posting schedule. The summary doesn't say when he became an MVP.
-- Kyle Smith has been a SplunkTrust member from 2015 to the present. He spoke at .conf23 on building Splunk apps with AWS pipelines. He also presented at .conf21 and placed second in the 2017 Trellis visualization contest. His is a long-term path through speaking, contests and AWS-adjacent engineering.
-- Steve Koelpin is an 8x Splunk Trust MVP member. He has authored posts on Splunk's official blog, including one on adaptive thresholding with the density function. The summary doesn't say how he got there.
-- SplunkTrust, the step after MVP, also considers efforts outside Splunk's programs, such as blogs or resource sites. Blogging may help at that stage, but the summary says it isn't a stated MVP criterion. Brett Roberts wrote a Splunk-and-AWS Lambda/CloudWatch how-to, but he is a Splunk employee, so his route can't be copied.
+- The pages I have show no one who became a Splunk MVP by publishing two articles a week. The SUMMARY says it found no such case either.
+- The documented MVP routes are sustained helpfulness: answering questions in Splunk Answers, hosting Splunk User Group events, and helping people in Community Slack. The SUMMARY takes these from the MVP page.
+- Rich Mahlerwein gave the documentation team feedback and earned a Document Feedback Champion trophy. He then got more involved in the community and joined the SplunkTrust. This comes from the SUMMARY and the "Where Are They Now" page.
+- Steve Koelpin and Michael "JKat54" Bentley are described in the SUMMARY as building and maintaining free tools for the community. Koelpin also writes on the official Splunk blog. The pages show no result numbers for either of them.
+- On AWS visibility, the SUMMARY says practical Splunk and AWS write-ups got picked up. One was an AWS Builder Center weekly digest feature of a Terraform, Prometheus and Splunk MLTK monitoring article. Another was a two-part series on IAM, CloudTrail, VPC Flow Logs and S3 Access Logs built on real implementation problems. The SUMMARY gives no reach figures. The digest is limited to Community Builders.
 
 Topics to try:
-- How to stream AWS CloudWatch Logs into Splunk: a worked how-to that answers a real engineering problem and sits where the Splunk and AWS communities overlap.
-- Zero-Trust or architecture diagrams from AWS Config data in Splunk: what surprised you when building them, shown with a small public GitHub repo.
-- Splunk ES asset and identity frameworks with KV lookups: a troubleshooting playbook for the problems engineers hit most often. This format worked for Young So.
-- Common questions from Splunk Answers on AWS data ingestion, turned into step-by-step articles. Link the article back to the answer thread, which builds the participation Splunk says it rewards.
-- What Splunk's MVP selection actually looks at: a candid post about checking the program rules with the Splunk Community team, with no guesses about hidden criteria.
+- How to wire CloudTrail, IAM, VPC Flow Logs and S3 Access Logs into Splunk, with the real problems you hit. This follows the practical two-part series pattern that got noticed.
+- A Splunk AWS monitoring build with Terraform and a measurable before-and-after result such as detection time. Only report numbers you have measured yourself.
+- What the Splunk MVP and SplunkTrust process actually rewards, and what an engineer can do about it before the next application window. Check the official Splunk MVP page for dates and criteria first.
+- A Splunk Answers or Community Slack problem you solved, written up as a how-to that goes beyond the forum answer. This links your articles to the activities the MVP page lists.
+- A free tool or script for Splunk-on-AWS work, with a write-up of why you built it. Tool maintenance is a documented thread in the MVP examples.
 
 Avoid:
-- Don't assume that publishing two articles a week leads to MVP. Nothing found links volume or share counts to selection.
-- Don't plan around guessed MVP criteria or dates. The criteria are secret, the review timing differs between sources, and the 2026–2027 cohort is already announced. Check with the Splunk Community team first.
-- Don't treat blogging as the only channel. Splunk Answers, Slack and User Groups are the contribution areas Splunk names.
-- Don't promise AWS-community results. No AWS program route, such as Community Builders, was researched, and no share or engagement data was found.
+- Don't plan around becoming a Splunk MVP by January 2027. The SUMMARY says the 2026–2027 cohort is already announced and the next window looks like May–June 2027. That timing is inferred, so confirm it on the official page.
+- Don't treat article volume as the MVP criterion. The pages list Splunk Answers, user groups and Slack help as the main activities, and writing is only a side route.
+- Don't assume MVP rules or eligibility from old pages. Some of them are years old, and the SUMMARY could not open the current application form.
+- Don't promise or forecast reach, shares or AWS community attention. The pages give no numbers, and the AWS digest route is limited to Community Builders.
 
 Sources:
-- https://community.splunk.com/t5/Community-Blog/Announcing-Our-New-Splunk-Community-MVPs-Program/ba-p/584369
-- https://community.splunk.com/t5/Community-Blog/re-Introducing-the-Splunk-Community-Champions-2026-2027-Splunk/ba-p/762396
-- https://www.splunk.com/en_us/blog/learn/splunk-community.html
-- https://community.splunk.com:443/t5/Community-Blog/Announcing-Our-Splunk-MVPs/ba-p/633063
+- https://community.splunk.com/t5/Splunk-MVP/ct-p/splunkmvp
 - https://community.splunk.com/t5/Community-Blog/SplunkTrust-Application-Period-is-Officially-OPEN/ba-p/761177
-- https://community.splunk.com/t5/SplunkTrust/ct-p/splunk-trust
+- https://community.splunk.com/t5/Community-Blog/re-Introducing-the-Splunk-Community-Champions-2026-2027-Splunk/ba-p/762396
+- https://community.splunk.com/t5/Community-Blog/SplunkTrust-Where-Are-They-Now-Rich-Mahlerwein/ba-p/641918
+- https://docs.splunk.com/Documentation/Community/1.0/community/Trust
+- https://www.splunk.com/en_us/blog/learn/splunk-community.html
