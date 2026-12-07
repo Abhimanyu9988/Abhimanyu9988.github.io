@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T17:52:26Z",
+ "updated": "2026-12-07T18:04:46Z",
  "columns": {
   "needs": [
    {
@@ -10,83 +10,34 @@
     "where": "Abhimanyu9988.github.io"
    },
    {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52405",
-    "kind": "Assigned",
-    "title": "[receiver/flinkmetrics] Flink 1.20/2.x compatibility audit and metric correctness follow-ups",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52405",
-    "where": "opentelemetry-collector-contrib"
+    "id": "Check failed:Could not check assigned to him",
+    "kind": "Check failed",
+    "title": "Could not check assigned to him",
+    "url": "",
+    "where": ""
    },
    {
-    "id": "https://github.com/open-telemetry/opentelemetry-helm-charts/issues/2161",
-    "kind": "Assigned",
-    "title": "[Operator] Cert invalid after cluster restart",
-    "url": "https://github.com/open-telemetry/opentelemetry-helm-charts/issues/2161",
-    "where": "opentelemetry-helm-charts"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-operator/issues/5742",
-    "kind": "Assigned",
-    "title": "Opentelemetrycollector crd: Specific receivers do not create services",
-    "url": "https://github.com/open-telemetry/opentelemetry-operator/issues/5742",
-    "where": "opentelemetry-operator"
+    "id": "Check failed:Could not check changes requested on his prs",
+    "kind": "Check failed",
+    "title": "Could not check changes requested on his prs",
+    "url": "",
+    "where": ""
    }
   ],
   "maybe": [
    {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52907",
-    "kind": "Mentioned",
-    "title": "[exporter/azuredataexplorer] Compress the payload the ingest options declare as gzip",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52907",
-    "where": "opentelemetry-collector-contrib"
+    "id": "Check failed:Could not check pr mentions",
+    "kind": "Check failed",
+    "title": "Could not check pr mentions",
+    "url": "",
+    "where": ""
    },
    {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52877",
-    "kind": "Mentioned",
-    "title": "[receiver/kubeletstats] Added k8s.pod.filesystem.inode.used metric",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52877",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/51874",
-    "kind": "Mentioned",
-    "title": "[chore][receiver/k8scluster] migrated semconv from v1.9.0 to v1.40.0 in metadata.go",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/51874",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52264",
-    "kind": "Mentioned",
-    "title": "Promote `kubeletstats` Receiver to Stable - Observability",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52264",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/40444",
-    "kind": "Mentioned",
-    "title": "Memory Limit Utilization metrics do not use the Working Set",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/40444",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/open-telemetry/semantic-conventions/issues/4074",
-    "kind": "Mentioned",
-    "title": "Add k8s controller spec",
-    "url": "https://github.com/open-telemetry/semantic-conventions/issues/4074",
-    "where": "semantic-conventions"
-   },
-   {
-    "id": "https://github.com/open-telemetry/semantic-conventions/issues/4156",
-    "kind": "Mentioned",
-    "title": "[k8s] Promote k8s pod volume metrics to release candidate",
-    "url": "https://github.com/open-telemetry/semantic-conventions/issues/4156",
-    "where": "semantic-conventions"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/50111",
-    "kind": "Mentioned",
-    "title": "[receiver/sqlserver] Query-plan obfuscation produces invalid XML with duplicate xmlns attributes",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/50111",
-    "where": "opentelemetry-collector-contrib"
+    "id": "Check failed:Could not check mentions",
+    "kind": "Check failed",
+    "title": "Could not check mentions",
+    "url": "",
+    "where": ""
    }
   ],
   "working": [
