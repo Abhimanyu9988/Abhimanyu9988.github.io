@@ -75,7 +75,24 @@ resource "aws_iam_policy" "boundary" {
     "iam:RemoveRoleFromInstanceProfile", "iam:TagInstanceProfile"] },
     { Sid = "PassLabRolesOnly", Effect = "Allow", Action = "iam:PassRole", Resource = local.lab_roles,
       Condition = { StringEquals = { "iam:PassedToService" = [
-    "eks.amazonaws.com", "ec2.amazonaws.com", "pods.eks.amazonaws.com", "ecs-tasks.amazonaws.com"] } } },
+    "eks.amazonaws.com", "ec2.amazonaws.com", "pods.eks.amazonaws.com", "ecs-tasks.amazonaws.com",
+    "lambda.amazonaws.com"] } } },
+    # Serverless labs (Abhi approved, 7 Dec 2026): S3 buckets, DynamoDB tables and Lambda functions, but only ones
+    # named hero-lab-*. The Join the team table and function (showmerit-join, hero-pipeline-join) never match, and
+    # IAM users and access keys stay denied (NoEscalation). Buckets have no Region in their ARN, so a lab can also
+    # make a hero-lab-* bucket in a second Region; tables, functions and mappings stay in var.region.
+    { Sid = "LabServerless", Effect = "Allow",
+      Action = ["s3:CreateBucket", "s3:DeleteBucket", "s3:ListBucket", "s3:*Object", "dynamodb:*", "lambda:CreateFunction",
+      "lambda:GetFunction*", "lambda:UpdateFunctionConfiguration", "lambda:DeleteFunction", "lambda:InvokeFunction"],
+      Resource = ["arn:aws:s3:::hero-lab-*", "arn:aws:s3:::hero-lab-*/*",
+        "arn:aws:dynamodb:${var.region}:${local.acct}:table/hero-lab-*",
+    "arn:aws:lambda:${var.region}:${local.acct}:function:hero-lab-*"] },
+    { Sid = "LabTriggers", Effect = "Allow", Resource = "*",
+      Action = ["lambda:CreateEventSourceMapping", "lambda:UpdateEventSourceMapping", "lambda:DeleteEventSourceMapping"],
+    Condition = { ArnLike = { "lambda:FunctionArn" = "arn:aws:lambda:${var.region}:${local.acct}:function:hero-lab-*" } } },
+    # A lab may assume a hero-lab-* role it made (which must carry this boundary), to test what a narrower
+    # identity is allowed to do, instead of making an IAM user with access keys.
+    { Sid = "AssumeLabRoles", Effect = "Allow", Action = "sts:AssumeRole", Resource = local.lab_roles },
     { Sid    = "EksOidcProvidersForIrsa", Effect = "Allow",
       Action = ["iam:CreateOpenIDConnectProvider", "iam:DeleteOpenIDConnectProvider",
       "iam:TagOpenIDConnectProvider", "iam:UntagOpenIDConnectProvider"],
@@ -186,7 +203,8 @@ resource "aws_budgets_budget_action" "pause" {
 }
 
 # ---------- ShowMerit "Join the team" (showmerit repo, join/ and deploy/join/) ----------
-# Its member list lives in this account but is walled off: the lab role's boundary allows no DynamoDB, SES or Lambda,
+# Its member list lives in this account but is walled off: the lab role's boundary allows no SES, and DynamoDB and Lambda
+# only on hero-lab-* resources,
 # and only this role, from the showmerit repo's main branch, can deploy or invoke it.
 locals {
   join_name     = "showmerit-join"
