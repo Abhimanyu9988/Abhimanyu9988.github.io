@@ -356,3 +356,14 @@ Abhi asked for the next three articles to cover Cursor, Grok Build and Grok Bot.
 exception is narrow: one dedicated key, saved as the `XAI_LAB_API_KEY` secret, with a hard spend cap set in the xAI console, passed into the
 sandbox by name the way the Galileo key is and hidden in logs. It is never the team's own model key, so a misbehaving lab can spend at most
 the cap. Until the secret exists, nothing changes. Abhi approves this change by merging it and saving the secret.
+
+## Serverless labs in the lab account (7 Dec 2026)
+
+The AWS Emulator vs real AWS lab needs a bucket, a DynamoDB table and a Lambda function on real AWS, and the lab boundary
+allowed none of them, so a run would have recorded AccessDenied as if it were a difference. Abhi approved widening the
+boundary. The new statements cover only resources named `hero-lab-*`, so the Join the team table and function stay out of
+reach, and IAM users and access keys stay denied: a lab that tests a narrower identity makes a `hero-lab-*` role, which
+must carry the boundary, and assumes it. Tables, functions and their SQS triggers stay in the lab Region; buckets can be
+made in a second Region because their ARN has no Region. The boundary is a managed policy with a 6,144-character limit,
+so the actions use a few wildcards (`dynamodb:*`, `s3:*Object`) scoped by resource. Abhi applies it from his laptop,
+where the bootstrap state lives.
