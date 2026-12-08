@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T00:09:01Z",
+ "updated": "2026-12-08T07:52:25Z",
  "columns": {
   "needs": [
    {
@@ -141,13 +141,6 @@
     "kind": "Published",
     "title": "Splunk OTel Collector 0.165: Keep disk_ops.total Charts, Same Numbers",
     "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/282",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/273",
-    "kind": "Published",
-    "title": "See Where an AI Agent's Tokens Go: Every Grok Step in One Splunk APM Trace",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/273",
     "where": "Abhimanyu9988.github.io"
    }
   ]
