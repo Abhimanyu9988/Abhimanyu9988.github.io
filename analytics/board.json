@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T20:16:17Z",
+ "updated": "2026-12-08T00:09:01Z",
  "columns": {
   "needs": [
    {
@@ -65,27 +65,6 @@
     "kind": "Mentioned",
     "title": "Memory Limit Utilization metrics do not use the Working Set",
     "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/40444",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/open-telemetry/semantic-conventions/issues/4074",
-    "kind": "Mentioned",
-    "title": "Add k8s controller spec",
-    "url": "https://github.com/open-telemetry/semantic-conventions/issues/4074",
-    "where": "semantic-conventions"
-   },
-   {
-    "id": "https://github.com/open-telemetry/semantic-conventions/issues/4156",
-    "kind": "Mentioned",
-    "title": "[k8s] Promote k8s pod volume metrics to release candidate",
-    "url": "https://github.com/open-telemetry/semantic-conventions/issues/4156",
-    "where": "semantic-conventions"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/50111",
-    "kind": "Mentioned",
-    "title": "[receiver/sqlserver] Query-plan obfuscation produces invalid XML with duplicate xmlns attributes",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/50111",
     "where": "opentelemetry-collector-contrib"
    }
   ],
