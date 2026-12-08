@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T18:04:48Z",
+ "updated": "2026-12-08T18:19:50Z",
  "columns": {
   "needs": [
    {
@@ -33,34 +33,76 @@
   ],
   "maybe": [
    {
-    "id": "Check failed:Could not check pr mentions",
-    "kind": "Check failed",
-    "title": "Could not check pr mentions",
-    "url": "",
-    "where": ""
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52907",
+    "kind": "Mentioned",
+    "title": "[exporter/azuredataexplorer] Compress the payload the ingest options declare as gzip",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52907",
+    "where": "opentelemetry-collector-contrib"
    },
    {
-    "id": "Check failed:Could not check mentions",
-    "kind": "Check failed",
-    "title": "Could not check mentions",
-    "url": "",
-    "where": ""
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52877",
+    "kind": "Mentioned",
+    "title": "[receiver/kubeletstats] Added k8s.pod.filesystem.inode.used metric",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52877",
+    "where": "opentelemetry-collector-contrib"
+   },
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/51874",
+    "kind": "Mentioned",
+    "title": "[chore][receiver/k8scluster] migrated semconv from v1.9.0 to v1.40.0 in metadata.go",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/51874",
+    "where": "opentelemetry-collector-contrib"
+   },
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52264",
+    "kind": "Mentioned",
+    "title": "Promote `kubeletstats` Receiver to Stable - Observability",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52264",
+    "where": "opentelemetry-collector-contrib"
+   },
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/40444",
+    "kind": "Mentioned",
+    "title": "Memory Limit Utilization metrics do not use the Working Set",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/40444",
+    "where": "opentelemetry-collector-contrib"
    }
   ],
   "working": [
    {
-    "id": "Check failed:Could not check your open PRs",
-    "kind": "Check failed",
-    "title": "Could not check your open PRs",
-    "url": "",
-    "where": ""
+    "id": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
+    "kind": "Your PR",
+    "title": "docs: Document how to avoid duplicate Prometheus scraping in agent mode",
+    "url": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
+    "where": "splunk-otel-collector-chart"
    },
    {
-    "id": "Check failed:Could not check your merged PRs",
-    "kind": "Check failed",
-    "title": "Could not check your merged PRs",
-    "url": "",
-    "where": ""
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53281",
+    "kind": "Your PR",
+    "title": "[chore] Nominate Abhimanyu Bajaj as triager",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53281",
+    "where": "opentelemetry-collector-contrib"
+   },
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52832",
+    "kind": "Your PR",
+    "title": "[receiver/flinkmetrics] Support additional JVM garbage collectors",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52832",
+    "where": "opentelemetry-collector-contrib"
+   },
+   {
+    "id": "https://github.com/Appdynamics/process-monitoring-extension/pull/25",
+    "kind": "Your PR",
+    "title": "Update dependencies to remediate reported vulnerabilities (2.3.6)",
+    "url": "https://github.com/Appdynamics/process-monitoring-extension/pull/25",
+    "where": "process-monitoring-extension"
+   },
+   {
+    "id": "https://github.com/CiscoDevNet/appdynamics-charts/pull/36",
+    "kind": "Your PR",
+    "title": "ENV variables fix in InfraViz",
+    "url": "https://github.com/CiscoDevNet/appdynamics-charts/pull/36",
+    "where": "appdynamics-charts"
    }
   ],
   "next": [
