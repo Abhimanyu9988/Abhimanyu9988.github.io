@@ -1,7 +1,14 @@
 {
- "updated": "2026-12-08T15:32:28Z",
+ "updated": "2026-12-08T15:42:11Z",
  "columns": {
   "needs": [
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54103",
+    "kind": "Review",
+    "title": "Update opentelemetry-go monorepo",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54103",
+    "where": "opentelemetry-collector-contrib"
+   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/128",
     "kind": "Review",
@@ -33,11 +40,25 @@
   ],
   "maybe": [
    {
-    "id": "Check failed:Could not check pr mentions",
-    "kind": "Check failed",
-    "title": "Could not check pr mentions",
-    "url": "",
-    "where": ""
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52907",
+    "kind": "Mentioned",
+    "title": "[exporter/azuredataexplorer] Compress the payload the ingest options declare as gzip",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52907",
+    "where": "opentelemetry-collector-contrib"
+   },
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52877",
+    "kind": "Mentioned",
+    "title": "[receiver/kubeletstats] Added k8s.pod.filesystem.inode.used metric",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52877",
+    "where": "opentelemetry-collector-contrib"
+   },
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/51874",
+    "kind": "Mentioned",
+    "title": "[chore][receiver/k8scluster] migrated semconv from v1.9.0 to v1.40.0 in metadata.go",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/51874",
+    "where": "opentelemetry-collector-contrib"
    },
    {
     "id": "Check failed:Could not check mentions",
