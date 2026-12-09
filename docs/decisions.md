@@ -357,6 +357,14 @@ exception is narrow: one dedicated key, saved as the `XAI_LAB_API_KEY` secret, w
 sandbox by name the way the Galileo key is and hidden in logs. It is never the team's own model key, so a misbehaving lab can spend at most
 the cap. Until the secret exists, nothing changes. Abhi approves this change by merging it and saving the secret.
 
+## 2026-12-09: A capped Claude key for Claude labs
+
+Abhi set a new topic rule: lab-test fresh launches from big names, starting with an Anthropic launch on 10 Dec. A lab that measures a
+Claude model needs a model key in the sandbox, which rule 6 forbids except for the capped xAI key. This adds the same narrow exception:
+one dedicated key from its own Anthropic Console workspace with a hard monthly spend limit, saved as the `ANTHROPIC_LAB_API_KEY` secret
+and passed into the sandbox as `CLAUDE_LAB_API_KEY` (never as `ANTHROPIC_API_KEY`, which stays hidden, so the team key can't leak in by
+name). Hidden in logs like the others. Until the secret exists, nothing changes. Abhi approves by merging this and saving the secret.
+
 ## Serverless labs in the lab account (7 Dec 2026)
 
 The AWS Emulator vs real AWS lab needs a bucket, a DynamoDB table and a Lambda function on real AWS, and the lab boundary

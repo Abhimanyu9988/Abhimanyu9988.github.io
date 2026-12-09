@@ -122,6 +122,7 @@ jobs:
           SPLUNK_ACCESS_TOKEN: ${{ secrets.SPLUNK_ACCESS_TOKEN }}
           SPLUNK_API_TOKEN: ${{ secrets.SPLUNK_API_TOKEN }}
           XAI_API_KEY: ${{ secrets.XAI_LAB_API_KEY }}   # the capped lab key (AGENTS.md rule 6), so a Grok lab rehearses for real
+          CLAUDE_LAB_API_KEY: ${{ secrets.ANTHROPIC_LAB_API_KEY }}   # the capped Claude lab key, same rule
   # Code from main only. Proves a span can be sent to Splunk and read back through the APIs a lab uses.
   splunk:
     if: github.repository == 'Abhimanyu9988/Abhimanyu9988.github.io'

@@ -59,6 +59,9 @@ GitHub Actions job (about 60 minutes of wall time, under 1 USD per run).
 - Grok (xAI) is available for labs that test Grok when $XAI_API_KEY is set: a dedicated lab key with a hard spend cap, used
   through the OpenAI-compatible API at https://api.x.ai/v1. Pass it to pods as a Kubernetes secret, never print it, and keep
   each run to a few dozen short calls.
+- Claude (Anthropic) is available for labs that test Claude models when $CLAUDE_LAB_API_KEY is set: a dedicated lab key
+  with a hard spend limit, used through https://api.anthropic.com (pass it as the x-api-key header or the SDK's api_key;
+  never as ANTHROPIC_API_KEY). Pass it to pods as a Kubernetes secret, never print it, and keep each run to a few dozen calls.
 - Splunk Observability Cloud is available. The realm is in $SPLUNK_REALM, an ingest token (send data only) in
   $SPLUNK_ACCESS_TOKEN and a read-only API token in $SPLUNK_API_TOKEN. Install the Splunk Distribution of the
   OpenTelemetry Collector with its Helm chart (repo https://signalfx.github.io/splunk-otel-collector-chart, chart

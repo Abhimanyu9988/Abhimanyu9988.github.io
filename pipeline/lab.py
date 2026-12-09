@@ -40,8 +40,11 @@ GALILEO_VARS = ("GALILEO_API_KEY",)              # passed into the sandbox by na
 # A dedicated xAI key with a hard spend cap set in the xAI console, for labs that test Grok Build and the Grok API.
 # It is the one model key lab code may see (AGENTS.md rule 6), so it must never be the team's own model key.
 XAI_VARS = ("XAI_API_KEY",)                      # passed into the sandbox by name, when saved
+# The same for Claude: a dedicated Anthropic key in its own Console workspace with a hard monthly spend limit, for labs
+# that test Claude models. It has its own name, so the team's ANTHROPIC_API_KEY (hidden above) can never reach a lab.
+CLAUDE_LAB_VARS = ("CLAUDE_LAB_API_KEY",)        # passed into the sandbox by name, when saved
 SECRET_VARS = HIDE + ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN",
-                      "SPLUNK_ACCESS_TOKEN", "SPLUNK_API_TOKEN") + GALILEO_VARS + XAI_VARS
+                      "SPLUNK_ACCESS_TOKEN", "SPLUNK_API_TOKEN") + GALILEO_VARS + XAI_VARS + CLAUDE_LAB_VARS
 AWS_VARS = ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN")
 MAINTAINERS = {"OWNER", "MEMBER", "COLLABORATOR"}
 EVIDENCE = []
@@ -215,7 +218,7 @@ def run(step, cmd, timeout, cwd=None, env=None, record=True, sandbox=False):
                 "-v", f"{cwd.resolve()}:/lab", "-v", f"{TFCACHE.resolve()}:/tfcache", "-w", "/lab",
                 "-e", "HOME=/lab/.home", "-e", "TF_IN_AUTOMATION=1", "-e", "TF_PLUGIN_CACHE_DIR=/tfcache",
                 "-e", f"AWS_REGION={REGION}", "-e", f"AWS_DEFAULT_REGION={REGION}"]
-        full += [x for k in AWS_VARS + SPLUNK_VARS + GALILEO_VARS + XAI_VARS if os.environ.get(k) for x in ("-e", k)]   # inherited, not on argv
+        full += [x for k in AWS_VARS + SPLUNK_VARS + GALILEO_VARS + XAI_VARS + CLAUDE_LAB_VARS if os.environ.get(k) for x in ("-e", k)]   # inherited, not on argv
         full += [x for k, v in (env or {}).items() for x in ("-e", f"{k}={v}")]
         full += [IMAGE, *cmd]
     else:
