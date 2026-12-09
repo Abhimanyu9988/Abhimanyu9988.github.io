@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T16:21:19Z",
+ "updated": "2026-12-09T23:52:25Z",
  "columns": {
   "needs": [
    {
@@ -113,13 +113,6 @@
     "kind": "Published",
     "title": "Collector 0.166: Keep Labels With resource_constant_labels",
     "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/299",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/291",
-    "kind": "Published",
-    "title": "Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/291",
     "where": "Abhimanyu9988.github.io"
    }
   ]
