@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T16:05:21Z",
+ "updated": "2026-12-09T16:21:19Z",
  "columns": {
   "needs": [
    {
@@ -89,13 +89,6 @@
     "title": "ENV variables fix in InfraViz",
     "url": "https://github.com/CiscoDevNet/appdynamics-charts/pull/36",
     "where": "appdynamics-charts"
-   },
-   {
-    "id": "Check failed:Could not check your merged PRs",
-    "kind": "Check failed",
-    "title": "Could not check your merged PRs",
-    "url": "",
-    "where": ""
    }
   ],
   "next": [
