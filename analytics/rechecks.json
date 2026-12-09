@@ -89,6 +89,16 @@
    }
   },
   "eks-app-slow-cpu-fine-scale-on-splunk-latency-with-keda": {
+   "aws": {
+    "date": "2026-12-09",
+    "passed": true,
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/48208152674",
+    "versions": {
+     "keda chart": "2.21.1",
+     "python": "3.15.3-slim",
+     "splunk-otel-collector chart": "0.166.0"
+    }
+   },
    "free": {
     "date": "2026-12-01",
     "links": {
@@ -465,5 +475,5 @@
    }
   }
  },
- "updated": "2026-12-02T02:15:53Z"
+ "updated": "2026-12-09T02:10:36Z"
 }
