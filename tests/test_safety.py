@@ -155,4 +155,17 @@ check("recheck: the paid run starts only from main, after the budget says ok",
       "github.ref == 'refs/heads/main'" in job(aws_wf, "pick") and "needs.pick.outputs.budget == 'ok'" in job(aws_wf, "lab"))
 check("recheck: every checkout of this repo is main",
       all("ref: main" in c for c in _re.split(r"- uses: actions/checkout@v4", free_wf + aws_wf)[1:]))
+# claude-lab.yml: the one workflow that hands the team's Claude key to a lab
+import pathlib as _pl
+_cl = (_pl.Path(PIPE).parent / ".github/workflows/claude-lab.yml").read_text()
+_cly = __import__("yaml").safe_load(_cl)
+_steps = _cly["jobs"]["run"]["steps"]
+check("claude lab: the key reaches only the lab step, the code is main plus a pinned ShowMerit commit, budget first",
+      _cl.count("secrets.") == 1 and "CLAUDE_LAB_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}" in _cl
+      and list(_cly[True]) == ["workflow_dispatch"] and _steps[1]["with"]["ref"] == "main"
+      and "^[0-9a-f]{40}$" in _cl and _steps[3]["with"]["ref"] == "${{ inputs.sha }}"
+      and "budget.check()" in _steps[2]["run"] and "budget-ok" in _steps[4]["run"]
+      and all(s.get("with", {}).get("persist-credentials") is False for s in _steps if s.get("uses", "").startswith("actions/checkout")))
+
+
 print("\nALL PASSED" if not fails else f"\n{fails} FAILED"); sys.exit(1 if fails else 0)

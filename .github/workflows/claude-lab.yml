@@ -1,0 +1,63 @@
+name: claude-lab
+# Runs one ShowMerit lab that measures Claude models (Abhi, 9 Dec 2026: "Use the key we already have"), twice on two
+# separate runners, and uploads both runs' evidence. The lab code comes from a pinned ShowMerit commit, written and
+# reviewed in chat, never from a pull request. The team's Claude key reaches only the lab step, as CLAUDE_LAB_API_KEY;
+# lab code must run any model-written code with an empty environment. The monthly budget is checked first (rule 13).
+on:
+  workflow_dispatch:
+    inputs:
+      lab:
+        description: "folder under labs/ in Abhimanyu9988/showmerit"
+        required: true
+        type: string
+      sha:
+        description: "the full 40-character ShowMerit commit to run"
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  run:
+    if: github.repository == 'Abhimanyu9988/Abhimanyu9988.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        attempt: [1, 2]
+    steps:
+      - name: inputs are a plain folder name and a full commit
+        env:
+          LAB: ${{ inputs.lab }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          [[ "$LAB" =~ ^[a-z0-9-]{3,90}$ ]] || { echo "bad lab name"; exit 1; }
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "sha must be a full commit"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: pipe
+          persist-credentials: false
+      - name: monthly budget
+        run: pip install -q pyyaml==6.0.3 && python3 -c "import sys; sys.path.insert(0, 'pipe/pipeline'); import budget; budget.check(); open('budget-ok', 'w')"
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+      - uses: actions/checkout@v4
+        with:
+          repository: Abhimanyu9988/showmerit
+          ref: ${{ inputs.sha }}
+          path: site
+          persist-credentials: false
+      - name: run the lab exactly as a reader would
+        env:
+          LAB: ${{ inputs.lab }}
+          CLAUDE_LAB_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          [ -f budget-ok ] || { echo "budget stop: nothing run"; exit 0; }
+          OUT=evidence/run${{ matrix.attempt }} bash "site/labs/$LAB/check.sh"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-run${{ matrix.attempt }}
+          path: site/labs/${{ inputs.lab }}/evidence/run${{ matrix.attempt }}/

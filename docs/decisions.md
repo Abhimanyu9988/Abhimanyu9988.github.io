@@ -357,6 +357,14 @@ exception is narrow: one dedicated key, saved as the `XAI_LAB_API_KEY` secret, w
 sandbox by name the way the Galileo key is and hidden in logs. It is never the team's own model key, so a misbehaving lab can spend at most
 the cap. Until the secret exists, nothing changes. Abhi approves this change by merging it and saving the secret.
 
+## 2026-12-09: Claude-model labs use the team key, through one workflow
+
+Abhi set a new topic rule (lab-test fresh launches from big names) and asked for an Anthropic lab on 10 Dec, run with "the key we
+already have". `claude-lab.yml` runs from main only, takes a ShowMerit lab folder and a full commit SHA (code written and reviewed in
+chat, never a pull request's), checks the monthly budget first, and passes the team's `ANTHROPIC_API_KEY` to the lab step alone as
+`CLAUDE_LAB_API_KEY`. The lab must run any model-written code with an empty environment, so that code can't read the key. The
+pipeline's AI-written sandbox labs are unchanged: they still never see a model key except the capped xAI one.
+
 ## Serverless labs in the lab account (7 Dec 2026)
 
 The AWS Emulator vs real AWS lab needs a bucket, a DynamoDB table and a Lambda function on real AWS, and the lab boundary
