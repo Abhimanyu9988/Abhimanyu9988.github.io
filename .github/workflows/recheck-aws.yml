@@ -1,13 +1,13 @@
 name: recheck-aws
-# The paid recheck: one published lab a week on the AWS lab account, with the newest versions, so each lab runs once a
-# quarter (pipeline/recheck.py `due`). It runs only if the monthly budget has room for about one more lab, and calls no
+# The paid recheck: two published labs a week (Wednesday and Saturday) on the AWS lab account, with the newest versions,
+# so each lab runs once a quarter (pipeline/recheck.py `due`). It runs only if the monthly budget has room for about one more lab, and calls no
 # model. A failed lab is a normal result: it goes to a private issue and the verdict job's name, and the run stays green.
 on:
-  schedule: [{ cron: "47 1 * * 3" }]
+  schedule: [{ cron: "47 1 * * 3,6" }]
   workflow_dispatch:
     inputs:
       lab:
-        description: "Article slug to recheck now, instead of this week's lab. Costs about $1"
+        description: "Article slug to recheck now, instead of this run's lab. Costs about $1"
         required: false
         type: string
 permissions:
