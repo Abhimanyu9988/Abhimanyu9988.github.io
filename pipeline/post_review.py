@@ -127,6 +127,9 @@ def main():
     else:
         sys.exit("give ARTICLE (a ShowMerit slug), ISSUE_NO (a chat topic number) or POST_TEXT (a standalone post)")
     context = f"LAB README:\n{readme[:12000]}\n\nEVIDENCE:\n{json.dumps(ev)}"
+    if not str(post.get("linkedin") or "").strip():  # Abhi, 9 Dec 2026: some articles go out with no LinkedIn post on purpose
+        post.pop("linkedin", None)
+        context += "\n\nNOTE: this article has no LinkedIn post, by the owner's choice. Review the article alone."
     budget.check()                                  # before the first paid call, as every job does
     result = llm.clean_pass(post, context)
     md = summary_md(name, result)
