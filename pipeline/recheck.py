@@ -4,8 +4,8 @@
 Free recheck (recheck.yml, the 1st and 16th of each month): every lab with a check.sh runs it twice on a GitHub runner,
 once with the versions the article used and once with the newest releases of the agent, charts and images the lab pins.
 Every external link each article cites is fetched again. No AWS and no model.
-Paid recheck (recheck-aws.yml, weekly): the lab whose week it is in a 13-week cycle runs once on the AWS lab account with
-the newest versions, through lab.py's own runner, only if the monthly budget has room for it. No model.
+Paid recheck (recheck-aws.yml, Wednesdays and Saturdays): the lab whose turn it is in a 13-week cycle of two runs a week
+runs once on the AWS lab account with the newest versions, through lab.py's own runner, only if the monthly budget has room for it. No model.
 
 Inputs: a checkout of the showmerit repo (articles and labs), GitHub releases, Helm repository indexes, Docker Hub tags,
 the results the workflow jobs saved, and the spend record on the analytics branch.
@@ -28,6 +28,7 @@ RESULTS = "analytics/rechecks.json"
 LABEL = "recheck"
 EPOCH = datetime.date(2026, 11, 9)                 # a Monday: week 0 of the paid cycle
 CYCLE_WEEKS = 13                                   # one paid run per lab per quarter
+RUN_DAYS = (2, 5)                                  # Wednesday and Saturday: two paid runs a week (Abhi, 9 Dec 2026)
 UA = {"User-Agent": "showmerit-recheck"}
 AGENT_RX = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/releases/download/v?(\d+\.\d+\.\d+)/([\w.-]+\.jar)")
 REPO_ADD = re.compile(r"helm\s+repo\s+add\s+([\w.-]+)\s+(https://[^\s\"']+)")
@@ -368,23 +369,32 @@ def links(site, only=None):
     return out
 
 # ---------- the paid cycle ----------
+def turn(today):
+    """The paid run's number since EPOCH: two a week, slot 0 on Monday to Friday (the Wednesday run) and slot 1 at the
+    weekend (the Saturday run)."""
+    return ((today - EPOCH).days // 7) * len(RUN_DAYS) + (1 if today.weekday() >= RUN_DAYS[1] else 0)
+
 def due(listed, today, wanted=""):
-    """The article whose lab gets its paid recheck this week, or None. Lab i has week i of a 13-week cycle, so each lab
-    runs once a quarter and at most one runs a week. Past 13 labs, labs that share a week take turns."""
+    """The article whose lab gets its paid recheck on this run, or None. Lab i has turn i of a cycle of 13 weeks x 2 runs,
+    so each lab runs once a quarter and at most two run a week. Past 26 labs, labs that share a turn take turns."""
     if wanted:
         return next((a for a in listed if a["slug"] == wanted), None)
-    week = (today - EPOCH).days // 7
-    group = [a for i, a in enumerate(listed) if i % CYCLE_WEEKS == week % CYCLE_WEEKS]
-    return group[(week // CYCLE_WEEKS) % len(group)] if group else None
+    n, cycle = turn(today), CYCLE_WEEKS * len(RUN_DAYS)
+    group = [a for i, a in enumerate(listed) if i % cycle == n % cycle]
+    return group[(n // cycle) % len(group)] if group else None
 
 def schedule(listed):
-    """Each lab's next paid week, for the plan job's summary."""
+    """Each lab's next paid run, for the plan job's summary."""
     today = datetime.date.today()
+    cycle = CYCLE_WEEKS * len(RUN_DAYS)
     rows = []
-    for d in range(0, 7 * CYCLE_WEEKS * max(1, -(-len(listed) // CYCLE_WEEKS)), 7):
-        a = due(listed, today + datetime.timedelta(days=d))
+    for d in range(0, 7 * CYCLE_WEEKS * max(1, -(-len(listed) // cycle)) + 7):
+        day = today + datetime.timedelta(days=d)
+        if day.weekday() not in RUN_DAYS:
+            continue
+        a = due(listed, day)
         if a and a["slug"] not in [r[0] for r in rows]:
-            rows.append((a["slug"], (today + datetime.timedelta(days=d)).isoformat()))
+            rows.append((a["slug"], day.isoformat()))
     return rows
 
 def budget_room(extra=None):
@@ -596,7 +606,7 @@ def main(argv):
         pathlib.Path(args[4]).write_text(json.dumps(outcome(args[0], args[1], args[2] == "success", log)))
     elif cmd == "links":                       # links <site> <out.json>
         pathlib.Path(args[1]).write_text(json.dumps(links(args[0]), indent=1))
-    elif cmd == "due":                         # due <site> [slug]: this week's paid lab
+    elif cmd == "due":                         # due <site> [slug]: this run's paid lab
         listed = articles(args[0])
         wanted = args[1] if len(args) > 1 else ""
         if wanted and not re.fullmatch(r"[a-z0-9-]{1,100}", wanted):

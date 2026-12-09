@@ -14,10 +14,11 @@ Every lab behind a live ShowMerit article keeps being tested, and each article s
   429) is not judged. Links inside code blocks are commands, not citations, and are skipped.
 - Labs with no `check.sh` get only the link check and their quarterly paid run.
 
-## Paid, one lab a week (`recheck-aws.yml`, Wednesdays 01:47 UTC)
+## Paid, two labs a week (`recheck-aws.yml`, Wednesdays and Saturdays 01:47 UTC)
 
-- Labs are taken oldest article first. Lab *i* has week *i* of a 13-week cycle starting Monday 9 Nov 2026, so each lab runs
-  once a quarter and at most one runs a week. Past 13 labs, labs that share a week take turns.
+- Labs are taken oldest article first. Lab *i* has run *i* of a 13-week cycle of two runs a week (Wednesday, then
+  Saturday) starting Monday 9 Nov 2026, so each lab runs once a quarter and at most two run a week. Past 26 labs, labs
+  that share a run take turns. Two a week since 9 Dec 2026 (26 labs then); raise `RUN_DAYS` when labs outgrow it.
 - The lab runs once on the AWS lab account with the newest versions, through `lab.py --recheck`: the same sandbox, sweep,
   janitor, destroy and safety net as a replicate lab, with no repair. It queues behind any replicate lab.
 - Before anything is created, the run checks the month's spend. If about $1 more would pass the limit in

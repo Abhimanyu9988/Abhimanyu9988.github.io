@@ -960,13 +960,21 @@ check("recheck: links answer ok, ok after a refused HEAD, blocked for robots, br
 rc.fetch = real_fetch
 
 labs8 = [{"slug": f"lab{i}"} for i in range(8)]
-weeks = [rc.due(labs8, rc.EPOCH + datetime.timedelta(days=7 * w + 2)) for w in range(13)]
-check("recheck: over one 13-week quarter each of 8 labs runs once on AWS, at most one a week",
-      sorted(a["slug"] for a in weeks if a) == [f"lab{i}" for i in range(8)] and weeks.count(None) == 5)
+runs = [rc.EPOCH + datetime.timedelta(days=7 * w + d) for w in range(13) for d in rc.RUN_DAYS]
+picks = [rc.due(labs8, day) for day in runs]
+check("recheck: over one 13-week quarter each of 8 labs runs once on AWS, at most two a week",
+      sorted(a["slug"] for a in picks if a) == [f"lab{i}" for i in range(8)] and picks.count(None) == 18)
+check("recheck: the Wednesday and Saturday runs pick different labs",
+      [rc.due(labs8, rc.EPOCH + datetime.timedelta(days=d))["slug"] for d in rc.RUN_DAYS] == ["lab0", "lab1"])
 check("recheck: the same lab comes back a quarter later", rc.due(labs8, rc.EPOCH + datetime.timedelta(days=7 * 13 + 2))["slug"] == "lab0")
-labs15 = [{"slug": f"lab{i}"} for i in range(15)]
-check("recheck: past 13 labs, labs sharing a week take turns",
-      [rc.due(labs15, rc.EPOCH + datetime.timedelta(days=7 * w))["slug"] for w in (0, 13, 26)] == ["lab0", "lab13", "lab0"])
+labs26 = [{"slug": f"lab{i}"} for i in range(26)]
+check("recheck: 26 labs each run once a quarter",
+      sorted(rc.due(labs26, day)["slug"] for day in runs) == sorted(f"lab{i}" for i in range(26)))
+labs30 = [{"slug": f"lab{i}"} for i in range(30)]
+check("recheck: past 26 labs, labs sharing a run take turns",
+      [rc.due(labs30, rc.EPOCH + datetime.timedelta(days=7 * w))["slug"] for w in (0, 13, 26)] == ["lab0", "lab26", "lab0"])
+check("recheck: the schedule lists only Wednesday and Saturday runs",
+      all(datetime.date.fromisoformat(d).weekday() in rc.RUN_DAYS for _, d in rc.schedule(labs8)) and len(rc.schedule(labs8)) == 8)
 check("recheck: a lab asked for by name, and nothing for an unknown name",
       rc.due(labs8, rc.EPOCH, "lab5")["slug"] == "lab5" and rc.due(labs8, rc.EPOCH, "nope") is None)
 
