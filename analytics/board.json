@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T07:54:00Z",
+ "updated": "2026-12-10T22:18:19Z",
  "columns": {
   "needs": [
    {
@@ -93,14 +93,6 @@
     "where": ""
    }
   ],
-  "done": [
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/299",
-    "kind": "Published",
-    "title": "Collector 0.166: Keep Labels With resource_constant_labels",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/299",
-    "where": "Abhimanyu9988.github.io"
-   }
-  ]
+  "done": []
  }
 }
