@@ -99,6 +99,7 @@ Resources:
       Action: lambda:InvokeFunction
       FunctionName: !Ref Listener
       Principal: "*"
+      InvokedViaFunctionUrl: true   # only through the URL above; no other AWS account can invoke it directly
 Outputs:
   RequestUrl:
     Value: !GetAtt Url.FunctionUrl
