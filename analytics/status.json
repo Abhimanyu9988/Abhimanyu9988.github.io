@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09",
+ "updated": "2026-12-10",
  "team": [
   {
    "role": "Executive Assistant",
@@ -129,7 +129,6 @@
  ],
  "in_review": [],
  "published": [
-  "Draft: Collector 0.166: Keep Labels With resource_constant_labels",
-  "Draft: Presigned S3 URLs in Splunk APM: What OpenTelemetry Python 0.66b3 Redacts"
+  "Draft: Collector 0.166: Keep Labels With resource_constant_labels"
  ]
 }
