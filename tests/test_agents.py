@@ -2045,9 +2045,12 @@ _dc = _l16.clean_pass({"text": "t"}, "SOURCES: x", who=_l16.DOUBLE_CHECK, kind="
 _l16.ask = _real_ask
 check("double check: ChatGPT and Claude Opus (best tier) both review a standalone post", _l16.DOUBLE_CHECK == ("chatgpt", "claude") and
       sorted(_dc) == ["chatgpt", "claude"] and ("claude", "best") in _seen)
-check("auto-reply check: ChatGPT, Gemini and Claude Opus all review a reply the team posts on its own",
+_prs_src = (ROOT / "pipeline/post_review.py").read_text()
+check("reply check: ChatGPT, Gemini and Claude Opus all review an auto-reply, a comment or a reply draft",
       _l16.REPLY_CHECK == ("chatgpt", "gemini", "claude") and
-      'llm.REPLY_CHECK if "auto-reply" in kind.lower()' in (ROOT / "pipeline/post_review.py").read_text())
+      'any(w in kind.lower() for w in ("auto-reply", "comment", "reply"))' in _prs_src and
+      "llm.REPLY_CHECK if is_reply" in _prs_src)
+check("reply check: comments and replies skip the post-style hook check", '"linkedin" in kind.lower() and not is_reply' in _prs_src)
 check("clean pass: a missing reviewer is a block", len(_l16.clean_pass_reasons({"chatgpt": {"approve": True, "blocking": []}})) == 2)
 _tree = {"truncated": False, "tree": [{"path": "analytics/lab-203-1-1-1-lab-c150.json"}, {"path": "analytics/spend-x-c5.json"}]}
 check("lab limit: read from the complete tree", _b16.lab_spent(203, tree=_tree) == 1.5)
