@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T00:11:01Z",
+ "updated": "2026-12-10T07:54:00Z",
  "columns": {
   "needs": [
    {
@@ -37,13 +37,6 @@
     "kind": "Mentioned",
     "title": "[exporter/azuredataexplorer] Compress the payload the ingest options declare as gzip",
     "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52907",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52877",
-    "kind": "Mentioned",
-    "title": "[receiver/kubeletstats] Added k8s.pod.filesystem.inode.used metric",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52877",
     "where": "opentelemetry-collector-contrib"
    }
   ],
