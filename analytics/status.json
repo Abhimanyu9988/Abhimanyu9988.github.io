@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10",
+ "updated": "2026-12-11",
  "team": [
   {
    "role": "Executive Assistant",
@@ -128,7 +128,5 @@
   }
  ],
  "in_review": [],
- "published": [
-  "Draft: Collector 0.166: Keep Labels With resource_constant_labels"
- ]
+ "published": []
 }
