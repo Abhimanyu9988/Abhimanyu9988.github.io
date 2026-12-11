@@ -1,6 +1,6 @@
 name: post-review
 # ChatGPT, Gemini and Claude Opus each pass or block an article and its LinkedIn post against the lab's evidence; for
-# a standalone post (post_text), ChatGPT and Opus double-check it against its sources. Abhi's rule: nothing is posted
+# a standalone post (post_text), ChatGPT, Gemini and Opus double-check it against its sources. Abhi's rule: nothing is posted
 # until every reviewer approves. It holds no write token, writes nothing, and runs code from main only. A review
 # costs a few cents of ChatGPT and Gemini; the monthly budget is checked first, but this job can't record its spend.
 on:
@@ -19,7 +19,7 @@ on:
         required: false
         type: string
       post_text:
-        description: "Or a standalone post's text (weekly LinkedIn post, Reddit draft): ChatGPT and Opus double-check it"
+        description: "Or a standalone post's text (weekly LinkedIn post, Reddit draft): ChatGPT, Gemini and Opus double-check it"
         required: false
         type: string
       post_kind:

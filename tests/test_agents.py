@@ -2043,8 +2043,8 @@ _seen = []
 _l16.ask = lambda who, s, p, schema, tool=None, **k: (_seen.append((who, k.get("tier"))), {"approve": True, "blocking": []})[1]
 _dc = _l16.clean_pass({"text": "t"}, "SOURCES: x", who=_l16.DOUBLE_CHECK, kind="LinkedIn post")
 _l16.ask = _real_ask
-check("double check: ChatGPT and Claude Opus (best tier) both review a standalone post", _l16.DOUBLE_CHECK == ("chatgpt", "claude") and
-      sorted(_dc) == ["chatgpt", "claude"] and ("claude", "best") in _seen)
+check("double check: ChatGPT, Gemini and Claude Opus (best tier) all review a standalone post", _l16.DOUBLE_CHECK == ("chatgpt", "gemini", "claude") and
+      sorted(_dc) == ["chatgpt", "claude", "gemini"] and ("claude", "best") in _seen)
 _prs_src = (ROOT / "pipeline/post_review.py").read_text()
 check("reply check: ChatGPT, Gemini and Claude Opus all review an auto-reply, a comment or a reply draft",
       _l16.REPLY_CHECK == ("chatgpt", "gemini", "claude") and
