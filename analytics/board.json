@@ -1,14 +1,7 @@
 {
- "updated": "2026-12-11T21:42:43Z",
+ "updated": "2026-12-11T22:18:00Z",
  "columns": {
   "needs": [
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54366",
-    "kind": "Review",
-    "title": "[chore][exporter/azure_data_explorer] fix sanitizeFloat to always return float",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54366",
-    "where": "opentelemetry-collector-contrib"
-   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/128",
     "kind": "Review",
