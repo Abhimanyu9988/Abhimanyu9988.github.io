@@ -91,7 +91,7 @@ def hook_md(result):
     return summary_md("the LinkedIn opening", result).replace("## Clean pass for", "## Hook check (Marketing and the Editor) for")
 
 def text_post():
-    """A standalone post: ChatGPT and Opus double-check it against its sources. Exit 1 unless both approve. A post_kind
+    """A standalone post: ChatGPT, Gemini and Opus double-check it against its sources (Gemini added 11 Dec 2026). Exit 1 unless all approve. A post_kind
     containing "auto-reply" (a reply the team posts on its own), "comment" or "reply" is also checked by Gemini, and all
     three must approve (Abhi, 11 Dec 2026: confirmed by multiple AIs before it reaches him). The hook check is for posts
     only: a comment or reply opens by reacting to the author, so it skips the scroll-stopping test."""

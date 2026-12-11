@@ -427,7 +427,8 @@ CLEAN_SCHEMA = {"type": "object", "required": ["approve", "blocking"], "properti
 CLEAN_PASS = ("chatgpt", "gemini", "claude")   # Abhi: a post is ready only when every one of these approves it, not a majority.
 # ChatGPT and Gemini since 16 Nov 2026; Claude Opus (the "best" tier) added 25 Nov 2026: nothing is posted until ChatGPT's
 # best model and Opus have both double-checked it.
-DOUBLE_CHECK = ("chatgpt", "claude")    # for anything posted that is not a lab article: answers, weekly posts, Reddit drafts
+DOUBLE_CHECK = ("chatgpt", "gemini", "claude")    # for anything posted that is not a lab article: answers, weekly posts, Reddit drafts
+# Abhi, 11 Dec 2026: "do multiple checks with chatgpt and gemini before posting anything" -- Gemini now reviews every post too.
 # Abhi, 7 Dec 2026, turning on auto-replies on Medium, Bluesky and Mastodon: "Check with ChatGPT, Gemini both before
 # responding." A reply goes out with no human in the loop, so it gets all three: ChatGPT, Gemini and Claude Opus.
 REPLY_CHECK = ("chatgpt", "gemini", "claude")
