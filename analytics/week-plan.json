@@ -1,24 +1,24 @@
 {
- "week": "2026-W49",
+ "week": "2026-W50",
  "target": 3,
- "created": "2026-12-04",
+ "created": "2026-12-11",
  "topics": [
   {
-   "issue": 300,
-   "title": "argocd app wait Fails on Healthy Rollouts? The HPA Gap in Argo CD 3.5",
+   "issue": 312,
+   "title": "runAsNonRoot Everywhere? OTel Java Auto-Instrumentation on Restricted EKS",
    "state": "queued",
-   "signal": "3 independent reports of this symptom: 78 reactions and comments across 3 GitHub issues",
+   "signal": "6 independent reports of this symptom: 44 reactions and comments across 6 GitHub issues",
    "confirmed": true,
    "picked": false,
    "chat": true,
-   "scores": "Marketing 4/5, Editor 4/5",
+   "scores": "Marketing 4/5, Editor 3/5",
    "model": "claude-sonnet-5-5"
   },
   {
-   "issue": 301,
-   "title": "Find KEDA's Leftover Scaler Series in Splunk Observability After 20 Deletes",
+   "issue": 313,
+   "title": "Pods With Security Groups Can't Reach 169.254.170.23: The EKS Fix, Tested",
    "state": "queued",
-   "signal": "3 independent reports of this symptom: 30 reactions and comments across 3 GitHub issues",
+   "signal": "3 independent reports of this symptom: 50 reactions and comments across 3 GitHub issues",
    "confirmed": true,
    "picked": false,
    "chat": true,
