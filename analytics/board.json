@@ -1,14 +1,7 @@
 {
- "updated": "2026-12-11T07:22:21Z",
+ "updated": "2026-12-11T08:54:23Z",
  "columns": {
   "needs": [
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54344",
-    "kind": "Review",
-    "title": "[chore] Bump golang.org/x/net to v0.64.0 to fix GO-2026-7051",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54344",
-    "where": "opentelemetry-collector-contrib"
-   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/128",
     "kind": "Review",
