@@ -25,6 +25,17 @@ Every lab behind a live ShowMerit article keeps being tested, and each article s
   `analytics/budget.json`, it stops and says so in the run summary. The report job records the lab's estimate.
 - To run one now: `gh workflow run recheck-aws.yml --ref main -f lab=<article slug>`. It costs about $1.
 
+## When a fix ships (`fix-watch.yml`, daily 06:23 UTC)
+
+- A finding in showmerit's `data/recheck-findings.json` can carry a `watch`: the upstream fix PR (`pr`), or the main fix
+  (`main_pr`) and the release branch it must reach (`branch`), plus `via: opentelemetry-operator` when the lab gets the
+  agent from the Operator.
+- `pipeline/fix_watch.py` checks the PR is merged, finds the first stable release whose tag contains its merge commit,
+  and, for Operator labs, whether the newest operator chart injects that release. Then it starts `recheck-aws.yml` for
+  that article. It never starts the same recheck twice for the same versions, and stops once a recheck passes.
+- No backport PR yet: one private `team-admin` issue asks for it to be filed.
+- `analytics/fix-watch.json` holds PR, merged, release and versions. showmerit shows them on the finding.
+
 ## Results
 
 - `analytics/rechecks.json` holds dates, versions, pass or fail and run links. It is public, so no lab output goes there.

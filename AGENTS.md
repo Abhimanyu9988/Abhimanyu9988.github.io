@@ -42,7 +42,7 @@ Do not add approval requests, manual commands or setup steps for routine decisio
     Disposable labs run on their own, inside the monthly budget.
 12. **No agent starts another agent.** The order is fixed in workflows. The one exception is `radar.yml` and `problems.yml`, which start
     `replicate.yml` for the panel's pick, with a numeric issue only, behind the budget and `AUTO_LAB`, and `cto.yml`, which
-    starts the next picked API topic. The rechecks (`recheck.yml`, `recheck-aws.yml`) start on a schedule and start nothing. Slack never starts a lab, and a topic planned in chat starts from chat. Editor, Tech Head, Executive Assistant and CTO have
+    starts the next picked API topic. The rechecks (`recheck.yml`, `recheck-aws.yml`) start on a schedule and start nothing. `fix-watch.yml` starts `recheck-aws.yml` for one article, with a checked slug only, once the upstream fix for its recheck finding has shipped in the versions the lab installs (once per version set, at most one a day, behind the recheck's own budget check). Slack never starts a lab, and a topic planned in chat starts from chat. Editor, Tech Head, Executive Assistant and CTO have
     call and input budgets. Older pipeline stages still rely on job timeouts, and web research is capped by `max_uses`.
 13. **The monthly budget is code.** `budget.check()` runs before a job's first model call, and only Abhi's own words, in
     Slack or the CTO desk issue, can raise the limit, for that month. No model can change it. Costs are list prices plus lab
@@ -91,6 +91,7 @@ Do not add approval requests, manual commands or setup steps for routine decisio
 | `pipeline/live_board.py` | His board of open source and articles only: cards for `site/board.html`, and a Slack message linking to it. No model | GitHub, ideas, spend | `analytics/board.json` (public data only), that message, `analytics/slack-board.json` |
 | `pipeline/week.py` | The Editor plans the week in one call, Lab Check, the panel and code filter it, then survivors get a brief. Also runs an article he asks for. `measure_demand` reads each chat topic's demand links (GitHub issues, Stack Overflow questions) and gives Marketing one combined, measured signal | New items, his ideas, goals, `TOPIC` | Issues, `analytics/week-plan.json`, Slack, first lab |
 | `docs/chat-article.md` | How a Claude chat writes a lab and article with no API writing | A confirmed topic | `chat/<issue>` branch, then the normal review and PR |
+| `pipeline/fix_watch.py` | Follows each recheck finding's upstream fix PR to a release and into the versions the lab installs, then has `fix-watch.yml` start that article's paid recheck. A needed backport with no PR opens one private `team-admin` issue. No model, writes nothing upstream | showmerit findings, upstream pulls, releases, compare, Helm index, operator `versions.txt` | `analytics/fix-watch.json` (public facts only), one `team-admin` issue |
 | `docs/rechecks.md` | How published labs are rechecked, where results go and what Abhi does with a failure | Live articles | Nothing |
 | `docs/weekly-plan.md` | How a Claude chat plans the week, with `week.py --check` and one ChatGPT approval | Real complaints, goals | The `plan_json` input to `radar.yml` |
 | `pipeline/slack.py` | Team channel, one name per agent | `#general` | Slack messages |
