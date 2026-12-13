@@ -1156,4 +1156,61 @@ check("credit: Claude the Console showed as already used comes off the month onc
       _b.spent("2026-11")[0] == 30.2 and _b.claude_used(["claude-2026-11-12-0-0-0-console_backfill-c5007.json"],
                                                          _dt.date(2026, 11, 12)) == 50.07)
 r.gh, _b.cycle_start = _real_gh, _real_cs
+# ---------- fix watch (pipeline/fix_watch.py): follow an upstream fix to a release, then start the recheck ----------
+import fix_watch as fw
+_JAVA = "open-telemetry/opentelemetry-java-instrumentation"
+_INDEX = ("apiVersion: v1\nentries:\n  opentelemetry-collector:\n  - appVersion: 0.140.0\n    version: 0.200.0\n"
+          "  opentelemetry-operator:\n  - apiVersion: v2\n    appVersion: 0.166.0\n    dependencies:\n    - name: x\n"
+          "      version: 9.9.9\n    version: 0.132.0\n  - apiVersion: v2\n    appVersion: 0.165.0\n    version: 0.131.0\n"
+          "  - apiVersion: v2\n    appVersion: 0.167.0-rc.1\n    version: 0.133.0-rc.1\n")
+_fw = {"inject": "2.34.0", "compare": {}, "search": [], "merged_at": "2026-11-26T10:00:00Z"}
+def _fw_fetch(url, headers=None, method="GET", timeout=30):
+    if url.endswith("/index.yaml"):
+        return 200, url, _INDEX.encode()
+    if url.endswith("/versions.txt"):
+        check("fix watch: reads the newest stable chart's operator versions.txt", "/v0.166.0/versions.txt" in url)
+        return 200, url, f"# Java\nautoinstrumentation-java={_fw['inject']}\nautoinstrumentation-nodejs=0.1.0\n".encode()
+    if "/pulls/21503" in url:
+        return 200, url, json.dumps({"merged_at": _fw["merged_at"], "merge_commit_sha": "abc123",
+                                     "base": {"ref": "maintenance/v2.x"}}).encode()
+    if "/releases?" in url:
+        return 200, url, json.dumps([{"tag_name": "v2.34.0", "published_at": "2026-11-20T00:00:00Z"},
+                                     {"tag_name": "v2.36.0", "published_at": "2026-12-20T00:00:00Z"},
+                                     {"tag_name": "v2.35.0", "published_at": "2026-12-10T00:00:00Z"},
+                                     {"tag_name": "v3.0.0-rc.1", "published_at": "2026-12-11T00:00:00Z"}]).encode()
+    if "/compare/" in url:
+        tag = url.split("/compare/")[1].split("...")[0]
+        return 200, url, json.dumps({"status": _fw["compare"].get(tag, "diverged")}).encode()
+    if "/search/issues" in url:
+        return 200, url, json.dumps({"items": _fw["search"]}).encode()
+    raise AssertionError(url)
+_real_fetch = rc.fetch; rc.fetch = _fw_fetch
+_find = {"article": "trace-java", "date": "2026-11-25", "watch": {"pr": f"https://github.com/{_JAVA}/pull/21503",
+                                                                  "via": "opentelemetry-operator"}}
+rec, go = fw.check(_find, {})
+check("fix watch: merged but in no release yet waits", rec["merged"] and rec["released_in"] is None and not go)
+_fw["compare"] = {"v2.35.0": "behind", "v2.36.0": "behind"}
+rec, go = fw.check(_find, {})
+check("fix watch: the first stable release containing the merge commit, not an RC or an older tag", rec["released_in"] == "2.35.0")
+check("fix watch: released, but the operator still injects an older agent, so no recheck", rec["reaches_lab"] is False and not go)
+_fw["inject"] = "2.35.0"
+rec, go = fw.check(_find, {})
+check("fix watch: the newest operator chart injects the fixed agent, so the recheck starts",
+      go and rec["newest"] == {"opentelemetry-operator chart": "0.132.0", "agent": "2.35.0"})
+rec, go = fw.check(_find, {"trace-java": {"recheck_started": "2026-12-14", "started_for": rec["newest"]}})
+check("fix watch: never starts the same recheck twice for the same versions", not go and rec["recheck_started"] == "2026-12-14")
+_back = {"article": "trace-java", "date": "2026-11-25", "watch": {"main_pr": f"https://github.com/{_JAVA}/pull/20572",
+                                                                  "branch": "maintenance/v2.x"}}
+_fw["search"] = [{"number": 99, "title": "unrelated", "body": "nothing"}]
+rec, go = fw.check(_back, {})
+check("fix watch: no backport PR yet means one is needed, and nothing starts", rec.get("needs_pr", {}).get("branch") == "maintenance/v2.x" and not go)
+_fw["search"] = [{"number": 21503, "title": "[maintenance/v2.x] Fix", "body": "Backport of #20572", "pull_request": {"merged_at": "x"}}]
+rec, go = fw.check(_back, {})
+check("fix watch: finds the backport PR by the main PR's number", rec.get("pr", "").endswith("/pull/21503") and go)
+check("fix watch: a passed recheck after the finding stops the watch",
+      fw.passed_since({"aws": {"date": "2026-12-15", "passed": True}}, "2026-11-25")
+      and not fw.passed_since({"aws": {"date": "2026-11-25", "passed": True}}, "2026-11-25")
+      and fw.passed_since({"free": {"date": "2026-12-01", "results": [{"set": "newest", "passed": True}]}}, "2026-11-25"))
+rc.fetch = _real_fetch
+
 print("\nALL PASSED" if not fails else f"\n{fails} FAILED"); sys.exit(1 if fails else 0)

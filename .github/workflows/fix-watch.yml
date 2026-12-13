@@ -1,0 +1,51 @@
+name: fix-watch
+# Follows the upstream fix for each recheck finding (pipeline/fix_watch.py): merged, released, and carried by the newest
+# versions the lab installs. Once it is, this starts that article's paid recheck (recheck-aws.yml), which checks the
+# budget before anything is created. One start a day at most, never twice for the same versions. No model, free.
+on:
+  schedule: [{ cron: "23 6 * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  watch:
+    if: github.repository == 'Abhimanyu9988/Abhimanyu9988.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/create-github-app-token@v2
+        id: bot
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          permission-contents: write
+      # The private repo where "an upstream PR is needed" goes. Without it, the state is still saved.
+      - uses: actions/create-github-app-token@v2
+        id: admin
+        continue-on-error: true
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          owner: Abhimanyu9988
+          repositories: team-admin
+          permission-issues: write
+      - name: follow each fix upstream
+        id: watch
+        run: python3 pipeline/fix_watch.py
+        env:
+          HERO_PUBLISH: "1"
+          BOT_TOKEN: ${{ steps.bot.outputs.token }}
+          GH_READ_TOKEN: ${{ github.token }}
+          ADMIN_TOKEN: ${{ steps.admin.outputs.token }}
+          REPO: ${{ github.repository }}
+      - name: start the recheck now that the fix reaches the lab
+        if: steps.watch.outputs.start != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.watch.outputs.start }}
+        run: gh workflow run recheck-aws.yml --repo "$GITHUB_REPOSITORY" --ref main -f lab="$SLUG"
