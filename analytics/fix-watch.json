@@ -1,0 +1,9 @@
+{
+ "trace-a-java-service-on-eks-with-one-annotation-zero-code": {
+  "finding": "2026-11-25",
+  "merged": true,
+  "merged_on": "2026-11-26",
+  "pr": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21503",
+  "released_in": null
+ }
+}
