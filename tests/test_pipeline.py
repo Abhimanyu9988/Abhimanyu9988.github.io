@@ -1213,4 +1213,13 @@ check("fix watch: a passed recheck after the finding stops the watch",
       and fw.passed_since({"free": {"date": "2026-12-01", "results": [{"set": "newest", "passed": True}]}}, "2026-11-25"))
 rc.fetch = _real_fetch
 
+# The old blog's 404 page: dead github.io links go to ShowMerit, and GoatCounter sees the address that was tried.
+_nf = (pathlib.Path(__file__).resolve().parent.parent / "site" / "404.html").read_text()
+check("old blog 404: forwards to ShowMerit, to the moved article when the address names one",
+      "site.moved_to_showmerit" in _nf and "site.showmerit_articles" in _nf and "location.replace(target)" in _nf)
+check("old blog 404: counts the tried address as /404/<path>, not the canonical /404.html",
+      '"/404" + location.pathname' in _nf and 'rel="canonical"' not in _nf and "no_onload" in _nf)
+check("old blog 404: redirects even if analytics never loads, and asks search engines to drop the address",
+      "setTimeout(go, 2000)" in _nf and "s.onerror = go" in _nf and 'content="noindex"' in _nf)
+
 print("\nALL PASSED" if not fails else f"\n{fails} FAILED"); sys.exit(1 if fails else 0)
