@@ -1,23 +1,24 @@
-# What's working (as of 2026-12-06)
+# What's working (as of 2026-12-13)
 
 Written by Claude, ChatGPT and Gemini from analytics/ledger.csv. The topic finders read this.
 
 ### What's working
-- Numbers are tiny (site 205 views, +64; max 14 per post), so treat all of this as a weak hint.
-- Concrete problem → repro → fix posts on OpenTelemetry/Splunk lead the site. Batch-processor deprecation (12, +7), order counting (14, +5) and retry storm (12, +3) have the most momentum.
-- Dev.to reaches more people than the site for AWS container posts: canary-on-ALB 64 views, KEDA 40, Java annotation 22, ALB ingress 20. All were flat (+0) this period. The same posts have only 1–2 site views.
-- Engagement is almost nil: 3 reactions and 2 comments in total. Use dev.to for distribution, not as proof of demand.
-- Monthly recaps (open-source-summary: 0 dev.to views, 3 site views) and off-core posts (Grok, Bitcoin) draw little.
+- The site is at 348 views (+143), but no post has more than 64 views, so treat everything as directional. Most of the +143 isn't tied to any one post.
+- On the site, specific "tool X breaks or behaves differently, here's the lab" posts lead. These are the AWS CLI v2 Rust preview (38 views) and Argo CD app-wait/HPA Degraded (24 views). The gap between them is too small to call a winner.
+- Dev.to is where the EKS and container posts get seen. `eks-canary-releases-alb` has 64 views, 2 reactions and 1 comment. The KEDA-on-EKS post has 40 views. The same posts have only 1–5 views on the site.
+- Engagement is near zero everywhere. There are 2 reactions and 2 comments across all posts, and Dev.to isn't visibly sending traffic back to the site.
+- Generic Splunk/OTel release-note and AI-token posts are small (1–14 views). That is too few views to show the topics fail.
 
 ### Try next
-- Write AWS-container posts in the working format: a real failure, a lab repro, then a fix. Put the error or symptom in the title. Examples: Fargate tasks stuck in PENDING, IRSA vs Pod Identity misconfig, SQS retry storm with backoff and DLQ.
-- Follow up the strongest posts with a queue mini-series: SQS backlog, duplicates and idempotency, DLQs, autoscaling.
-- Rework the AWS posts that got dev.to views (canary ALB, KEDA). Give them symptom-led titles and a "what broke" opening. Link them from the OTel posts that get site traffic.
-- Post to dev.to with the canonical URL set to the site. Add a hook at the top and a closing question. Share to AWS and container communities and log the channel for each post.
-- Strengthen the site versions with a diagram, repo link, commands, cleanup steps and a "what to monitor" checklist.
-- Publish about once a week, or every 1–2 weeks. Judge each post at 7 and 30 days, and wait for at least 3 posts before changing direction.
-- Pause the monthly summaries or fold them into a newsletter.
+- Write 2–4 failure-first AWS container labs, with the symptom and the AWS service in the title.
+  - Argo CD/Rollouts + HPA follow-up.
+  - ALB 502/503 during deploys, or Security Group/TargetGroupBinding debugging.
+  - ECS Fargate scale-to-zero with measured cold starts.
+- Include an architecture diagram, exact commands, events, the fix, cleanup, a repo link, a cost note and before/after numbers.
+- Test title rewrites ("symptom + service") on two existing AWS posts. Compare views over 2–3 weeks.
+- Add a specific CTA and a closing question to get comments. Put canonical and repo links in each Dev.to cross-post. Share a short summary on LinkedIn/X or Reddit to see which channel sends traffic.
+- Aim for about one lab a week. Re-check after about 8 posts or 4 weeks before dropping any topics.
 
 ### Where they disagree
-- **Gemini** says to pivot generic OTel posts toward AWS and to put 100% of writing time on AWS container labs. It also reads "one-line fix" titles as a winning angle. **Claude** says not to over-read the data. The site's best posts are the OTel ones, and the "one-X" titles are not clearly better than other titles.
-- **Claude** and **ChatGPT** want to keep the OTel-led format and add AWS depth. **Gemini** wants AWS-first content.
+- **Splunk/OTel content:** Gemini says it dilutes the Container Hero push. ChatGPT would keep a thread of it, made AWS-container-specific and failure-driven (e.g. the OTel collector restarting mid-outage on EKS). Claude would keep it as a minority.
+- **Publishing order:** Claude says Dev.to first, then the site with a canonical link. ChatGPT and Gemini say the site first for SEO, then Dev.to with a canonical link (ChatGPT suggests 12–24 hours later).
