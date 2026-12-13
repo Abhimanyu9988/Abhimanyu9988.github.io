@@ -1,0 +1,58 @@
+---
+layout: null
+permalink: /404.html
+---
+{%- comment -%}
+The old blog's "page not found". Bing and old shared links still send people to github.io addresses that no longer exist.
+Instead of a dead end, this page sends them to ShowMerit: the same article when the address names one that moved
+(site.moved_to_showmerit), otherwise the articles list. Before leaving, it tells GoatCounter the address that was tried,
+as /404/<old path>, so each dead link shows up as its own row instead of everything collapsing into "/404.html"
+(count.js would otherwise use the canonical URL, which is /404.html for every miss).
+No canonical link on purpose, and noindex, so search engines drop the dead addresses.
+{%- endcomment -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Moved to ShowMerit</title>
+<noscript><meta http-equiv="refresh" content="0; url={{ site.showmerit_articles }}"></noscript>
+<script>
+(function () {
+  var base = {{ site.showmerit_articles | jsonify }};
+  var moved = {{ site.moved_to_showmerit | jsonify }};
+  // The last part of the old address: /posts/<slug>/, /2026/10/18/<slug>.html or /<slug>
+  var parts = location.pathname.split("/").filter(Boolean);
+  var last = parts[parts.length - 1] || "";
+  try { last = decodeURIComponent(last); } catch (e) {}  // a malformed %xx must not stop the redirect
+  last = last.replace(/\.html?$/i, "").toLowerCase();
+  var target = moved.indexOf(last) >= 0 ? base + last + "/" : base;
+  var gone = false;
+  function go() { if (!gone) { gone = true; location.replace(target); } }
+  setTimeout(go, 2000);  // never keep a visitor waiting on analytics (blocked, slow or offline)
+  {%- if jekyll.environment == 'production' and site.goatcounter %}
+  window.goatcounter = { no_onload: true };
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://gc.zgo.at/count.js";
+  s.setAttribute("data-goatcounter", "https://{{ site.goatcounter }}.goatcounter.com/count");
+  s.onload = function () {
+    try {
+      // count.js sends with sendBeacon, so the hit survives the redirect; it adds the referrer (e.g. bing.com) itself.
+      window.goatcounter.count({ path: "/404" + location.pathname, title: "Dead old link -> " + target });
+    } catch (e) {}
+    setTimeout(go, 300);
+  };
+  s.onerror = go;
+  document.head.appendChild(s);
+  {%- else %}
+  go();
+  {%- endif %}
+})();
+</script>
+</head>
+<body>
+<p>This page moved. <a href="{{ site.showmerit_articles }}">Read the articles on ShowMerit</a>.</p>
+</body>
+</html>
