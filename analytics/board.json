@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T22:18:00Z",
+ "updated": "2026-12-14T03:49:31Z",
  "columns": {
   "needs": [
    {
@@ -37,6 +37,20 @@
     "kind": "Mentioned",
     "title": "[exporter/azuredataexplorer] Compress the payload the ingest options declare as gzip",
     "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52907",
+    "where": "opentelemetry-collector-contrib"
+   },
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/49370",
+    "kind": "Mentioned",
+    "title": "Database receivers force a single collection interval for all signals \u2014 no way to collect expensive/slow-changing signals less often",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/49370",
+    "where": "opentelemetry-collector-contrib"
+   },
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/51878",
+    "kind": "Mentioned",
+    "title": "[processor/k8sattributes] Enrich peer (client/server) IPs with cluster-wide Kubernetes metadata, backed by a shared metadata cache",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/51878",
     "where": "opentelemetry-collector-contrib"
    }
   ],
