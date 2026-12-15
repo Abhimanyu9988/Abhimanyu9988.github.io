@@ -509,6 +509,32 @@ def hook_check(text, who=DOUBLE_CHECK):
             out[w] = {"approve": False, "blocking": [{"problem": "no hook review (the model call failed)", "fix": "run the review again"}]}
     return out
 
+WORTH_SCHEMA = {"type": "object", "required": ["approve", "problem", "fix"], "properties": {
+    "approve": {"type": "boolean"}, "problem": {"type": "string"}, "fix": {"type": "string"}}}
+WORTH_RULE = ("You are the Marketing lead deciding whether this Reddit post is worth posting at all (Abhi, 15 Dec 2026: confirm "
+              "with all 3 models that a post is worth it). Approve only if the members of the named subreddit would find it "
+              "useful or interesting on its own: a real problem many of them hit, a measured result they can reuse, and a "
+              "reason to reply. Block it if it is mainly self-promotion, if the subreddit is the wrong audience, if the "
+              "finding is too niche or too obvious to earn upvotes, or if the title would not make that audience click. Judge "
+              "worth only; facts are checked separately. When you block, say in one line what would make it worth posting.")
+
+def worth_check(text, kind, who=DOUBLE_CHECK):
+    """Each of the three says whether a Reddit post is worth posting (not whether it is accurate: clean_pass does that).
+    A failed call is a block. Returns {who: {"approve", "blocking"}}, the same shape as clean_pass."""
+    out = {}
+    for w in who:
+        try:
+            r = ask(w, "You decide whether a Reddit post is worth posting to its subreddit.",
+                    f"{WORTH_RULE}\n\nKIND: {kind}\n\nPOST:\n{str(text)[:8000]}", WORTH_SCHEMA, tool="submit_worth", tier="best")
+            ok = r.get("approve") is True
+            problem = str(r.get("problem") or "").strip() or "not worth posting as it is"
+            fix = str(r.get("fix") or "").strip() or "pick a sharper finding or a better subreddit"
+            out[w] = {"approve": ok, "blocking": [] if ok else [{"problem": problem, "fix": fix}]}
+        except Exception as e:
+            warn(f"{w} gave no worth review: {str(e)[:300]}")
+            out[w] = {"approve": False, "blocking": [{"problem": "no worth review (the model call failed)", "fix": "run the review again"}]}
+    return out
+
 def clean_pass_reasons(result):
     """One reason per blocking point, for editor.decide's list. Empty only when every reviewer approved."""
     out = [f"{NAMES.get(w, w)} did not review this post. Fix: run the review again" for w in CLEAN_PASS if w not in result]
