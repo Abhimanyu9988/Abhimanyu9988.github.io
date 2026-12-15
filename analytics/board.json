@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T09:30:14Z",
+ "updated": "2026-12-15T10:19:29Z",
  "columns": {
   "needs": [
    {
@@ -7,13 +7,6 @@
     "kind": "Review",
     "title": "Update module google.golang.org/grpc to v1.86.0",
     "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54478",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54464",
-    "kind": "Review",
-    "title": "Update All golang.org/x packages",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54464",
     "where": "opentelemetry-collector-contrib"
    },
    {
