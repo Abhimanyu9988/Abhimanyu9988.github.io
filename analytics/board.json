@@ -1,7 +1,14 @@
 {
- "updated": "2026-12-14T03:49:31Z",
+ "updated": "2026-12-15T05:37:35Z",
  "columns": {
   "needs": [
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54464",
+    "kind": "Review",
+    "title": "Update All golang.org/x packages",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54464",
+    "where": "opentelemetry-collector-contrib"
+   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/128",
     "kind": "Review",
