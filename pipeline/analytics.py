@@ -109,9 +109,10 @@ def site_rows(posts):
         return []
     by_slug = {}
     for h in got.get("hits") or []:
-        m = re.search(r"/(?:posts|articles)/([^/]+)/?$", str(h.get("path") or ""))
+        path = str(h.get("path") or "")
+        m = re.search(r"/(?:posts|articles)/([^/]+)/?$", path) or re.fullmatch(r"/(explained/[a-z0-9-]+)/?", path)
         n = h.get("count") if h.get("count") is not None else h.get("count_unique")
-        if m and n is not None:
+        if m and n is not None:                     # an article's slug, or explained/<slug> for an Explained page
             by_slug[m[1]] = by_slug.get(m[1], 0) + int(n)
     rows = [{"date_utc": TODAY, "post": slug, "platform": "site", "metric": "views", "value": n, "source": "api",
              "url": posts.get(slug, {}).get("site", "")} for slug, n in sorted(by_slug.items())]
