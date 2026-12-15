@@ -109,7 +109,7 @@ def text_post():
         hook = llm.hook_check(text)
         ok = ok and all(r["approve"] for r in hook.values())
         md += "\n" + hook_md(hook)
-    if "reddit" in kind.lower() and not is_reply:  # Abhi, 15 Dec 2026: all 3 models confirm a Reddit post is worth it
+    if "reddit post" in kind.lower():               # a Reddit post, even when checked at reply level; not a Reddit reply  # Abhi, 15 Dec 2026: all 3 models confirm a Reddit post is worth it
         worth = llm.worth_check(text, kind)
         ok = ok and all(r["approve"] for r in worth.values())
         md += "\n" + summary_md(kind, worth).replace("## Clean pass", "## Worth posting")
