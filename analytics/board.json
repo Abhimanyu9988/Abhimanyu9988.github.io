@@ -1,14 +1,7 @@
 {
- "updated": "2026-12-15T10:19:29Z",
+ "updated": "2026-12-15T15:52:54Z",
  "columns": {
   "needs": [
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54478",
-    "kind": "Review",
-    "title": "Update module google.golang.org/grpc to v1.86.0",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54478",
-    "where": "opentelemetry-collector-contrib"
-   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/128",
     "kind": "Review",
