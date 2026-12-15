@@ -1222,4 +1222,16 @@ check("old blog 404: counts the tried address as /404/<path>, not the canonical 
 check("old blog 404: redirects even if analytics never loads, and asks search engines to drop the address",
       "setTimeout(go, 2000)" in _nf and "s.onerror = go" in _nf and 'content="noindex"' in _nf)
 
+# Reddit worth-it vote (Abhi, 15 Dec 2026): all three must say a Reddit post is worth posting; a failed call blocks.
+_real_ask = llm.ask
+llm.ask = lambda who, *a, **k: {"approve": who != "gemini", "problem": "too niche", "fix": "pick a bigger finding"}
+_w = llm.worth_check("post", "Reddit post (r/aws)")
+check("reddit worth check: one model saying no blocks the post",
+      set(_w) == set(llm.DOUBLE_CHECK) and not _w["gemini"]["approve"] and _w["chatgpt"]["approve"])
+def _boom(*a, **k): raise RuntimeError("down")
+llm.ask = _boom
+check("reddit worth check: a failed model call is a block, never a pass",
+      not any(r["approve"] for r in llm.worth_check("post", "Reddit post").values()))
+llm.ask = _real_ask
+
 print("\nALL PASSED" if not fails else f"\n{fails} FAILED"); sys.exit(1 if fails else 0)
