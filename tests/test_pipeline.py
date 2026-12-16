@@ -963,7 +963,7 @@ def verdict(result, text): return rc.outcome("x", "article", result, text)["pass
 check("recheck: a missing key is not a failure, unless the check itself failed",
       verdict("failure", "pulling\ncannot run here: set GH_TOKEN\n") is None and verdict("failure", "cannot run here: x\nCHECK FAILED: no spans\n") is False)
 check("recheck: a refused download is not a failure, a file that no longer exists is",
-      verdict("failure", "[ERROR] Could not transfer artifact a:b:pom:1 from central") is None and verdict("failure", "curl: (22) The requested URL returned error: 503") is None
+      verdict("failure", "[ERROR] Could not transfer artifact a:b:pom:1 from central") is None and verdict("failure", "curl: (22) The requested URL returned error: 503") is False
       and verdict("failure", "Could not find artifact a:b:pom:1") is False and verdict("failure", "curl: (22) The requested URL returned error: 404") is False
       and verdict("failure", "429 Too Many Requests\nCHECK FAILED: no spans") is False)
 check("recheck: a check that was stopped has no verdict", verdict("cancelled", "half a log") is None and verdict("", "") is None)

@@ -39,7 +39,7 @@ IMAGE_RX = re.compile(r"(?:\bimage:\s*|\bimage\s*=\s*|--image[= ])[\"']?((?:[a-z
 TAG_RX = re.compile(r"(\d+(?:[._]\d+)*)((?:-[a-z0-9.]+)*)")
 FAILED_LINE = re.compile(r"CHECK FAILED|HERO_RESULT: not_|error|fail|refused|denied|timed out|not found|exception", re.I)
 # A server that refused or dropped a download, as shared runners often see. A file that no longer exists isn't one of these.
-NO_DOWNLOAD = re.compile(r"Could not transfer artifact|toomanyrequests|429 Too Many Requests|returned error: (?:429|5\d\d)", re.I)
+NO_DOWNLOAD = re.compile(r"Could not transfer artifact|toomanyrequests|429 Too Many Requests", re.I)
 CANNOT_RUN = "cannot run here: "                   # a check's last line when it needs something this runner doesn't have
 RUN_URL = re.compile(r"https://github\.com/Abhimanyu9988/Abhimanyu9988\.github\.io/actions/runs/\d+")
 
