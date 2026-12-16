@@ -383,7 +383,7 @@ def cited_links(markdown):
     return sorted({u for u in got if not (urllib.parse.urlsplit(u).hostname or "showmerit.com").endswith("showmerit.com")})
 
 def link_status(url, tries=2, pause=10):
-    """'ok', 'blocked' (the site refuses robots, so it is not judged) or 'broken: why'. A link is broken only if it
+    """'ok', 'blocked' (the site refuses robots or its server is down, so it is not judged) or 'broken: why'. A link is broken only if it
     fails twice, so one slow answer never opens an issue."""
     why = ""
     for n in range(tries):
@@ -395,6 +395,8 @@ def link_status(url, tries=2, pause=10):
                 if e.code in (401, 403, 429, 999) and method == "GET":
                     return "blocked"
                 why = f"HTTP {e.code}"
+                if e.code >= 500 and method == "GET" and n == tries - 1:
+                    return "blocked"                   # the server is down, which says nothing about the page
             except Exception as e:
                 why = " ".join(str(getattr(e, "reason", e)).split())[:80]
         if n < tries - 1:

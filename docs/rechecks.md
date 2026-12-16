@@ -18,7 +18,7 @@ Every lab behind a live ShowMerit article keeps being tested, and each article s
 - A newer image keeps the tag's shape and major version, so `postgres:16.4-alpine` can become `16.10-alpine` but not
   `17.6-alpine`. The agent and charts move to their newest stable release.
 - Every link the article cites is fetched again, twice before it counts as broken. A site that refuses robots (401, 403,
-  429) is not judged. Links inside code blocks are commands, not citations, and are skipped.
+  429) or whose server is down (5xx) is not judged. Links inside code blocks are commands, not citations, and are skipped.
 - Labs with no `check.sh` get only the link check and their quarterly paid run.
 
 ## Paid, two labs a week (`recheck-aws.yml`, Wednesdays and Saturdays 01:47 UTC)

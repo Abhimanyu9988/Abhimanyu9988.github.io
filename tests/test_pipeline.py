@@ -991,7 +991,9 @@ def status_fetch(codes):
         return code, url, b""
     return f
 rc.fetch = status_fetch({("https://a", "HEAD"): 200, ("https://b", "HEAD"): 405, ("https://b", "GET"): 200,
-                         ("https://c", "HEAD"): 403, ("https://c", "GET"): 403, ("https://d", "HEAD"): 404, ("https://d", "GET"): 404})
+                         ("https://c", "HEAD"): 403, ("https://c", "GET"): 403, ("https://d", "HEAD"): 404, ("https://d", "GET"): 404,
+                         ("https://e", "HEAD"): 503, ("https://e", "GET"): 503})
+check("recheck: a server that is down doesn't make a link broken (16 Dec 2026: docs.splunk.com answered 503)", rc.link_status("https://e", pause=0) == "blocked")
 check("recheck: links answer ok, ok after a refused HEAD, blocked for robots, broken only after two tries",
       [rc.link_status(u, pause=0) for u in ("https://a", "https://b", "https://c", "https://d")] == ["ok", "ok", "blocked", "broken: HTTP 404"])
 rc.fetch = real_fetch
