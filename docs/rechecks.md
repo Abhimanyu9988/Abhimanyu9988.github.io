@@ -8,6 +8,13 @@ Every lab behind a live ShowMerit article keeps being tested, and each article s
 - Each lab with a `check.sh` runs it on a GitHub runner, in a job with no secrets: once with the versions the article used,
   and once with the newest releases of what it pins (the Java agent, Helm charts and tagged images). The second run happens
   only when something newer exists.
+- The check gets every file of the lab except `evidence/`. If showmerit's `verified-labs/` has the lab, its `check.sh` is used,
+  because it compares the result with the article's.
+- A failed check runs again from a clean start (`pipeline/recheck_run.sh`). Only two failures in a row count as broken.
+- A check has no verdict when its last line is `cannot run here: <what it needs>` (a key, for example), when a download
+  server refused the runner, or when it was stopped or ran past 50 minutes. Then the article keeps its last real result,
+  no issue is opened, and the run's log and `not_tested` in the verdict job's name say so. If the recheck itself broke (a
+  job saved no result, or a lab file could not be copied), the run's issue lists that lab as "Not tested".
 - A newer image keeps the tag's shape and major version, so `postgres:16.4-alpine` can become `16.10-alpine` but not
   `17.6-alpine`. The agent and charts move to their newest stable release.
 - Every link the article cites is fetched again, twice before it counts as broken. A site that refuses robots (401, 403,
@@ -40,8 +47,9 @@ Every lab behind a live ShowMerit article keeps being tested, and each article s
 
 - `analytics/rechecks.json` holds dates, versions, pass or fail and run links. It is public, so no lab output goes there.
   showmerit's daily build copies it into its `data/rechecks.json` and shows one line per article.
-- A failure opens one private issue in `team-admin`, labelled `recheck` and assigned to Abhi, with the article, lab,
-  versions that passed and failed, the failing step, its error lines and the run. A repeat failure comments on the open
-  issue. A pass opens nothing. Close the issue when it is dealt with.
+- Failures and broken links open one private issue in `team-admin` for the whole run ("Recheck: labs that need a look"),
+  labelled `recheck` and assigned to Abhi, with each article, lab, versions that passed and failed, failing step, error
+  lines and the run. The next run comments on it while it is open. A paid run has one lab, so its issue names that lab. A
+  pass opens nothing. Close the issue when it is dealt with.
 - Nothing is ever sent to a vendor or an upstream project. Abhi decides that.
 - A failed lab never turns a run red. Read the `verdict` job's name for the counts.

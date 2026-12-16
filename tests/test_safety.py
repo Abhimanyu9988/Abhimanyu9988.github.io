@@ -141,9 +141,11 @@ aws_wf = open(os.path.join(WF, "recheck-aws.yml")).read()
 def job(text, name):
     m = _re.search(rf"(?ms)^  {name}:\n(.*?)(?=^  [\w-]+:\n|\Z)", text)
     return m[1] if m else ""
+RUNS_CHECK = "bash pipeline/recheck_run.sh"        # the script that runs the lab's check.sh, and again if it fails
 check("recheck: the job that runs check.sh holds no secret and no token",
-      "bash check.sh" in job(free_wf, "check") and "secrets." not in job(free_wf, "check") and "token" not in job(free_wf, "check").lower())
-check("recheck: check.sh failing leaves the run green", "continue-on-error: true" in job(free_wf, "check").split("bash check.sh")[0].rsplit("- name", 1)[1])
+      RUNS_CHECK in job(free_wf, "check") and "bash check.sh" in open(os.path.join(WF, "..", "..", "pipeline/recheck_run.sh")).read()
+      and "bash check.sh" not in free_wf.replace(job(free_wf, "check"), "") and RUNS_CHECK not in free_wf.replace(job(free_wf, "check"), "") and "secrets." not in job(free_wf, "check") and "token" not in job(free_wf, "check").lower())
+check("recheck: check.sh failing leaves the run green", "continue-on-error: true" in job(free_wf, "check").split(RUNS_CHECK)[0].rsplit("- name", 1)[1])
 check("recheck: the reports can't turn the runs red", all("continue-on-error: true" in job(w, "report") for w in (free_wf, aws_wf)))
 crons = _re.findall(r'cron: "(\S+) ', free_wf + aws_wf)
 check("recheck: schedules start off the hour", crons and all(c not in ("0", "00", "*") and not c.startswith("*/") for c in crons))

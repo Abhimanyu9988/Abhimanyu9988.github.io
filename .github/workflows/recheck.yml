@@ -2,7 +2,8 @@ name: recheck
 # The free recheck of every published lab, on the 1st and 16th of each month. See pipeline/recheck.py.
 # Each lab's check.sh runs with the article's versions and with the newest ones, in a job with no secrets, and every
 # link the article cites is fetched again. A failed lab is a normal result, not a broken run: it is reported through the
-# results file, a private issue and the verdict job's name, so the run stays green and no failed-run email goes out.
+# results file, one private issue for the whole run and the verdict job's name, so the run stays green and no failed-run
+# email goes out. A lab is called broken only after two failed tries; one that could not be tested gets no verdict.
 on:
   schedule: [{ cron: "37 2 1,16 * *" }]
   workflow_dispatch:
@@ -42,7 +43,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.checks != '0'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 115
     strategy:
       fail-fast: false
       matrix:
@@ -66,12 +67,10 @@ jobs:
           SLUG: ${{ matrix.slug }}
           SET: ${{ matrix.set }}
         run: python3 pipeline/recheck.py prepare showmerit plan.json "$SLUG" "$SET" work
-      - name: run the lab's check
+      - name: run the lab's check, and once more from a clean start if it fails
         id: check
         continue-on-error: true
-        working-directory: work
-        shell: bash
-        run: bash check.sh 2>&1 | tee ../check.log
+        run: bash pipeline/recheck_run.sh work check.log
       - name: save the result
         if: always()
         env:
@@ -118,6 +117,7 @@ jobs:
     outputs:
       passed: ${{ steps.report.outputs.passed }}
       failed: ${{ steps.report.outputs.failed }}
+      not_tested: ${{ steps.report.outputs.not_tested }}
       broken: ${{ steps.report.outputs.broken_links }}
     steps:
       - uses: actions/checkout@v4
@@ -168,7 +168,7 @@ jobs:
           REPO: ${{ github.repository }}
   # The result of the whole recheck, in one place.
   verdict:
-    name: verdict passed=${{ needs.report.outputs.passed || '?' }} failed=${{ needs.report.outputs.failed || '?' }} broken_links=${{ needs.report.outputs.broken || '?' }}
+    name: verdict passed=${{ needs.report.outputs.passed || '?' }} failed=${{ needs.report.outputs.failed || '?' }} not_tested=${{ needs.report.outputs.not_tested || '?' }} broken_links=${{ needs.report.outputs.broken || '?' }}
     if: always() && github.repository == 'Abhimanyu9988/Abhimanyu9988.github.io'
     needs: [report]
     runs-on: ubuntu-latest
