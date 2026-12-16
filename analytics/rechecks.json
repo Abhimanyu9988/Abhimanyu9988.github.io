@@ -194,11 +194,11 @@
   },
   "eks-canary-releases-alb": {
    "aws": {
-    "date": "2026-11-18",
+    "date": "2026-12-16",
     "passed": true,
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/44218816865",
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763772815",
     "versions": {
-     "aws-load-balancer-controller chart": "3.6.3",
+     "aws-load-balancer-controller chart": "3.8.0",
      "busybox": "1.38.0"
     }
    },
@@ -768,5 +768,5 @@
    }
   }
  },
- "updated": "2026-12-16T09:43:57Z"
+ "updated": "2026-12-16T10:02:22Z"
 }
