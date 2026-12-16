@@ -90,13 +90,13 @@ def articles(site):
 
 def lab_tree(site, lab):
     """Every file a lab run needs, as {path: file}. providers.tf is the reader's copy of what the runner adds, evidence is
-    output, and dotfiles are for git. Where showmerit keeps a checked copy of the lab (verified-labs/), its check.sh is
+    output, and .gitignore is for git. Where showmerit keeps a checked copy of the lab (verified-labs/), its check.sh is
     used, because that one compares the result with the article's instead of only printing it."""
     root = pathlib.Path(site) / "labs" / lab
     tree = {}
     for p in sorted(root.rglob("*")):
         rel = p.relative_to(root)
-        if p.is_file() and not any(part.startswith(".") for part in rel.parts) and rel.parts[0] != "evidence" and rel.as_posix() != "providers.tf":
+        if p.is_file() and p.name not in (".gitignore", ".gitattributes", ".gitkeep") and rel.parts[0] != "evidence" and rel.as_posix() != "providers.tf":
             tree[rel.as_posix()] = p
     checked = pathlib.Path(site) / "verified-labs" / lab / "check.sh"
     if "check.sh" in tree and checked.is_file():
@@ -479,7 +479,7 @@ def issue_text(entry, kind, results, broken, run_url, day):
     from radar import neutralize
     where = "on the AWS lab account" if kind == "aws" else "on a GitHub runner (the lab's free check.sh)"
     lines = [f"Recheck {where} on {day}.", "",
-             f"**Article:** {entry['title']} ({SITE_URL}/{entry['slug']}/)",
+             f"**Article:** {neutralize(entry['title'])} ({SITE_URL}/{entry['slug']}/)",
              f"**Lab:** labs/{entry['lab']} (https://github.com/{SITE_REPO}/tree/main/labs/{entry['lab']})"]
     for r in results:
         vs = entry["article"] if r["set"] == "article" else entry["newest"]
@@ -499,8 +499,9 @@ def issue_text(entry, kind, results, broken, run_url, day):
 
 def run_text(failures):
     """One report for the whole free recheck: what failed, in one line each, then the detail per article."""
-    names = "\n".join(f"- {entry['title']}" for entry, _ in failures)
-    return (f"{len(failures)} article(s) need a look. Each failed check was run twice.\n\n{names}\n\n"
+    from radar import neutralize
+    names = "\n".join(f"- {neutralize(entry['title'])}" for entry, _ in failures)
+    return (f"{len(failures)} article(s) need a look. Each failed check was run twice. \"Not tested\" is the recheck's own problem, not the lab's.\n\n{names}\n\n"
             + "\n\n---\n\n".join(text for _, text in failures))[:60000]
 
 def file_failure(title, text):
@@ -574,7 +575,7 @@ def report(kind, planned, results, link_results, run_url, day=None):
             for which in ["article"] + (["newest"] if entry["changes"] else []):
                 if not any(r["set"] == which for r in mine):
                     why = f"its check would run without {', '.join(entry['left_out'])}" if entry.get("left_out") else "the check job ended without saving a result"
-                    mine.append({"slug": entry["slug"], "set": which, "passed": None, "step": why[:160], "errors": []})
+                    mine.append({"slug": entry["slug"], "set": which, "passed": None, "step": why[:160], "errors": [], "ours": True})
         lr = (link_results or {}).get(entry["slug"])
         broken = (lr or {}).get("broken") or {}
         counts["passed"] += sum(r["passed"] is True for r in mine)
@@ -584,7 +585,7 @@ def report(kind, planned, results, link_results, run_url, day=None):
             print(f"::warning title=recheck::{entry['slug']} ({r['set']} versions) was not tested: {' '.join(r['step'].split())}")
         counts["broken_links"] += len(broken)
         updates.append((entry, mine, lr))
-        if any(r["passed"] is False for r in mine) or broken:
+        if any(r["passed"] is False or r.get("ours") for r in mine) or broken:   # ours: the recheck itself broke, so say so
             failures.append((entry, issue_text(entry, kind, mine, broken, run_url, day)))
     try:
         save_results(lambda data: [merge(data, e, kind, m, lr, run_url, day) for e, m, lr in updates])

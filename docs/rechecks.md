@@ -13,7 +13,8 @@ Every lab behind a live ShowMerit article keeps being tested, and each article s
 - A failed check runs again from a clean start (`pipeline/recheck_run.sh`). Only two failures in a row count as broken.
 - A check has no verdict when its last line is `cannot run here: <what it needs>` (a key, for example), when a download
   server refused the runner, or when it was stopped or ran past 50 minutes. Then the article keeps its last real result,
-  no issue is opened, and the run's log and `not_tested` in the verdict job's name say so.
+  no issue is opened, and the run's log and `not_tested` in the verdict job's name say so. If the recheck itself broke (a
+  job saved no result, or a lab file could not be copied), the run's issue lists that lab as "Not tested".
 - A newer image keeps the tag's shape and major version, so `postgres:16.4-alpine` can become `16.10-alpine` but not
   `17.6-alpine`. The agent and charts move to their newest stable release.
 - Every link the article cites is fetched again, twice before it counts as broken. A site that refuses robots (401, 403,

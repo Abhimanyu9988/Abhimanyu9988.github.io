@@ -878,10 +878,10 @@ files = rc.lab_files(site, "java-agent")
 check("recheck: the lab run leaves out providers.tf and the evidence", {f["path"] for f in files} ==
       {"check.sh", "main.tf", "README.md", "k8s/00-build.yaml", "k8s/10-app.yaml", "reproduce.sh"})
 put("labs/any-files/check.sh", "echo unchecked\n")
-for f in ("Dockerfile.client", "analyze.py", "requests.tsv", "steps/01-start.yaml", "app/kustomization.yaml", "evidence/run.log", ".gitignore"):
+for f in ("Dockerfile.client", "analyze.py", "requests.tsv", "steps/01-start.yaml", "app/kustomization.yaml", ".dockerignore", "evidence/run.log", ".gitignore"):
     put(f"labs/any-files/{f}", "x\n")
 check("recheck: a lab keeps every file whatever its name, type or folder (16 Dec 2026: 4 labs failed without theirs)",
-      {f["path"] for f in rc.lab_files(site, "any-files")} == {"check.sh", "Dockerfile.client", "analyze.py", "requests.tsv", "steps/01-start.yaml", "app/kustomization.yaml"}
+      {f["path"] for f in rc.lab_files(site, "any-files")} == {"check.sh", "Dockerfile.client", "analyze.py", "requests.tsv", "steps/01-start.yaml", "app/kustomization.yaml", ".dockerignore"}
       and rc.left_out(site, "any-files") == [])
 (site / "labs/any-files/data.bin").write_bytes(b"\xff\xfe\x00")
 check("recheck: a file that can't be copied is named, and that lab is not run", rc.left_out(site, "any-files") == ["data.bin"]
@@ -1086,9 +1086,12 @@ counts = rc.report("free", many, unsure, {}, RUN, "2026-12-16")
 check("recheck report: labs that weren't tested open nothing and keep their last real result", not admin_calls and counts["not_tested"] == 11 and counts["failed"] == 0
       and json.loads(store["rechecks"])["articles"]["lab-0"]["free"]["date"] == "2026-11-16")
 counts = rc.report("free", [planned[1]], [results[1] | {"passed": True}], {}, RUN, "2026-11-16")
-check("recheck report: a job that died is not tested, and only tested versions are saved", counts["not_tested"] == 1 and not admin_calls
+died = next((b["body"] for m, p_, b in admin_calls if m == "POST"), "")
+check("recheck report: a job that died is not called broken, but the run's issue says it wasn't tested", counts["not_tested"] == 1 and counts["failed"] == 0
+      and counts["issues"] == 1 and "**Not tested with the article's versions:**" in died and "without saving a result" in died
       and [x["set"] for x in json.loads(store["rechecks"])["articles"]["java-agent"]["free"]["results"]] == ["newest"])
-issues.append({"number": 7, "title": rc.SUMMARY_TITLE})
+check("recheck report: an article title can't mention anyone", "@team" not in rc.run_text([({"title": "Ask @team about #12"}, "x")]))
+issues[:] = [{"number": 7, "title": rc.SUMMARY_TITLE}]
 admin_calls.clear()
 rc.report("free", planned, results, {}, RUN, "2026-12-01")
 check("recheck report: a repeat failure comments on the open issue instead of opening another",
