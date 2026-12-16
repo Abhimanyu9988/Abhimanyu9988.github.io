@@ -603,9 +603,9 @@
   },
   "scale-to-zero-sqs-workers-on-ecs-fargate": {
    "aws": {
-    "date": "2026-11-11",
+    "date": "2026-12-16",
     "passed": true,
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/42941795412",
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763554837",
     "versions": {}
    },
    "free": {
@@ -768,5 +768,5 @@
    }
   }
  },
- "updated": "2026-12-16T03:13:30Z"
+ "updated": "2026-12-16T09:43:57Z"
 }
