@@ -10,12 +10,12 @@
     "newest_is_article": true,
     "results": [
      {
-      "passed": false,
+      "passed": true,
       "set": "article",
       "versions": {}
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "aws-cli-v2-rust-preview-s3-cp-sync-native-vs-python": {
@@ -46,19 +46,19 @@
     "newest_is_article": true,
     "results": [
      {
-      "passed": false,
+      "passed": true,
       "set": "article",
       "versions": {}
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "batch-processor-deprecated-size-sending-queue-in-items": {
    "free": {
     "date": "2026-12-16",
     "links": {
-     "broken": 0,
+     "broken": 1,
      "checked": 17
     },
     "results": [
@@ -81,7 +81,7 @@
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "claude-fable-5-2-vs-opus-sonnet-haiku-8-devops-tasks": {
@@ -125,7 +125,7 @@
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "count-flink-restarts-in-splunk-with-opentelemetry-3-pod": {
@@ -168,7 +168,7 @@
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "eks-app-slow-cpu-fine-scale-on-splunk-latency-with-keda": {
@@ -189,7 +189,7 @@
      "checked": 12
     },
     "results": [],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "eks-canary-releases-alb": {
@@ -209,7 +209,7 @@
      "checked": 4
     },
     "results": [],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "follow-sqs-messages-through-splunk-apm-with-the-otel-java": {
@@ -243,7 +243,7 @@
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "from-broken-ingress-to-healthy-alb-an-eks-and-splunk-hands": {
@@ -264,7 +264,7 @@
      "checked": 13
     },
     "results": [],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "ingress-nginx-to-gateway-api-with-ingress2gateway": {
@@ -276,7 +276,7 @@
     },
     "results": [
      {
-      "passed": false,
+      "passed": true,
       "set": "article",
       "versions": {
        "curl": "8.11.1",
@@ -292,7 +292,7 @@
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "kubectl-apply-vs-rollout-restart-what-really-replaces-your-pods": {
@@ -304,21 +304,21 @@
     },
     "results": [
      {
-      "passed": false,
+      "passed": true,
       "set": "article",
       "versions": {
        "busybox": "1.37.0"
       }
      },
      {
-      "passed": false,
+      "passed": true,
       "set": "newest",
       "versions": {
        "busybox": "1.38.0"
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "kubernetes-1-38-upgrade-checks-rc-1-vs-1-37": {
@@ -344,7 +344,7 @@
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "mask-tokens-and-drop-health-check-spans-with-ottl-before": {
@@ -374,7 +374,7 @@
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "monitor-a-bitcoin-core-node-with-the-opentelemetry-collector": {
@@ -387,12 +387,12 @@
     "newest_is_article": true,
     "results": [
      {
-      "passed": false,
+      "passed": true,
       "set": "article",
       "versions": {}
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "one-helm-value-puts-running-java-services-on-eks-onto-the": {
@@ -412,19 +412,9 @@
        "python": "3.12-slim",
        "splunk-otel-collector chart": "0.163.1"
       }
-     },
-     {
-      "passed": true,
-      "set": "newest",
-      "versions": {
-       "maven": "3.10.2-eclipse-temurin-21",
-       "postgres": "16.16-alpine",
-       "python": "3.15-slim",
-       "splunk-otel-collector chart": "0.166.0"
-      }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "one-otel-java-agent-variable-puts-per-statement-postgres": {
@@ -435,17 +425,6 @@
      "checked": 6
     },
     "results": [
-     {
-      "passed": false,
-      "set": "article",
-      "versions": {
-       "agent": "2.33.1",
-       "maven": "3.9.9-eclipse-temurin-21",
-       "postgres": "16.4-alpine",
-       "python": "3.12-slim",
-       "splunk-otel-collector chart": "0.163.1"
-      }
-     },
      {
       "passed": true,
       "set": "newest",
@@ -458,7 +437,7 @@
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "opentelemetry-collector-restarts-mid-outage-file-storage": {
@@ -480,7 +459,7 @@
       }
      },
      {
-      "passed": false,
+      "passed": true,
       "set": "newest",
       "versions": {
        "busybox": "1.38",
@@ -490,7 +469,7 @@
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "opentelemetry-java-agent-in-splunk-apm-one-env-var-zero-code": {
@@ -502,7 +481,7 @@
     },
     "results": [
      {
-      "passed": false,
+      "passed": true,
       "set": "article",
       "versions": {
        "agent": "2.33.1",
@@ -511,20 +490,9 @@
        "python": "3.12-slim",
        "splunk-otel-collector chart": "0.163.1"
       }
-     },
-     {
-      "passed": true,
-      "set": "newest",
-      "versions": {
-       "agent": "2.34.0",
-       "maven": "3.10.2-eclipse-temurin-21",
-       "postgres": "16.16-alpine",
-       "python": "3.15-slim",
-       "splunk-otel-collector chart": "0.166.0"
-      }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "presigned-s3-urls-in-splunk-apm-what-opentelemetry-python-0": {
@@ -552,7 +520,7 @@
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "preview-otel-java-agent-3-0-in-splunk-with-one-flag": {
@@ -576,7 +544,7 @@
     },
     "results": [
      {
-      "passed": true,
+      "passed": false,
       "set": "article",
       "versions": {
        "agent": "2.33.1",
@@ -598,7 +566,7 @@
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "scale-to-zero-sqs-workers-on-ecs-fargate": {
@@ -615,7 +583,7 @@
      "checked": 2
     },
     "results": [],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "see-grok-s-reasoning-tokens-and-billed-cost-on-each-trace-in": {
@@ -643,7 +611,7 @@
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "see-where-an-ai-agent-s-tokens-go-every-grok-step-in-one": {
@@ -671,7 +639,7 @@
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "service-still-down-after-the-dependency-recovered-retry-storm-in-splunk": {
@@ -699,7 +667,7 @@
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "splunk-otel-collector-0-165-keep-disk-ops-total-charts-same": {
@@ -725,15 +693,15 @@
       }
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "terraform-aws-s3-bucket-on-aws-emulator-6-22-vs-6-23": {
    "free": {
     "date": "2026-12-16",
     "links": {
-     "broken": 1,
-     "checked": 16
+     "broken": 0,
+     "checked": 17
     },
     "newest_is_article": true,
     "results": [
@@ -743,7 +711,7 @@
       "versions": {}
      }
     ],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   },
   "trace-a-java-service-on-eks-with-one-annotation-zero-code": {
@@ -764,9 +732,9 @@
      "checked": 13
     },
     "results": [],
-    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49703394511"
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/49763507584"
    }
   }
  },
- "updated": "2026-12-16T10:02:22Z"
+ "updated": "2026-12-16T10:10:33Z"
 }
