@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T15:52:54Z",
+ "updated": "2026-12-16T00:10:01Z",
  "columns": {
   "needs": [
    {
@@ -55,6 +55,13 @@
    }
   ],
   "working": [
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54525",
+    "kind": "Your PR",
+    "title": "[receiver/flinkmetrics] Skip uninitialized operator watermarks",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54525",
+    "where": "opentelemetry-collector-contrib"
+   },
    {
     "id": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
     "kind": "Your PR",
