@@ -877,6 +877,20 @@ check("recheck: only articles with a lab, oldest first, and which have a free ch
 files = rc.lab_files(site, "java-agent")
 check("recheck: the lab run leaves out providers.tf and the evidence", {f["path"] for f in files} ==
       {"check.sh", "main.tf", "README.md", "k8s/00-build.yaml", "k8s/10-app.yaml", "reproduce.sh"})
+put("labs/any-files/check.sh", "echo unchecked\n")
+for f in ("Dockerfile.client", "analyze.py", "requests.tsv", "steps/01-start.yaml", "app/kustomization.yaml", "evidence/run.log", ".gitignore"):
+    put(f"labs/any-files/{f}", "x\n")
+check("recheck: a lab keeps every file whatever its name, type or folder (16 Dec 2026: 4 labs failed without theirs)",
+      {f["path"] for f in rc.lab_files(site, "any-files")} == {"check.sh", "Dockerfile.client", "analyze.py", "requests.tsv", "steps/01-start.yaml", "app/kustomization.yaml"}
+      and rc.left_out(site, "any-files") == [])
+(site / "labs/any-files/data.bin").write_bytes(b"\xff\xfe\x00")
+check("recheck: a file that can't be copied is named, and that lab is not run", rc.left_out(site, "any-files") == ["data.bin"]
+      and rc.matrix([{"slug": "a", "has_check": True, "changes": {}, "left_out": ["data.bin"]}]) == [])
+put("verified-labs/any-files/check.sh", "echo compared\n")
+check("recheck: versions are read from config and scripts, not from names inside a program's text",
+      rc.pins([{"path": "run.py", "content": "image: shop/reports:2.1.0"}]) == [] and len(rc.pins([{"path": "Dockerfile", "content": "image: shop/reports:2.1.0"}])) == 1)
+check("recheck: the checked copy's check.sh is used when there is one",
+      next(f["content"] for f in rc.lab_files(site, "any-files") if f["path"] == "check.sh") == "echo compared\n")
 found = rc.pins(files)
 check("recheck: pins the agent, both charts and each image, never a port or a grep",
       rc.versions(found) == {"agent": "2.33.1", "splunk-otel-collector chart": "0.163.1", "keda chart": "2.21.0",
@@ -941,10 +955,32 @@ check("recheck: prepare writes the newest lab, executable, with no evidence or p
 rc.fetch = real_fetch
 
 log = "== No agent\nok\n== With the agent, printing what it exports\nspans in one request: 1\nERROR exporter refused\nCHECK FAILED: too little telemetry\n"
-o = rc.outcome("java-agent", "newest", False, log)
+o = rc.outcome("java-agent", "newest", "failure", log)
 check("recheck: a failed check names its step and the lines that say why",
       o["step"] == "With the agent, printing what it exports" and "CHECK FAILED: too little telemetry" in o["errors"] and "ERROR exporter refused" in o["errors"])
-check("recheck: a pass carries no error text", rc.outcome("x", "article", True, log) == {"slug": "x", "set": "article", "passed": True, "step": "", "errors": []})
+check("recheck: a pass carries no error text", rc.outcome("x", "article", "success", log) == {"slug": "x", "set": "article", "passed": True, "step": "", "errors": []})
+def verdict(result, text): return rc.outcome("x", "article", result, text)["passed"]
+check("recheck: a missing key is not a failure, unless the check itself failed",
+      verdict("failure", "pulling\ncannot run here: set GH_TOKEN\n") is None and verdict("failure", "cannot run here: x\nCHECK FAILED: no spans\n") is False)
+check("recheck: a refused download is not a failure, a file that no longer exists is",
+      verdict("failure", "[ERROR] Could not transfer artifact a:b:pom:1 from central") is None and verdict("failure", "curl: (22) The requested URL returned error: 503") is None
+      and verdict("failure", "Could not find artifact a:b:pom:1") is False and verdict("failure", "curl: (22) The requested URL returned error: 404") is False
+      and verdict("failure", "429 Too Many Requests\nCHECK FAILED: no spans") is False)
+check("recheck: a check that was stopped has no verdict", verdict("cancelled", "half a log") is None and verdict("", "") is None)
+
+import subprocess as _sp
+def twice(script, limit="20s"):
+    d = pathlib.Path(tempfile.mkdtemp()); (d / "work").mkdir(); (d / "work/check.sh").write_text(script)
+    env = {k: v for k, v in os.environ.items() if k != "CI"}          # CI would clear this machine's containers
+    done = _sp.run(["bash", os.path.abspath(os.path.join(os.path.dirname(rc.__file__), "recheck_run.sh")), str(d / "work"), str(d / "check.log")], env={**env, "RETRY_WAIT": "0", "LIMIT": limit, "D": str(d)}, capture_output=True, text=True)
+    return done.returncode, (d / "check.log").read_text(), (d / "tries").read_text().count("x") if (d / "tries").exists() else 0
+T = 'echo x >> "$D/tries"\n'
+check("recheck run: a check that passes the second time passes, from a clean copy of the lab",
+      twice(T + 'test ! -e left || exit 9\ntouch left\n[ "$(wc -l < "$D/tries")" = 2 ] || { echo CHECK FAILED; exit 1; }\necho fine\n') == (0, "fine\n", 2))
+check("recheck run: two failures are a failure", (lambda r: r[0] != 0 and r[2] == 2 and "CHECK FAILED" in r[1])(twice(T + "echo CHECK FAILED; exit 1\n")))
+check("recheck run: a missing key is not tried again", (lambda r: r[0] != 0 and r[2] == 1)(twice(T + "echo 'cannot run here: set KEY'; exit 1\n")))
+slow = twice(T + "sleep 30\n", "1s")
+check("recheck run: a check that never ends has no verdict", slow[0] != 0 and slow[2] == 1 and verdict("failure", slow[1]) is None)
 check("recheck: cited links leave out code, inline code and the site itself",
       rc.cited_links((site / "content/abhimanyu/articles/java-agent.md").read_text()) == ["https://docs.example.com/a", "https://spec.example.org/b"])
 def status_fetch(codes):
@@ -1030,14 +1066,29 @@ check("recheck report: a lab with only the paid recheck still gets its link chec
 new_issue = next(b for m, p_, b in admin_calls if m == "POST" and p_ == "issues")
 check("recheck report: a failure opens one private issue, assigned to Abhi and labelled",
       sum(1 for m, p_, b in admin_calls if m == "POST" and p_ == "issues") == 1 and new_issue["assignees"] == ["Abhimanyu9988"]
-      and new_issue["labels"] == ["recheck"] and new_issue["title"] == "Recheck failed: java-agent")
+      and new_issue["labels"] == ["recheck"] and new_issue["title"] == rc.SUMMARY_TITLE)
 body = new_issue["body"]
 check("recheck report: the issue names the article, lab, versions that passed and failed, step, errors and run",
       "showmerit.com/abhimanyu/articles/java-agent/" in body and "labs/java-agent" in body and "Passed with the article's versions:** agent 2.33.1" in body
       and "Failed with the newest versions:** agent 2.34.0" in body and "With the agent" in body and "CHECK FAILED" in body and RUN in body
       and "https://docs.example.com/a (HTTP 404)" in body)
 check("recheck report: lab output in the issue can't mention or link anyone", "@someone" not in body and "#12" not in body and "github.com/x/y" not in body)
-check("recheck report: counts for the verdict", counts == {"passed": 1, "failed": 1, "broken_links": 1, "issues": 1})
+check("recheck report: counts for the verdict", counts == {"passed": 1, "failed": 1, "not_tested": 0, "broken_links": 1, "issues": 1})
+admin_calls.clear(); issues.clear()
+many = [{**planned[1], "slug": f"lab-{n}", "title": f"Lab {n}", "changes": {}} for n in range(11)]
+bad = [{"slug": a["slug"], "set": "article", "passed": False, "step": "s", "errors": ["CHECK FAILED"]} for a in many]
+rc.report("free", many, bad, {}, RUN, "2026-11-16")
+posts = [b for m, p_, b in admin_calls if m == "POST"]
+check("recheck report: 11 failures are one issue, naming all 11", len(posts) == 1 and all(f"- Lab {n}\n" in posts[0]["body"] for n in range(11)))
+admin_calls.clear()
+unsure = [{"slug": a["slug"], "set": "article", "passed": None, "step": "set GH_TOKEN", "errors": []} for a in many]
+counts = rc.report("free", many, unsure, {}, RUN, "2026-12-16")
+check("recheck report: labs that weren't tested open nothing and keep their last real result", not admin_calls and counts["not_tested"] == 11 and counts["failed"] == 0
+      and json.loads(store["rechecks"])["articles"]["lab-0"]["free"]["date"] == "2026-11-16")
+counts = rc.report("free", [planned[1]], [results[1] | {"passed": True}], {}, RUN, "2026-11-16")
+check("recheck report: a job that died is not tested, and only tested versions are saved", counts["not_tested"] == 1 and not admin_calls
+      and [x["set"] for x in json.loads(store["rechecks"])["articles"]["java-agent"]["free"]["results"]] == ["newest"])
+issues.append({"number": 7, "title": rc.SUMMARY_TITLE})
 admin_calls.clear()
 rc.report("free", planned, results, {}, RUN, "2026-12-01")
 check("recheck report: a repeat failure comments on the open issue instead of opening another",

@@ -10,8 +10,9 @@ runs once on the AWS lab account with the newest versions, through lab.py's own 
 Inputs: a checkout of the showmerit repo (articles and labs), GitHub releases, Helm repository indexes, Docker Hub tags,
 the results the workflow jobs saved, and the spend record on the analytics branch.
 Outputs: analytics/rechecks.json on the public analytics branch (dates, versions, pass or fail and run links, nothing
-private), which showmerit's build reads; and for a failure, one private issue in team-admin assigned to Abhi, or a comment
-on the open one for that article.
+private), which showmerit's build reads; and when something really failed, one private issue in team-admin assigned to
+Abhi for the whole run, or a comment on the open one. A lab that could not be tested is not a failure: it keeps its last
+result, opens nothing, and is named in the run's log.
 Must not: contact or file anything with a vendor or an upstream project, call a model, run lab code (the workflow runs
 check.sh in a job with no secrets), write anywhere but those two places, or fail a run because a lab failed.
 """
@@ -26,6 +27,7 @@ ADMIN_REPO = "Abhimanyu9988/team-admin"            # private: error lines and fa
 OWNER = "Abhimanyu9988"
 RESULTS = "analytics/rechecks.json"
 LABEL = "recheck"
+SUMMARY_TITLE = "Recheck: labs that need a look"
 EPOCH = datetime.date(2026, 11, 9)                 # a Monday: week 0 of the paid cycle
 CYCLE_WEEKS = 13                                   # one paid run per lab per quarter
 RUN_DAYS = (2, 5)                                  # Wednesday and Saturday: two paid runs a week (Abhi, 9 Dec 2026)
@@ -36,6 +38,9 @@ VERSION_ARG = re.compile(r"--version[ =]\"?(\$\{?\w+\}?|\d+\.\d+\.\d+)\"?")
 IMAGE_RX = re.compile(r"(?:\bimage:\s*|\bimage\s*=\s*|--image[= ])[\"']?((?:[a-z0-9.-]+\.[a-z]{2,}/)?[a-z0-9][a-z0-9._/-]*):(\d[\w.-]*)")
 TAG_RX = re.compile(r"(\d+(?:[._]\d+)*)((?:-[a-z0-9.]+)*)")
 FAILED_LINE = re.compile(r"CHECK FAILED|HERO_RESULT: not_|error|fail|refused|denied|timed out|not found|exception", re.I)
+# A server that refused or dropped a download, as shared runners often see. A file that no longer exists isn't one of these.
+NO_DOWNLOAD = re.compile(r"Could not transfer artifact|toomanyrequests|429 Too Many Requests|returned error: (?:429|5\d\d)", re.I)
+CANNOT_RUN = "cannot run here: "                   # a check's last line when it needs something this runner doesn't have
 RUN_URL = re.compile(r"https://github\.com/Abhimanyu9988/Abhimanyu9988\.github\.io/actions/runs/\d+")
 
 def fetch(url, headers=None, method="GET", timeout=30):
@@ -83,21 +88,42 @@ def articles(site):
                       "lab": m[1], "has_check": (site / "labs" / m[1] / "check.sh").is_file()})
     return sorted(found, key=lambda a: (a["date"], a["slug"]))
 
-def lab_files(site, lab):
-    """The files a lab run needs. providers.tf is the reader's copy of what the runner adds, and evidence is output."""
+def lab_tree(site, lab):
+    """Every file a lab run needs, as {path: file}. providers.tf is the reader's copy of what the runner adds, evidence is
+    output, and dotfiles are for git. Where showmerit keeps a checked copy of the lab (verified-labs/), its check.sh is
+    used, because that one compares the result with the article's instead of only printing it."""
     root = pathlib.Path(site) / "labs" / lab
-    files = []
+    tree = {}
     for p in sorted(root.rglob("*")):
-        rel = p.relative_to(root).as_posix()
-        if p.is_file() and SAFE.fullmatch(rel) and rel != "providers.tf":
-            files.append({"path": rel, "content": p.read_text()})
+        rel = p.relative_to(root)
+        if p.is_file() and not any(part.startswith(".") for part in rel.parts) and rel.parts[0] != "evidence" and rel.as_posix() != "providers.tf":
+            tree[rel.as_posix()] = p
+    checked = pathlib.Path(site) / "verified-labs" / lab / "check.sh"
+    if "check.sh" in tree and checked.is_file():
+        tree["check.sh"] = checked
+    return tree
+
+def lab_files(site, lab):
+    """The lab's files with their text. Nothing is picked by name or type: a check that misses a file tests nothing."""
+    files = []
+    for rel, p in lab_tree(site, lab).items():
+        try:
+            if not p.is_symlink():
+                files.append({"path": rel, "content": p.read_text()})
+        except UnicodeDecodeError:
+            pass                                       # left_out() names it, and the lab then gets no verdict
     return files
+
+def left_out(site, lab):
+    """Files of the lab that its check won't get: links and files that aren't text."""
+    return sorted(set(lab_tree(site, lab)) - {f["path"] for f in lab_files(site, lab)})
 
 # ---------- pinned versions ----------
 def pins(files):
     """What a lab pins: the Java agent it downloads, each Helm chart version and each tagged image. Each pin keeps the
     file and line it was read from, so only that version is changed."""
     found, repos = [], {}
+    files = [f for f in files if not f["path"].endswith((".py", ".txt", ".tsv", ".csv"))]   # programs and data, not pins
     for f in files:
         for m in REPO_ADD.finditer(f["content"]):
             repos.setdefault(m[1], m[2])
@@ -286,13 +312,17 @@ def plan(site, only=None):
             continue
         found = pins(lab_files(site, a["lab"]))
         changes, missed = newest(found)
-        out.append({**a, "article": versions(found), "newest": versions(found, changes), "changes": changes, "missed": missed})
+        lost = left_out(site, a["lab"])
+        if lost:
+            print(f"::warning title=recheck::{a['slug']}: not tested, its check would run without {', '.join(lost)[:300]}")
+        out.append({**a, "article": versions(found), "newest": versions(found, changes), "changes": changes, "missed": missed,
+                    "left_out": lost})
     return out
 
 def matrix(planned):
     rows = []
     for a in planned:
-        if a["has_check"]:
+        if a["has_check"] and not a.get("left_out"):
             rows.append({"slug": a["slug"], "set": "article"})
             if a["changes"]:
                 rows.append({"slug": a["slug"], "set": "newest"})
@@ -326,9 +356,23 @@ def failure(log):
     picked = [l for l in near if FAILED_LINE.search(l)][-10:] or near[-10:]
     return step[:160] or "unknown", [l[:240] for l in picked]
 
-def outcome(slug, which, passed, log):
-    step, errors = ("", []) if passed else failure(log)
-    return {"slug": slug, "set": which, "passed": bool(passed), "step": step, "errors": errors}
+def outcome(slug, which, result, log):
+    """result is the check step's outcome. Only success and failure are verdicts, and the workflow runs a failed check
+    twice, so a failure here is the second in a row. A check that was stopped, that says it can't start here (its last line
+    is "cannot run here: <what it needs>") or that a download server turned away tested nothing: passed is None, and no
+    page or issue calls that lab broken."""
+    passed = {"success": True, "failure": False}.get(result)
+    if passed:
+        return {"slug": slug, "set": which, "passed": True, "step": "", "errors": []}
+    last = (redact(log).strip().splitlines() or [""])[-1].strip()
+    if passed is False and last.startswith(CANNOT_RUN):
+        return {"slug": slug, "set": which, "passed": None, "step": last[len(CANNOT_RUN):][:160], "errors": []}
+    if passed is False and "CHECK FAILED" not in log and NO_DOWNLOAD.search(log):
+        return {"slug": slug, "set": which, "passed": None, "step": "a download server refused the runner, twice", "errors": []}
+    if passed is None:
+        return {"slug": slug, "set": which, "passed": None, "step": "the check was stopped before it finished", "errors": []}
+    step, errors = failure(log)
+    return {"slug": slug, "set": which, "passed": False, "step": step, "errors": errors}
 
 # ---------- links ----------
 def cited_links(markdown):
@@ -431,7 +475,7 @@ def shown(vs):
     return ", ".join(f"{k} {v}" for k, v in vs.items()) or "the lab as published"
 
 def issue_text(entry, kind, results, broken, run_url, day):
-    """The private failure report. Lab output is untrusted text, so it is neutralized and fenced, and never followed."""
+    """The private failure report for one article. Lab output is untrusted text, so it is neutralized and fenced, and never followed."""
     from radar import neutralize
     where = "on the AWS lab account" if kind == "aws" else "on a GitHub runner (the lab's free check.sh)"
     lines = [f"Recheck {where} on {day}.", "",
@@ -440,8 +484,9 @@ def issue_text(entry, kind, results, broken, run_url, day):
     for r in results:
         vs = entry["article"] if r["set"] == "article" else entry["newest"]
         label = "the article's versions" if r["set"] == "article" else "the newest versions"
-        lines.append(f"**{'Passed' if r['passed'] else 'Failed'} with {label}:** {shown(vs)}")
-    for r in [r for r in results if not r["passed"]]:
+        word = {True: "Passed", False: "Failed", None: "Not tested"}[r["passed"]]
+        lines.append(f"**{word} with {label}:** {shown(vs)}" + (f" ({neutralize(r['step'])})" if r["passed"] is None else ""))
+    for r in [r for r in results if r["passed"] is False]:
         errors = "\n".join(neutralize(l).replace("```", "'''") for l in r["errors"]) or "(no output)"
         lines += ["", f"**Failing step ({r['set']} versions):** {neutralize(r['step'])}", "```", errors, "```"]
     if broken:
@@ -452,9 +497,14 @@ def issue_text(entry, kind, results, broken, run_url, day):
               "Nothing was sent to any vendor or project. You decide what happens next."]
     return "\n".join(lines)
 
-def file_failure(entry, text):
-    """One open issue per article. A repeat failure comments on it instead of opening another."""
-    title = f"Recheck failed: {entry['slug']}"
+def run_text(failures):
+    """One report for the whole free recheck: what failed, in one line each, then the detail per article."""
+    names = "\n".join(f"- {entry['title']}" for entry, _ in failures)
+    return (f"{len(failures)} article(s) need a look. Each failed check was run twice.\n\n{names}\n\n"
+            + "\n\n---\n\n".join(text for _, text in failures))[:60000]
+
+def file_failure(title, text):
+    """One open issue per title. A repeat failure comments on it instead of opening another."""
     try:
         admin("GET", "labels/recheck")
     except urllib.error.HTTPError as e:
@@ -464,7 +514,7 @@ def file_failure(entry, text):
     found = next((i for i in open_ if i.get("title") == title and "pull_request" not in i), None)
     if found:
         admin("POST", f"issues/{int(found['number'])}/comments", {"body": "It failed again.\n\n" + text})
-        return "commented", found["number"]
+        return "commented on", found["number"]
     made = admin("POST", "issues", {"title": title, "body": text, "labels": [LABEL], "assignees": [OWNER]})
     return "opened", made.get("number")
 
@@ -475,11 +525,14 @@ def merge(saved, entry, kind, results, link_result, run_url, day):
         r = results[0]
         rec["aws"] = {"date": day, "run": run_url, "versions": entry["newest"], "passed": r["passed"]}
         return rec
+    tested = [r for r in results if r["passed"] is not None]
+    if results and not tested:
+        return rec                                     # nothing was tested, so the last real result stays, with its date
     free = {"date": day, "run": run_url, "results": []}
-    for r in results:
+    for r in tested:
         free["results"].append({"set": r["set"], "versions": entry["article"] if r["set"] == "article" else entry["newest"],
                                 "passed": r["passed"]})
-    if entry["has_check"] and not entry["changes"]:
+    if entry["has_check"] and not entry["changes"] and tested:
         free["newest_is_article"] = True
     if link_result is not None:
         free["links"] = {"checked": link_result["checked"], "broken": len(link_result["broken"])}
@@ -509,7 +562,7 @@ def report(kind, planned, results, link_results, run_url, day=None):
     day = day or datetime.date.today().isoformat()
     if not RUN_URL.fullmatch(run_url or ""):
         raise SystemExit(f"not a run link of this repo: {run_url!r}")
-    counts = {"passed": 0, "failed": 0, "broken_links": 0, "issues": 0}
+    counts = {"passed": 0, "failed": 0, "not_tested": 0, "broken_links": 0, "issues": 0}
     updates, failures = [], []
     for entry in planned:
         mine = [r for r in results if r["slug"] == entry["slug"]]
@@ -517,35 +570,38 @@ def report(kind, planned, results, link_results, run_url, day=None):
             continue
         if kind == "free" and entry["has_check"] and not entry["changes"]:
             mine = [r for r in mine if r["set"] == "article"]
-        if kind == "free" and entry["has_check"] and not any(r["set"] == "article" for r in mine):
-            mine.append({"slug": entry["slug"], "set": "article", "passed": False, "step": "the check job",
-                         "errors": ["the check job ended without saving a result"]})
-        if kind == "free" and entry["changes"] and entry["has_check"] and not any(r["set"] == "newest" for r in mine):
-            mine.append({"slug": entry["slug"], "set": "newest", "passed": False, "step": "the check job",
-                         "errors": ["the check job ended without saving a result"]})
+        if kind == "free" and entry["has_check"]:
+            for which in ["article"] + (["newest"] if entry["changes"] else []):
+                if not any(r["set"] == which for r in mine):
+                    why = f"its check would run without {', '.join(entry['left_out'])}" if entry.get("left_out") else "the check job ended without saving a result"
+                    mine.append({"slug": entry["slug"], "set": which, "passed": None, "step": why[:160], "errors": []})
         lr = (link_results or {}).get(entry["slug"])
         broken = (lr or {}).get("broken") or {}
-        counts["passed"] += sum(r["passed"] for r in mine)
-        counts["failed"] += sum(not r["passed"] for r in mine)
+        counts["passed"] += sum(r["passed"] is True for r in mine)
+        counts["failed"] += sum(r["passed"] is False for r in mine)
+        for r in [r for r in mine if r["passed"] is None]:
+            counts["not_tested"] += 1
+            print(f"::warning title=recheck::{entry['slug']} ({r['set']} versions) was not tested: {' '.join(r['step'].split())}")
         counts["broken_links"] += len(broken)
         updates.append((entry, mine, lr))
-        if any(not r["passed"] for r in mine) or broken:
+        if any(r["passed"] is False for r in mine) or broken:
             failures.append((entry, issue_text(entry, kind, mine, broken, run_url, day)))
     try:
         save_results(lambda data: [merge(data, e, kind, m, lr, run_url, day) for e, m, lr in updates])
         print(f"saved {len(updates)} result(s) to {RESULTS}")
     except Exception as e:
         print(f"::warning title=recheck::results not saved: {' '.join(str(e).split())[:200]}")
-    for entry, text in failures:
-        if not os.environ.get("ADMIN_TOKEN"):
-            print(f"::warning title=recheck::{entry['slug']} failed, but there is no team-admin token to report it")
-            continue
+    if failures and not os.environ.get("ADMIN_TOKEN"):
+        print(f"::warning title=recheck::{len(failures)} article(s) failed, but there is no team-admin token to report it")
+    elif failures:                                     # one issue for the run, so a bad night is one notification
+        entry, text = failures[0]
+        title, body = (f"Recheck failed: {entry['slug']}", text) if kind == "aws" else (SUMMARY_TITLE, run_text(failures))
         try:
-            what, number = file_failure(entry, text)
-            counts["issues"] += 1
-            print(f"{entry['slug']}: {what} the private issue")
+            what, _ = file_failure(title, body)
+            counts["issues"] = 1
+            print(f"{', '.join(e['slug'] for e, _ in failures)}: {what} the private issue")
         except Exception as e:
-            print(f"::warning title=recheck::{entry['slug']}: issue not filed: {' '.join(str(e).split())[:200]}")
+            print(f"::warning title=recheck::issue not filed: {' '.join(str(e).split())[:200]}")
     return counts
 
 def summary(planned, counts=None, extra=""):
@@ -554,7 +610,7 @@ def summary(planned, counts=None, extra=""):
         rows.append(f"| {a['slug']} | {'yes' if a['has_check'] else 'no, paid only'} | {shown(a['article'])} | {shown(a['newest'])} |")
     text = "\n".join(rows) + ("\n\n" + extra if extra else "")
     if counts:
-        text += f"\n\nPassed {counts['passed']}, failed {counts['failed']}, broken links {counts['broken_links']}, issues filed {counts['issues']}."
+        text += f"\n\nPassed {counts['passed']}, failed {counts['failed']}, not tested {counts['not_tested']}, broken links {counts['broken_links']}, issues filed {counts['issues']}."
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if path:
         with open(path, "a") as f:
@@ -597,13 +653,17 @@ def main(argv):
         if args[3] not in ("article", "newest"):
             raise SystemExit("the version set is article or newest")
         files = prepare(args[0], entry, args[3], args[4])
-        if len(args) > 5:
+        if len(args) > 5:                          # the paid runner takes only these names (lab_check.SAFE)
+            odd = [f["path"] for f in files if not SAFE.fullmatch(f["path"])]
+            if odd:
+                print(f"::warning title=recheck::{entry['slug']}: the paid run goes without {', '.join(odd)[:300]}")
+            files = [f for f in files if f["path"] not in odd]
             pathlib.Path(args[5]).write_text(json.dumps({"slug": entry["slug"], "summary": f"Recheck of {entry['title']}",
                                                          "expected": "HERO_RESULT: fixed", "files": files}))
         print("\n".join(f"{k}: {v}" for k, v in (entry["newest"] if args[3] == "newest" else entry["article"]).items()))
     elif cmd == "outcome":                     # outcome <slug> <set> <success|failure|...> <log> <out.json>
         log = pathlib.Path(args[3]).read_text(errors="replace") if pathlib.Path(args[3]).is_file() else ""
-        pathlib.Path(args[4]).write_text(json.dumps(outcome(args[0], args[1], args[2] == "success", log)))
+        pathlib.Path(args[4]).write_text(json.dumps(outcome(args[0], args[1], args[2], log)))
     elif cmd == "links":                       # links <site> <out.json>
         pathlib.Path(args[1]).write_text(json.dumps(links(args[0]), indent=1))
     elif cmd == "due":                         # due <site> [slug]: this run's paid lab
