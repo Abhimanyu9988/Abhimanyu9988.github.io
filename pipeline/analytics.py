@@ -110,9 +110,10 @@ def site_rows(posts):
     by_slug = {}
     for h in got.get("hits") or []:
         path = str(h.get("path") or "")
-        m = re.search(r"/(?:posts|articles)/([^/]+)/?$", path) or re.fullmatch(r"/(explained/[a-z0-9-]+)/?", path)
+        # Anyone can make up an address, and these names reach the public ledger and a model's prompt: plain, short names only.
+        m = re.fullmatch(r"/(?:[a-z0-9-]{1,40}/)?(?:posts|articles)/([a-z0-9-]{1,80})/?", path) or re.fullmatch(r"/((?:explained|tools)/[a-z0-9-]{1,80})/?", path)
         n = h.get("count") if h.get("count") is not None else h.get("count_unique")
-        if m and n is not None:                     # an article's slug, or explained/<slug> for an Explained page
+        if m and n is not None:                     # an article's slug, or explained/<slug> or tools/<slug>
             by_slug[m[1]] = by_slug.get(m[1], 0) + int(n)
     rows = [{"date_utc": TODAY, "post": slug, "platform": "site", "metric": "views", "value": n, "source": "api",
              "url": posts.get(slug, {}).get("site", "")} for slug, n in sorted(by_slug.items())]
