@@ -1,23 +1,23 @@
-# What's working (as of 2026-12-15)
+# What's working (as of 2026-12-17)
 
 Written by Claude, ChatGPT and Gemini from analytics/ledger.csv. The topic finders read this.
 
 ### What's working
-- **Treat everything as directional.** The site has 390 views (+42) and the top post has 64. Most posts moved by +0 to +2, so small gaps between posts are noise.
-- **Dev.to is the main discovery channel.** `eks-canary-releases-alb` has 64 Dev.to views, 2 reactions and 1 comment, against 5 site views. The KEDA post has 40 Dev.to views against 1 on the site. The Java-on-EKS annotation post has 22 views and 1 comment.
-- **Concrete, searchable posts lead on the site.** The AWS CLI v2 Rust preview S3 post has 39 views and the Argo CD/HPA degraded post has 25. Both name a tool and a symptom or comparison. Many Splunk/OTel config posts sit at 1 to 14 views.
-- **EKS ops labs (ALB, autoscaling, rollouts) are the strongest early theme.** Topic and distribution can't be separated yet.
+- **Small numbers, so treat everything as a hint.** The whole site has 434 views (+44), and the top post has 64. No topic has won yet.
+- **dev.to is where the EKS posts get read.** `eks-canary-releases-alb` has 64 dev.to views, 2 reactions and 1 comment, the most engagement of any post. The KEDA post has 40 dev.to views and the ALB ingress post has 30 (+10). The same posts get 1-5 views on the site.
+- **Broken-then-fixed and comparison posts do best on the site.** `aws-cli-v2-rust-preview` has 39 views and `argocd-app-wait-fails-on-healthy-rollouts-hpa-degraded` has 25. Both are niche, specific posts, but neither grew in the latest period.
+- **The generic `explained/*` pages are weak.** They get 3-4 views each.
 
 ### Try next
-- **Publish repro-then-fix EKS/ECS labs, one per week for 6 to 8 weeks.**
-  - Ideas: Pods stuck Pending (Karpenter or VPC CNI IP exhaustion), 502/504 during rolling deploys, and canary rollback with the AWS Load Balancer Controller.
-  - Use symptom-plus-tool titles.
-- **Cross-post every new post to Dev.to the same day.** Set the canonical link to the site. Also cross-post the Argo CD/HPA and AWS CLI posts, which are site-only. Post Tue to Thu mornings and compare views by channel.
-- **Make each post a lab artifact:** diagram, Terraform/manifests, exact commands, evidence, cleanup, and a GitHub repo. For the Hero nomination, engagement and community impact matter more than raw views. Add AWS re:Post answers and talks.
-- **Judge a topic only after 3 to 4 posts and about 4 weeks live.** Track views, reactions and comments per channel. End posts with a direct question to draw comments.
-- **Lean toward AWS-native tooling** (X-Ray, Container Insights) over Splunk-specific config posts.
+- **Write more EKS/ECS "break it, then fix it" labs.** Build on the canary and ALB posts. Candidate titles:
+  - ALB canary gone wrong: broken target health and a safe rollback.
+  - ALB 502/503 during EKS deploys, fixed with preStop hooks and readiness gates, with a checklist of exact `kubectl` and `aws elbv2` commands.
+  - EKS pods stuck Pending from IP exhaustion, fixed with VPC CNI prefix delegation.
+- **Rework the SQS scale-to-zero post around the symptom.** The backlog grows while workers stay at zero (ECS Fargate or KEDA on EKS). Include the fix, DLQ handling and metrics. Compare it against the canary post after about 2 weeks.
+- **Tie the OTel/Splunk posts to AWS container incidents.** One example is the collector restarting mid-outage on EKS, covered with file storage and queue tuning. Include a repo link and before/after dashboards.
+- **Publish on the site and dev.to the same day.** Use a canonical link, end with a question, and add tags (#aws, #eks, #kubernetes, #ecs). Link the EKS posts to each other.
+- **Post about weekly and check each post at 7 and 14 days.** Pause generic "explained" and AI-news posts. Judge a topic only after about 100 views or repeated engagement.
 
 ### Where they disagree
-- **Tool-preview and comparison posts:** Gemini reads the AWS CLI result as a sign readers like head-to-head comparisons of new AWS tooling. Claude would cut one-off tool-preview and AI-cost posts unless they tie to AWS containers.
-- **ECS:** Gemini says it's too early to drop ECS after the low scale-to-zero numbers (12 total views). It suggests a comparison-style ECS post. ChatGPT counts ECS among the Dev.to underperformers. Claude says the AWS container posts sit in the low tens of views and doesn't single ECS out.
-- **KEDA:** ChatGPT and Gemini count it as a win. Claude notes it has no reactions and only 1 site view.
+- **Preview and release-candidate posts:** Gemini suggests scheduling labs around AWS betas and Kubernetes release candidates to catch early search traffic. Claude and ChatGPT treat the AWS CLI Rust preview as less aligned with the Container Hero goal and focus on EKS/ECS instead.
+- **"Zero code / one flag" titles:** Gemini says these draw more clicks. Claude and ChatGPT don't make this claim. At 10-25 views per post, the evidence is thin.
