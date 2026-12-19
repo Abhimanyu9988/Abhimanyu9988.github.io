@@ -1312,6 +1312,8 @@ check("video check: one failed call is never a pass",
 check("video check: only files under visuals/ can be read",
       vc.PATH.fullmatch("visuals/tech-shorts/2026-12-19-a/short.mp4") and not any(vc.PATH.fullmatch(b) for b in
       ("slack-chat.jsonl", "visuals/../slack-chat.jsonl", "visuals/a/b.md", "visuals/a/b.mp4?ref=x", "/visuals/a/b.mp4", "visuals/a/../b.mp4")))
+_pub = vc.public({"Gemini": ("m", {**_good, "speech": "SECRET", "feels": "SECRET"}, vc.judge(_good, _real)), "ChatGPT": ("SECRET", None, None)}, False)
+check("video check: the public log shows verdicts, never what is in the video", "SECRET" not in _pub and _pub.strip().endswith("VIDEO CHECK: FIX"))
 check("video check: the newest plain audio model is picked",
       vc.audio_model(["gpt-5.5", "gpt-audio", "gpt-audio-1.5", "gpt-audio-mini", "gpt-audio-2025-08-28"]) == "gpt-audio-1.5" and vc.audio_model(["gpt-5.5"]) is None)
 
