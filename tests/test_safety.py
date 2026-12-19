@@ -162,8 +162,13 @@ import pathlib as _pl
 _cl = (_pl.Path(PIPE).parent / ".github/workflows/claude-lab.yml").read_text()
 _cly = __import__("yaml").safe_load(_cl)
 _steps = _cly["jobs"]["run"]["steps"]
+_keys = [(i, k) for i, st in enumerate(_steps) for k, v in (st.get("env") or {}).items() if "secrets." in str(v)]
+_oai = _cly[True]["workflow_dispatch"]["inputs"]["openai"]
+check("claude lab: the OpenAI key is off unless a run asks for it, and reaches only the lab step",
+      _keys == [(4, "CLAUDE_LAB_API_KEY"), (4, "OPENAI_LAB_API_KEY")] and _oai["default"] is False and _oai["type"] == "boolean"
+      and _steps[4]["env"]["OPENAI_LAB_API_KEY"] == "${{ inputs.openai && secrets.OPENAI_API_KEY || '' }}")
 check("claude lab: the key reaches only the lab step, the code is main plus a pinned ShowMerit commit, budget first",
-      _cl.count("secrets.") == 1 and "CLAUDE_LAB_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}" in _cl
+      _cl.count("secrets.") == 2 and "CLAUDE_LAB_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}" in _cl
       and list(_cly[True]) == ["workflow_dispatch"] and _steps[1]["with"]["ref"] == "main"
       and "^[0-9a-f]{40}$" in _cl and _steps[3]["with"]["ref"] == "${{ inputs.sha }}"
       and "budget.check()" in _steps[2]["run"] and "budget-ok" in _steps[4]["run"]

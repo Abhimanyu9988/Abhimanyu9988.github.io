@@ -2,6 +2,7 @@ name: claude-lab
 # Runs one ShowMerit lab that measures Claude models (Abhi, 9 Dec 2026: "Use the key we already have"), twice on two
 # separate runners, and uploads both runs' evidence. The lab code comes from a pinned ShowMerit commit, written and
 # reviewed in chat, never from a pull request. The team's Claude key reaches only the lab step, as CLAUDE_LAB_API_KEY;
+# the OpenAI key does too, as OPENAI_LAB_API_KEY, but only when the run asks for it with openai=true;
 # lab code must run any model-written code with an empty environment. The monthly budget is checked first (rule 13).
 on:
   workflow_dispatch:
@@ -14,6 +15,11 @@ on:
         description: "the full 40-character ShowMerit commit to run"
         required: true
         type: string
+      openai:
+        description: "also give the lab step the team's OpenAI key (for a lab that compares ChatGPT with Claude)"
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: read
 jobs:
@@ -53,6 +59,7 @@ jobs:
         env:
           LAB: ${{ inputs.lab }}
           CLAUDE_LAB_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_LAB_API_KEY: ${{ inputs.openai && secrets.OPENAI_API_KEY || '' }}
         run: |
           [ -f budget-ok ] || { echo "budget stop: nothing run"; exit 0; }
           OUT=evidence/run${{ matrix.attempt }} bash "site/labs/$LAB/check.sh"
