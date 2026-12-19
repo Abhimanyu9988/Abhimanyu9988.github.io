@@ -1295,4 +1295,24 @@ check("reddit worth check: a failed model call is a block, never a pass",
       not any(r["approve"] for r in llm.worth_check("post", "Reddit post").values()))
 llm.ask = _real_ask
 
+# Video check (Abhi, 19 Dec 2026): Gemini and ChatGPT hear what Claude can't. Code decides whether they really listened.
+import video_check as vc
+_log = ("  Duration: 00:00:17.51, start: 0\nsilence_start: 15.6356\nsilence_end: 17.5147 | silence_duration: 1.87\n"
+        "max_volume: -7.6 dB")
+_real = vc.measure(_log)
+check("video check: ffmpeg's log gives the length and the last sound", _real == {"length": 17.5, "peak_db": -7.6, "last_sound": 15.6, "has_sound": True})
+_good = {"last_sound_at": 15, "would_mute": False, "problems": [{"must_fix": False}]}
+check("video check: a listener passes only if it heard the real ending and nothing must be fixed",
+      vc.judge(_good, _real)["ok"] and not vc.judge({**_good, "last_sound_at": 8}, _real)["ok"]
+      and not vc.judge({**_good, "would_mute": True}, _real)["ok"] and not vc.judge({**_good, "problems": [{"must_fix": True}]}, _real)["ok"]
+      and not vc.judge({}, _real)["ok"])
+check("video check: one failed call is never a pass",
+      not vc.report("x", _real, {"Gemini": ("m", _good, vc.judge(_good, _real)), "ChatGPT": ("down", None, None)})[1]
+      and vc.report("x", _real, {"Gemini": ("m", _good, vc.judge(_good, _real))})[1] and not vc.report("x", _real, {})[1])
+check("video check: only files under visuals/ can be read",
+      vc.PATH.fullmatch("visuals/tech-shorts/2026-12-19-a/short.mp4") and not any(vc.PATH.fullmatch(b) for b in
+      ("slack-chat.jsonl", "visuals/../slack-chat.jsonl", "visuals/a/b.md", "visuals/a/b.mp4?ref=x", "/visuals/a/b.mp4", "visuals/a/../b.mp4")))
+check("video check: the newest plain audio model is picked",
+      vc.audio_model(["gpt-5.5", "gpt-audio", "gpt-audio-1.5", "gpt-audio-mini", "gpt-audio-2025-08-28"]) == "gpt-audio-1.5" and vc.audio_model(["gpt-5.5"]) is None)
+
 print("\nALL PASSED" if not fails else f"\n{fails} FAILED"); sys.exit(1 if fails else 0)

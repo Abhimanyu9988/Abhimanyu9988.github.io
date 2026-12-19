@@ -1,0 +1,43 @@
+name: video-check
+# Gemini watches and listens to a finished video and ChatGPT listens to its sound, before it is posted (Abhi, 19 Dec
+# 2026: "Work with gemini and chatgpt for what you can't do"). It reads one file from the private team-admin repository
+# with a read-only token, writes nothing, and runs code from main only. Costs a few cents; the budget is checked first.
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "A file in team-admin, e.g. visuals/tech-shorts/<slug>/short.mp4"
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.repository == 'Abhimanyu9988/Abhimanyu9988.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/create-github-app-token@v2
+        id: admin
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          owner: Abhimanyu9988
+          repositories: team-admin
+          permission-contents: read
+      - run: pip install -q pyyaml==6.0.3 && (command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null))
+      - name: Gemini watches and listens, ChatGPT listens
+        run: python3 pipeline/video_check.py
+        env:
+          VIDEO: ${{ inputs.video }}
+          ADMIN_TOKEN: ${{ steps.admin.outputs.token }}
+          GH_READ_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          MODEL_AUTO: ${{ vars.MODEL_AUTO }}
