@@ -62,7 +62,9 @@ def save(path, text):
     urllib.request.urlopen(req, timeout=60).close()
 
 def _ffmpeg(*args):
-    return subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-y", *args], capture_output=True, text=True, timeout=600)
+    """Our own renders only. It gets no key or token in its environment, only PATH."""
+    return subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-y", *args], capture_output=True, text=True, timeout=600,
+                          env={"PATH": os.environ.get("PATH", "")})
 
 def measure(log):
     """Length, loudest point and the time of the last sound, from ffmpeg's silencedetect and volumedetect output."""
@@ -167,7 +169,7 @@ def main():
         real = measure(_ffmpeg("-i", src, "-af", f"silencedetect=n={QUIET_DB}dB:d=0.7,volumedetect", "-vn", "-f", "null", "-").stderr)
         if not 0 < real["length"] <= MAX_SECONDS:
             sys.exit(f"the file is {real['length']} s long, the limit is {MAX_SECONDS} s")
-        if real["has_sound"]:
+        if real["has_sound"] or not video:
             _ffmpeg("-i", src, "-vn", "-ac", "1", "-b:a", "128k", mp3)
         if video:                                   # one format both old and new models take, small enough to send inline
             _ffmpeg("-i", src, "-vf", "scale=720:-2", "-c:v", "libx264", "-crf", "26", "-preset", "veryfast",
