@@ -19,7 +19,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - run: pip install -q pyyaml==6.0.3
+      - run: pip install -q pyyaml==6.0.5
       - uses: actions/create-github-app-token@v2
         id: admin
         with:

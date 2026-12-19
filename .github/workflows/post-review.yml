@@ -42,7 +42,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - run: pip install -q pyyaml==6.0.3
+      - run: pip install -q pyyaml==6.0.5
       - name: clean pass from ChatGPT, Gemini and Claude Opus (or ChatGPT + Opus double check for a post)
         run: python3 pipeline/post_review.py
         env:
