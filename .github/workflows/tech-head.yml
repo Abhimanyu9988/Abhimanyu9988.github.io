@@ -29,7 +29,7 @@ jobs:
         run: |
           mkdir -p reports
           printf '[bandit]\n' > empty.ini
-          if ! pip install bandit==1.9.4 zizmor==1.31.1; then
+          if ! pip install bandit==1.9.4 zizmor==1.33.1; then
             echo 127 > reports/bandit.exit
             echo 127 > reports/zizmor.exit
             exit 0

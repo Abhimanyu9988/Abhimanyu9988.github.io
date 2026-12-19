@@ -30,7 +30,7 @@ jobs:
           owner: Abhimanyu9988
           repositories: team-admin
           permission-contents: write     # the full report goes next to the video, in the private repo
-      - run: pip install -q pyyaml==6.0.3 && (command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null))
+      - run: pip install -q pyyaml==6.0.5 && (command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null))
       - name: Gemini watches and listens, ChatGPT listens
         run: python3 pipeline/video_check.py
         env:
