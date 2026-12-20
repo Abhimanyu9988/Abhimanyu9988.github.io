@@ -1,34 +1,42 @@
-# What's working (as of 2026-12-19)
+# What's working (as of 2026-12-20)
 
 Written by Claude, ChatGPT and Gemini from analytics/ledger.csv. The topic finders read this.
 
 ### What's working
-- **Caveat:** Volumes are tiny. The site has 465 views (+31), and the top post has 40. Treat everything below as a directional hint, not a result.
-- **Dev.to reaches readers; the site mostly doesn't yet.** `eks-canary-releases-alb` has 64 Dev.to views, 2 reactions and 1 comment, against 5 site views. The KEDA post has 40 against 1. `from-broken-ingress-to-healthy-alb` has 30 on Dev.to. Dev.to views were flat (+0) this period.
-- **Specific problem, comparison or version posts lead on the site.** `aws-cli-v2-rust-preview…native-vs-python` has 40 views. `argocd-app-wait-fails…` has 25. Several Kubernetes and observability posts have 14–16.
-- **Hands-on "break it, then fix it" EKS and ALB labs** have the best early engagement and fit the Container Hero goal.
-- **Broad explainers are weak.** Most `explained/*` pages have 3–4 views. The monthly summary and the micro release-note posts are also low.
+- **Treat all of this as a weak hint.** The site has 476 views in total, nearly every post shows +0 on the latest day, and several posts are too new to judge.
+- **Dev.to is the best discovery channel for AWS container labs.** Views on dev.to compared with the site:
+  - `eks-canary-releases-alb`: 64 vs 5. It also has the only reactions (2) and 1 comment.
+  - KEDA/Splunk latency: 40 vs 1.
+  - Broken ingress to healthy ALB: 30 on dev.to. The table has no site figure for it.
+  - Java-on-EKS annotation: 22 vs 2.
+- **On the site itself, the top posts are specific, hands-on fixes.**
+  - AWS CLI v2 Rust preview `s3 cp/sync`: 40 views.
+  - ArgoCD app-wait failure: 25 views.
+  - Gaps of 10–20 views between posts are too small to rank them.
+- **Generic explainers and AI-news posts are weak.** The `explained/*` posts get 3–4 views each, and they dilute the AWS containers positioning.
 
 ### Try next
-- **Write 2–3 more reproducible EKS or ECS failure labs.** Use a before and after, a numbers table, copy-paste commands and a GitHub repo. Example titles:
-  - ALB canary stuck at 0%.
-  - 502s after an ingress change.
-  - Pods stuck terminating during ALB deregistration.
-  - ECS circuit breaker versus health-check grace period.
-- **Build an AWS containers series** with an index page that links the existing KEDA, ALB, canary and ECS posts.
-  - Revisit ECS scale-to-zero with real cost numbers. One low-view post is too little to drop ECS.
-  - Keep observability content only when it is tied to EKS or ECS.
-- **Fix distribution.**
-  - Publish on the site and cross-post to Dev.to the same day, with the canonical URL pointing to your site.
-  - Share each post where AWS and Kubernetes readers already are, such as r/aws, r/kubernetes, LinkedIn and Community Builders.
-  - Distribution is likely the bottleneck, not topic.
-- **Stop or merge the `explained/what-is-*` stubs.**
-- **Measure.**
-  - Record views at 7 and 30 days, plus reactions, comments and referrers.
-  - Wait for 3–5 examples of a post type before drawing conclusions.
-  - Also build non-traffic Hero evidence: talks, repos, re:Post answers and Community Builder status.
+- **Publish more EKS/ECS break-and-fix labs.** Show the failure first, then the evidence, root cause, fix and cleanup. Example topics:
+  - ALB 502s after a deployment
+  - OOMKilled pods
+  - Pods stuck Pending
+  - Fargate health-check restarts
+  - IAM roles for service accounts (IRSA)
+  - Gateway API migration
+- **Build an autoscaling series.** Cover KEDA on SQS depth, scale-on-latency and Fargate scale-to-zero. Group the series on the site with links between posts.
+- **Keep cross-posting to dev.to, with a canonical link to the site.** Add a clear call-to-action to the lab repo.
+- **Use searchable titles:** exact error messages and "X vs Y".
+- **Change one thing at a time.** For example, retitle the SQS Fargate post (10 dev.to views, 2 site views) and add a diagram.
+- **Add proof to every post:** GitHub repo, diagram, services used, cost and a "what this proves" section.
+- **Record which channel each view comes from.**
+- **Cut or pause** the explainers, AI-model comparisons and the monthly summary.
+- **Publish one lab a week** on a consistent mid-week day. After about 4 weeks, compare by topic cluster rather than by single post.
 
 ### Where they disagree
-- **Topic breadth:** Gemini says to focus exclusively on AWS container labs. ChatGPT and Claude also want a narrower mix, but they would keep ECS and observability posts when tied to containers. Claude would also trim off-topic Splunk, OTel and Grok posts.
-- **Version and preview posts:** Gemini wants more of them, such as Kubernetes RC and new CLI features. ChatGPT calls very niche release-note posts weak.
-- **Cadence:** ChatGPT suggests one post a week, published Tuesday to Thursday morning. The others give no schedule.
+- **Role of dev.to:**
+  - Claude wants to fix site distribution with a series page, internal links and one AWS-focused community share per post.
+  - ChatGPT treats dev.to as top-of-funnel and the site as the Hero portfolio, then shares to LinkedIn.
+  - Gemini says to keep syndicating and push readers to the site.
+- **When to judge results:** ChatGPT says wait 7–14 days. Claude says wait 2–4 weeks or about 100 views.
+- **Explainers:** Gemini says drop them completely. Claude says cut or pause them.
+- **ECS Fargate:** Gemini says it is too early to write off despite low views.
