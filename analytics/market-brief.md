@@ -6,29 +6,28 @@ Abhi's own topic ideas. Put these first:
 End of his ideas.
 
 What worked for others:
-- Martin Hettervik (per the summary): Splunk MVP April 2024, later named to 2026–2027 SplunkTrust. He published a handful of deep practitioner posts on the Splunk Community Blog, spread over months: tstats/TERM/PREFIX search optimisation (Oct 2025), source types Q&A (Mar 2026), finding the worst searches (May 2026). That is far below two a week.
-- Hettervik reused one article topic (tstats/TERM/PREFIX) in a Splunk Champions Lightning Talk and also presented at the Nordic Splunk User Conference. The article was one part of a wider presence, not the only channel.
-- Rich Mahlerwein took a non-writing route. He gave the Splunk docs team feedback, earned a Document Feedback Champion trophy, became more involved in the community, and then became SplunkTrust. He now works at partner Sideview.
-- Chris Kurtz, an ASU Splunk administrator, was named a SplunkTrust Community MVP in the program's first year. The summary says the route was practitioner and community work, not a content campaign.
-- Per the summary's reading of Splunk's program page, selection rests on community engagement: answers in Splunk Answers, user group events, and helping in Community Slack. The summary found no article-count threshold. The pages I have are only titles and links, so these points are unverified until you read the official pages.
+- Splunk's MVP page bases selection on activity inside Splunk's community: solutions in Splunk Answers, hosting Splunk User Group events, and helping users in Community Slack. Other help to community members through the year can count too. The summary reports this from the official page.
+- Splunk says the exact MVP criteria are secret, to avert gaming. Selection is annual, with scoring and review of the most active members. MVPs are described as highly active members just under the SplunkTrust cutoff.
+- The first MVP cohort came from Splunk Answers participation and top Splunk User Group leaders. Splunk calls MVP the path to SplunkTrust, and SplunkTrust lists volunteering as a Community blog author as a contribution area.
+- Splunk has shared Lantern-style articles written by SplunkTrust and MVP members, so Splunk publishing your writing is a documented route. The pages here don't show how any named person got there.
+- For AWS visibility, the summary says the repeated route is AWS Community Builders. Ismail G (Data track) recreated problems in AWS, tested solutions and wrote a detailed Dev.to article. He credits consistency and real-world experience. Jansen Ang and Kento Ikeda published Splunk/AWS-related articles in the Community Builders org on dev.to.
 
 Topics to try:
-- Which Splunk searches are slowing your environment, and how do you find and fix them? Follow the practitioner performance angle that Hettervik's posts used, and add an AWS data-source example.
-- tstats vs. raw search on AWS log data (CloudTrail, VPC Flow, WAF): where does the speed-up actually show up? This surprise-style question fits both audiences and could be reused as a talk.
-- Splunk alerts to Amazon EventBridge, and Federated Search for S3 on AWS WAF logs: what breaks when you follow the existing vendor tutorials? The summary says the vendor authors of these topics are Splunk employees, so this is a gap a practitioner can fill. Check the original posts first.
-- What did you learn answering real Splunk Answers questions this month? Turn each recurring question into a how-to. This links the writing to the engagement the program describes.
-- What is the real MVP/SplunkTrust path and timeline? Write it up after you have checked the official source, since the 2026–27 cohort appears to be announced already and the next window is unconfirmed.
+- Splunk MCP server on AWS: what Splunk Cloud ships automatically in AWS regions versus the manual install on Splunk Enterprise, and where it trips people up.
+- How to trace and verify Splunk queries run by an AI agent, using Amazon Bedrock AgentCore Observability. This is a gap that Jansen Ang's article only partly covers.
+- What changes for SRE teams when AWS DevOps Agent integrates with Splunk alongside CloudWatch, Datadog and Grafana. Write it as a problem-led take, not a feature overview.
+- I reproduced a real Splunk-on-AWS problem and here is the fix. This follows Ismail G's method of recreating the issue, testing solutions and then writing it up.
+- Why the Splunk MVP timeline doesn't match a January 2027 goal: a plain-language guide to Splunk Answers, user groups and Slack contributions, written after checking the official MVP page.
 
 Avoid:
-- Planning around becoming MVP by January 2027. The 2026–2027 cohort appears already announced, selection looks annual, and the next window is unconfirmed. Check the official source.
-- Treating two articles a week as the proven route. The one close example shows a few deep posts over months, and the summary found no article-count requirement. Quality, specificity and community help matter more than volume.
-- Assuming eligibility or criteria. The summary says SplunkTrust is for customers and partners only, and MVP eligibility was not confirmed. Verify before planning.
-- Copying Splunk-employee AWS integration writers as an MVP model. The summary says they are employees, so their path isn't one a community member can follow. Also, nothing found shows how AWS notices individual authors, so don't assume AWS visibility will come from Splunk posts.
+- Don't assume blogging alone earns Splunk MVP. The official page lists Answers solutions, user-group events and Slack help, and I found no blog criterion for MVP.
+- Don't plan around a January 2027 MVP date. The 2026–2027 cohort is already announced and the next cycle looks like mid-2027, which is unconfirmed. Check the MVP page.
+- Don't treat the Builder-selection guide's advice as official AWS criteria. It is one author's opinion. Also don't quote any MVP rules beyond the official source, since the specifics are secret.
+- Don't cite old pages (2017–2020 era SplunkTrust and awards posts) as current program rules, and don't claim reach or results for the example authors. The pages give none.
 
 Sources:
-- https://community.splunk.com/t5/Community-Blog/re-Introducing-the-Splunk-Community-Champions-2026-2027-Splunk/ba-p/762396
 - https://community.splunk.com/t5/Splunk-MVP/ct-p/splunkmvp
-- https://community.splunk.com/t5/Community-Blog/SplunkTrust-Where-Are-They-Now-Rich-Mahlerwein/ba-p/641918
-- https://www.splunk.com/en_us/blog/learn/splunk-community.html
-- https://docs.splunk.com/Documentation/Community/1.0/community/Trust
+- https://community.splunk.com/t5/Community-Blog/re-Introducing-the-Splunk-Community-Champions-2026-2027-Splunk/ba-p/762396
 - https://community.splunk.com/t5/SplunkTrust/ct-p/splunk-trust
+- https://community.splunk.com/t5/Community-Blog/Discover-SplunkTrust-and-MVP-Articles-Instant-Translation-and/ba-p/694740
+- https://www.splunk.com/en_us/blog/learn/splunk-community.html
