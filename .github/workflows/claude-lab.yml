@@ -3,6 +3,8 @@ name: claude-lab
 # separate runners, and uploads both runs' evidence. The lab code comes from a pinned ShowMerit commit, written and
 # reviewed in chat, never from a pull request. The team's Claude key reaches only the lab step, as CLAUDE_LAB_API_KEY;
 # the OpenAI key does too, as OPENAI_LAB_API_KEY, but only when the run asks for it with openai=true;
+# the Gemini key does too, as GEMINI_LAB_API_KEY, but only when the run asks for it with gemini=true
+# (Abhi, 20 Dec 2026, 10:19, yes to giving the lab our Gemini key for a test of about $1);
 # lab code must run any model-written code with an empty environment. The monthly budget is checked first (rule 13).
 on:
   workflow_dispatch:
@@ -17,6 +19,11 @@ on:
         type: string
       openai:
         description: "also give the lab step the team's OpenAI key (for a lab that compares ChatGPT with Claude)"
+        required: false
+        default: false
+        type: boolean
+      gemini:
+        description: "also give the lab step the team's Gemini key (for a lab that compares Gemini with ChatGPT)"
         required: false
         default: false
         type: boolean
@@ -60,6 +67,7 @@ jobs:
           LAB: ${{ inputs.lab }}
           CLAUDE_LAB_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_LAB_API_KEY: ${{ inputs.openai && secrets.OPENAI_API_KEY || '' }}
+          GEMINI_LAB_API_KEY: ${{ inputs.gemini && secrets.GEMINI_API_KEY || '' }}
         run: |
           [ -f budget-ok ] || { echo "budget stop: nothing run"; exit 0; }
           OUT=evidence/run${{ matrix.attempt }} bash "site/labs/$LAB/check.sh"
