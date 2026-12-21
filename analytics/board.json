@@ -1,7 +1,14 @@
 {
- "updated": "2026-12-19T00:08:07Z",
+ "updated": "2026-12-21T11:14:42Z",
  "columns": {
   "needs": [
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54783",
+    "kind": "Review",
+    "title": "[chore][exporter/azuredataexplorer] Enable exhaustive",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54783",
+    "where": "opentelemetry-collector-contrib"
+   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/128",
     "kind": "Review",
