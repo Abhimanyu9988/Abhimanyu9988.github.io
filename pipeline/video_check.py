@@ -10,9 +10,10 @@ Output:  the full report as <VIDEO>.check.md next to the file, in the private te
          gets only each listener's verdict, ending "VIDEO CHECK: PASS" or "VIDEO CHECK: FIX".
 Must not: post, change the video, or tell the models what the sound is meant to be. They say what they hear, unprompted,
          and code compares the time of the last sound with ffmpeg's own measurement. A model that gets that wrong didn't
-         really listen, and its opinion doesn't count as a pass. What a model hears is an opinion, never evidence.
+         really listen, and its opinion doesn't count as a pass. One exception since 22 Dec 2026 (Abhi's yes): ChatGPT's
+         audio model hears every word but can't tell time, so it may prove it listened by its words (by_words). What a model hears is an opinion, never evidence.
 """
-import base64, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.parse, urllib.request
+import base64, difflib, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.parse, urllib.request
 import budget, llm
 
 ADMIN_REPO = "Abhimanyu9988/team-admin"
@@ -92,6 +93,22 @@ def judge(heard, real):
     must = [p for p in heard.get("problems") or [] if isinstance(p, dict) and p.get("must_fix")]
     return {"listened": listened, "ok": listened and not must and heard.get("would_mute") is False}
 
+MIN_WORDS, SAME_WORDS = 20, .85     # proof by words needs this much speech, and this share of it the same as Gemini's
+
+def words(heard):
+    return re.findall(r"[a-z0-9]+", str((heard or {}).get("speech") or "").lower().replace("'", "").replace("\u2019", ""))
+
+def by_words(got):
+    """ChatGPT got the clock wrong: it still listened if Gemini, whose clock was right, heard the same words. Nothing else
+    changes: a must-fix, "would mute", a failed call, too little speech or other words still block. Gemini has no such way."""
+    (_, g, gv), (model, c, cv) = got.get("Gemini", (0, None, None)), got.get("ChatGPT", (0, None, None))
+    if g is None or c is None or cv["listened"] or not gv["listened"]:
+        return
+    a, b = words(g), words(c)
+    if min(len(a), len(b)) >= MIN_WORDS and difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() >= SAME_WORDS:
+        must = any(isinstance(p, dict) and p.get("must_fix") for p in c.get("problems") or [])
+        got["ChatGPT"] = (model, c, {"listened": True, "by_words": True, "ok": not must and c.get("would_mute") is False})
+
 def gemini(media, mime, video):
     ask = ASK.format(what="video" if video else "sound", verb="hear and see" if video else "hear",
                      extra=',\n "seen": "what happens on screen, in two sentences",\n "sound_fits": "does the sound match what moves on screen?"' if video else "",
@@ -141,7 +158,7 @@ def report(path, real, got):
         if heard is None:
             out += [f"### {who}: could not check", clean(model), ""]; continue
         out += [f"### {who} ({model}): {'ok' if v['ok'] else 'FIX'}",
-                f"- really listened: {'yes' if v['listened'] else 'NO'} (says the last sound ends at {clean(heard.get('last_sound_at'))} s)"]
+                f"- really listened: {'yes, by its words' if v.get('by_words') else 'yes' if v['listened'] else 'NO'} (says the last sound ends at {clean(heard.get('last_sound_at'))} s)"]
         out += [f"- hears {clean(s.get('from'))}-{clean(s.get('to'))} s: {clean(s.get('what'))}" for s in (heard.get("sounds") or [])[:12] if isinstance(s, dict)]
         out += [f"- {k}: {clean(heard[k])}" for k in ("speech", "music", "feels", "would_mute", "seen", "sound_fits") if k in heard]
         out += [f"- {'MUST FIX' if p.get('must_fix') else 'could be better'} at {clean(p.get('at'))} s: {clean(p.get('problem'))} -> {clean(p.get('fix'))}"
@@ -152,7 +169,7 @@ def report(path, real, got):
 
 def public(got, ok):
     """What the public log may show: verdicts only, nothing seen or heard in the video."""
-    rows = [f"- {who}: " + ("could not check" if heard is None else f"{'ok' if v['ok'] else 'FIX'}, really listened: {'yes' if v['listened'] else 'NO'}")
+    rows = [f"- {who}: " + ("could not check" if heard is None else f"{'ok' if v['ok'] else 'FIX'}, really listened: {'yes, by its words' if v.get('by_words') else 'yes' if v['listened'] else 'NO'}")
             for who, (_, heard, v) in got.items()]
     return "\n".join(["## Video check", "", *rows, "", "Full report: next to the video in team-admin, <video>.check.md", "",
                       f"VIDEO CHECK: {'PASS' if ok else 'FIX'}", ""])
@@ -189,6 +206,7 @@ def main():
                 got[who] = (model, heard, judge(heard, real))
             except (RuntimeError, OSError, ValueError, KeyError) as e:      # a failed call is never a pass
                 got[who] = (f"{type(e).__name__}: {str(e)[:300]}", None, None)
+    by_words(got)
     md, ok = report(path, real, got)
     save(path, md)
     md = public(got, ok)

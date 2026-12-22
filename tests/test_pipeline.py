@@ -1316,5 +1316,18 @@ _pub = vc.public({"Gemini": ("m", {**_good, "speech": "SECRET", "feels": "SECRET
 check("video check: the public log shows verdicts, never what is in the video", "SECRET" not in _pub and _pub.strip().endswith("VIDEO CHECK: FIX"))
 check("video check: the newest plain audio model is picked",
       vc.audio_model(["gpt-5.5", "gpt-audio", "gpt-audio-1.5", "gpt-audio-mini", "gpt-audio-2025-08-28"]) == "gpt-audio-1.5" and vc.audio_model(["gpt-5.5"]) is None)
+_say = "we broke five apps in our test cluster and gave it a read only account so it can not change anything at all today"
+def _words(g, c):
+    got = {"Gemini": ("m", g, vc.judge(g, _real)), "ChatGPT": ("m", c, vc.judge(c, _real))}
+    vc.by_words(got); return vc.report("x", _real, got)[1]
+_g, _c = {**_good, "speech": _say}, {**_good, "speech": _say, "last_sound_at": 35}
+check("video check: ChatGPT with a wrong clock passes only by hearing the words Gemini heard",
+      _words(_g, _c) and not _words(_g, {**_c, "speech": "none"}) and not _words(_g, {**_c, "speech": "a person talks about something " * 5})
+      and not _words({**_g, "speech": "hello there"}, {**_c, "speech": "hello there"}))
+check("video check: by its words, a must-fix or a mute still blocks, and Gemini's clock must be right",
+      not _words(_g, {**_c, "would_mute": True}) and not _words(_g, {**_c, "problems": [{"must_fix": True}]})
+      and not _words({**_g, "last_sound_at": 35}, _c) and not _words({**_g, "last_sound_at": 35}, _g))
+got = {"Gemini": ("m", _g, vc.judge(_g, _real)), "ChatGPT": ("down", None, None)}; vc.by_words(got)
+check("video check: by its words, a failed call stays a failed call", not vc.report("x", _real, got)[1])
 
 print("\nALL PASSED" if not fails else f"\n{fails} FAILED"); sys.exit(1 if fails else 0)
