@@ -43,6 +43,13 @@ jobs:
               f.write(r.read())
           print("narration.mp3", os.path.getsize("narration.mp3"), "bytes")
           PY
+      - name: print
+        # Chat sessions can't reach the artifact storage host, so the MP3 is also printed as base64
+        # between markers; readers rebuild it from the run log.
+        run: |
+          echo "=====TTS-BEGIN====="
+          base64 -w 76 narration.mp3
+          echo "=====TTS-END====="
       - uses: actions/upload-artifact@v4
         with:
           name: narration
