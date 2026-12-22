@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-22T13:52:17Z",
+ "updated": "2026-12-22T14:03:52Z",
  "columns": {
   "needs": [
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54872",
-    "kind": "Review",
-    "title": "[chore][receiver/flink_metrics] Enable forbidigo",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54872",
-    "where": "opentelemetry-collector-contrib"
-   },
    {
     "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54879",
     "kind": "Review",
     "title": "[chore] Enable errcheck for the Flink Metrics receiver",
     "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54879",
+    "where": "opentelemetry-collector-contrib"
+   },
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54872",
+    "kind": "Review",
+    "title": "[chore][receiver/flink_metrics] Enable forbidigo",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54872",
     "where": "opentelemetry-collector-contrib"
    },
    {
