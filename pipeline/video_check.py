@@ -30,6 +30,7 @@ Reply with one JSON object:
  "feels": "one sentence: how this sound is to listen to on a phone",
  "would_mute": true or false,
  "problems": [{{"at": seconds, "problem": "...", "fix": "...", "must_fix": true or false}}]{extra}}}
+Every time is the total number of seconds from the start: 2 minutes 5 seconds is 125, never 2.05 or 2:05.
 Problems: harsh, clipped, too loud, too quiet, annoying when it repeats, a sound that stops or starts oddly{seen}.
 must_fix is only for what would make a normal viewer mute it or swipe away. An empty list is a fine answer."""
 
