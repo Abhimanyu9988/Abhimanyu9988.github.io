@@ -1306,6 +1306,8 @@ check("video check: a listener passes only if it heard the real ending and nothi
       vc.judge(_good, _real)["ok"] and not vc.judge({**_good, "last_sound_at": 8}, _real)["ok"]
       and not vc.judge({**_good, "would_mute": True}, _real)["ok"] and not vc.judge({**_good, "problems": [{"must_fix": True}]}, _real)["ok"]
       and not vc.judge({}, _real)["ok"])
+check("video check: the question asks for total seconds, and 3.24 for 3 min 24 s still fails",
+      "total number of seconds" in vc.ASK.format(what="video", verb="hear", extra="", seen="") and not vc.judge({**_good, "last_sound_at": 3.24}, {**_real, "last_sound": 204.0})["ok"])
 check("video check: one failed call is never a pass",
       not vc.report("x", _real, {"Gemini": ("m", _good, vc.judge(_good, _real)), "ChatGPT": ("down", None, None)})[1]
       and vc.report("x", _real, {"Gemini": ("m", _good, vc.judge(_good, _real))})[1] and not vc.report("x", _real, {})[1])
