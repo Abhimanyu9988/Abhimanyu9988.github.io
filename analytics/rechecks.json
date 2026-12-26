@@ -103,6 +103,14 @@
    }
   },
   "count-every-order-once-with-prometheus-and-opentelemetry": {
+   "aws": {
+    "date": "2026-12-26",
+    "passed": true,
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/51880070338",
+    "versions": {
+     "python": "3.15-slim"
+    }
+   },
    "free": {
     "date": "2026-12-16",
     "links": {
@@ -755,5 +763,5 @@
    }
   }
  },
- "updated": "2026-12-23T02:24:29Z"
+ "updated": "2026-12-26T02:20:53Z"
 }
