@@ -1,23 +1,10 @@
 {
- "round": 2,
+ "round": 3,
  "Editor": [
   {
-   "problem": "Earlier point 3 is only half fixed. fix.sh now drains and reboots the nodes one at a time, but start_clock is still 820 s. Repository pods and the node dnf steps already take up to ~300 s. Each node then needs up to ~100 s to drain, up to 300 s in the Ready loop and up to 90 s for the uname read. The loop gives up when 200 s are left, and the final Splunk wait is cut down by cap(w, 40). Node-b will probably not reach Ready, or its 120 s after-Ready window won't have landed in Splunk yet. The run would then report not_fixed and a too-low splunk_points_after_reboot for node-b.",
-   "fix": "In fix.sh set `start_clock 1200 not_fixed` as asked before. Print `remaining` before the Splunk read as well as before each reboot, so a shortened window shows up in the output."
-  },
-  {
-   "problem": "New: reproduce.sh gates 'reproduced' on unlocked_plain being unfixed (`[ is_fixed ... unlocked_plain = 0 ]`). Whether the unlocked plain upgrade installs the fix is one of the four answers the open question asks for, and it is unknown today. If the EKS node follows the latest repository, a real finding gets labelled not_reproduced and the pipeline may stop before fix.sh. That contradicts the earlier fix, which asked for node_unlocked_plain_fixed to be recorded as present.",
-   "fix": "Remove unlocked_plain from the reproduce gate and only record it, as already done for the locked advisory step. Gate only on node_running_fixed_before=0, the locked plain upgrade installing no fix, and the img17/img19 contrast."
-  },
-  {
-   "problem": "Earlier point 1 is not shown fixed. main.tf isn't in the plan, and the README says 'pinned through its SSM parameter', which could still be the recommended parameter. No check makes sure the nodes really run v20261216. The second half of that fix is also missing: the recommended AMI's name is printed, but nothing says whether its kernel has the fix, so 'wait for a new node AMI' can't be offered to readers as an option.",
-   "fix": "In reproduce.sh, `fail` if ami_of for node-a or node-b does not contain v20261216, and show main.tf using the release-specific SSM parameter or the AMI name. Print the recommended AMI's release version. If it is newer than v20261216, compare its base AL2023 version with 2023.12.20261218 and record recommended_ami_kernel_fixed (op present)."
+   "problem": "Earlier point 3 is still not shown fixed, in either half. (a) main.tf is still not in the plan. The README still says only 'pinned through its SSM parameter'. In the visible reproduce.sh, node_before only prints the AMI name, and its own comment says it 'never calls fail'. The only 'stops if a node is not on v20261216' is in comments and the README. The code that would do it is either in the truncated results section or not written. (b) recommended_ami_kernel_fixed is in the takeaway ('whether the recommended EKS AMI on the day already carries the fix') and in the contract. But nothing in lib.sh or the visible reproduce.sh maps the recommended AMI to the AL2023 version it is built on. ami_name returns only id, name and date, and an EKS AMI name does not contain the AL2023 version. check.sh only greps the first '# AMI Release' header. As written, the readers' 'wait for a new node AMI' option has no measured answer.",
+   "fix": "(a) Add main.tf to the plan, with the AMI data source on the release-specific parameter \u2026/amazon-eks-node-al2023-x86_64-standard-1.34-v20261216/image_id. In reproduce.sh section 1, right after nodes.txt is written and before helm or any dnf step, add `for n in $(cat nodes.txt); do ami_of \"$n\" | grep -q 'v20261216' || fail \"$n is not on EKS AMI v20261216: $(ami_of \"$n\")\"; done`. Do this only when AL=1. Print node_kernel_locked and node_installed_fixed with measure for every step and both nodes. (b) Add a lib.sh helper, rec_al2023_version. It takes the release tag (vYYYYMMDD) from the recommended AMI's name, curls the EKS AMI CHANGELOG, finds that '# AMI Release <tag>' section, and pulls the al2023-ami-minimal-<version> string. Print the tag and that version. Then emit `measure recommended_ami_kernel_fixed recommended <1 if version >= 2023.12.20261218 by sort -V, else 0>`, or 'unknown' with the reason if the section isn't found. Run it in check.sh too, so the parse is proven for free."
   }
  ],
- "Marketing": [
-  {
-   "problem": "Earlier point 2 is only partly fixed. The title now has the CVE, Amazon Linux 2023, EKS and versionlock, and \"on EC2\" is gone, so the EC2 point is fixed. But \"Versionlock, Releasever, Reboot\" is still a keyword list that reads like a label. It doesn't name what the reader wants, which is the fixed kernel running on the node. It also doesn't say the lab found the exact steps. Nobody searching for this fix would type those three nouns as a sentence. This is the only title option, so the topic can't be confirmed under it.",
-   "fix": "Replace the title with one that leads with the gain, names the CVE, and credits AWS and EKS with the answer. For example: \"Getting the CVE-2026-145930 Kernel Fix Running on Amazon Linux 2023 EKS Nodes: The Versionlock and --releasever Steps That Work\". Keep \"EKS nodes\" and \"Amazon Linux 2023\" in the title. Don't use \"EC2\" or \"zero reboot\", because the lab shows neither. Add ALAS2023-2026-3660 or 6.12.120-145.220 to the subtitle or slug."
-  }
- ]
+ "Marketing": []
 }
