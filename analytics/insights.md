@@ -1,42 +1,32 @@
-# What's working (as of 2026-12-20)
+# What's working (as of 2026-12-27)
 
 Written by Claude, ChatGPT and Gemini from analytics/ledger.csv. The topic finders read this.
 
 ### What's working
-- **Treat all of this as a weak hint.** The site has 476 views in total, nearly every post shows +0 on the latest day, and several posts are too new to judge.
-- **Dev.to is the best discovery channel for AWS container labs.** Views on dev.to compared with the site:
-  - `eks-canary-releases-alb`: 64 vs 5. It also has the only reactions (2) and 1 comment.
-  - KEDA/Splunk latency: 40 vs 1.
-  - Broken ingress to healthy ALB: 30 on dev.to. The table has no site figure for it.
-  - Java-on-EKS annotation: 22 vs 2.
-- **On the site itself, the top posts are specific, hands-on fixes.**
-  - AWS CLI v2 Rust preview `s3 cp/sync`: 40 views.
-  - ArgoCD app-wait failure: 25 views.
-  - Gaps of 10–20 views between posts are too small to rank them.
-- **Generic explainers and AI-news posts are weak.** The `explained/*` posts get 3–4 views each, and they dilute the AWS containers positioning.
+- **Data is thin.** The site has 523 views (+47), and most posts have under 20. Treat the patterns below as directional.
+- **Break-it-then-fix-it posts lead on the site.** The two top posts are the AWS CLI v2 Rust preview comparison (40 views) and the ArgoCD wait failure on healthy rollouts with HPA (26). Each names a specific symptom or version change.
+- **dev.to is the discovery channel for EKS and container posts.**
+  - ALB canary: 64 views on dev.to vs 5 on the site.
+  - KEDA latency scaling: 40 vs 1.
+  - Java annotation on EKS: 22 vs 2.
+  - Broken ingress to ALB: 30 on dev.to.
+- **Engagement is almost nil.** dev.to has 2 reactions and 2 comments in total. The comments are on the canary and Java-annotation posts.
+- **Generic `explained/*` posts and AI explainers sit at the bottom** with 2–5 views each. They don't fit the AWS Container Hero goal. AI content only gets views when it is practical DevOps work, such as the Claude DevOps task comparison (16).
 
 ### Try next
-- **Publish more EKS/ECS break-and-fix labs.** Show the failure first, then the evidence, root cause, fix and cleanup. Example topics:
-  - ALB 502s after a deployment
-  - OOMKilled pods
-  - Pods stuck Pending
-  - Fargate health-check restarts
-  - IAM roles for service accounts (IRSA)
-  - Gateway API migration
-- **Build an autoscaling series.** Cover KEDA on SQS depth, scale-on-latency and Fargate scale-to-zero. Group the series on the site with links between posts.
-- **Keep cross-posting to dev.to, with a canonical link to the site.** Add a clear call-to-action to the lab repo.
-- **Use searchable titles:** exact error messages and "X vs Y".
-- **Change one thing at a time.** For example, retitle the SQS Fargate post (10 dev.to views, 2 site views) and add a diagram.
-- **Add proof to every post:** GitHub repo, diagram, services used, cost and a "what this proves" section.
-- **Record which channel each view comes from.**
-- **Cut or pause** the explainers, AI-model comparisons and the monthly summary.
-- **Publish one lab a week** on a consistent mid-week day. After about 4 weeks, compare by topic cluster rather than by single post.
+- Write 2–3 more AWS container failure labs. Use the exact symptom in the title, a reproducible setup, and the fix. Ideas:
+  - EKS pods Pending from VPC CNI IP exhaustion.
+  - Fargate CannotPullContainerError.
+  - ALB 502/504 during rolling deploys.
+  - Argo Rollouts + ALB + HPA showing Degraded.
+  - KEDA vs ECS autoscaling for queue workers.
+- Frame observability posts (OTel on EKS, SQS tracing, collector restarts) as AWS container troubleshooting.
+- Add a GitHub repo with Terraform or eksctl for each lab. Link related posts into a series, for example "EKS traffic: ingress → canary → autoscaling".
+- End each post with a specific question to prompt comments.
+- Share in one or two communities per post, such as r/aws, r/kubernetes or Community Builders. Track which ones send views.
+- Judge results after about 4 weeks and 3 posts. Treat anything under about 30 views as unproven.
 
 ### Where they disagree
-- **Role of dev.to:**
-  - Claude wants to fix site distribution with a series page, internal links and one AWS-focused community share per post.
-  - ChatGPT treats dev.to as top-of-funnel and the site as the Hero portfolio, then shares to LinkedIn.
-  - Gemini says to keep syndicating and push readers to the site.
-- **When to judge results:** ChatGPT says wait 7–14 days. Claude says wait 2–4 weeks or about 100 views.
-- **Explainers:** Gemini says drop them completely. Claude says cut or pause them.
-- **ECS Fargate:** Gemini says it is too early to write off despite low views.
+- **Cross-post timing.** Claude says post on dev.to first or at the same time, with a canonical link to the site. ChatGPT says publish on the site first, then dev.to the same or next day. Gemini says cross-post immediately.
+- **What to do with the explainers.** Claude says cut or pause them. Gemini says drop the "101" posts and keep AI only when it is tied to container work. ChatGPT only notes that they are off-goal.
+- **Extra channels.** Only ChatGPT suggests LinkedIn/X threads.
