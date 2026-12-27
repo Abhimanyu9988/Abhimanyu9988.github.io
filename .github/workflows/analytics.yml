@@ -22,7 +22,7 @@ jobs:
     environment: publish          # DEVTO_API_KEY lives here
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       # The bot may only write analytics/* on the analytics branch, and comment/open the impact log issue.

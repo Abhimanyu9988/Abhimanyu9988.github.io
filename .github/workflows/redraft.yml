@@ -20,7 +20,7 @@ jobs:
       pull-requests: read     # also lets the monthly summary's search see PRs
       actions: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { persist-credentials: false }
       - id: pr
         name: find the lab run and topic

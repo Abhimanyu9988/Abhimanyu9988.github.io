@@ -19,9 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions: { contents: read, issues: write }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { persist-credentials: false }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: publish-state, path: state, persist-credentials: false }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
@@ -38,7 +38,7 @@ jobs:
     permissions: { contents: read, pages: write, id-token: write }
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: main }
       # Medium-ready copies (plain HTML Medium's importer understands), built into the site before Jekyll runs.
       - uses: actions/setup-python@v5
@@ -56,9 +56,9 @@ jobs:
     environment: publish
     permissions: { contents: write, issues: write }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: main, fetch-depth: 0 }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: publish-state, path: state }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
