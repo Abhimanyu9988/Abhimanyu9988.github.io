@@ -1,29 +1,18 @@
 {
- "week": "2026-W50",
+ "week": "2026-W52",
  "target": 3,
- "created": "2026-12-11",
+ "created": "2026-12-27",
  "topics": [
   {
-   "issue": 312,
-   "title": "runAsNonRoot Everywhere? OTel Java Auto-Instrumentation on Restricted EKS",
+   "issue": 328,
+   "title": "Amazon Linux 2023 on EC2: Does dnf upgrade Install the Dirty Wrap Fix?",
    "state": "queued",
-   "signal": "6 independent reports of this symptom: 44 reactions and comments across 6 GitHub issues",
+   "signal": "5 independent reports of this symptom: 32 reactions and comments across 5 GitHub issues",
    "confirmed": true,
-   "picked": false,
+   "picked": true,
    "chat": true,
    "scores": "Marketing 4/5, Editor 3/5",
    "model": "claude-sonnet-5-5"
-  },
-  {
-   "issue": 313,
-   "title": "Pods With Security Groups Can't Reach 169.254.170.23: The EKS Fix, Tested",
-   "state": "queued",
-   "signal": "3 independent reports of this symptom: 50 reactions and comments across 3 GitHub issues",
-   "confirmed": true,
-   "picked": false,
-   "chat": true,
-   "scores": "Marketing 3/5, Editor 3/5",
-   "model": "claude-opus-5-5"
   }
  ]
 }
