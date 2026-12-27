@@ -46,7 +46,7 @@ jobs:
         run: |
           [[ "$LAB" =~ ^[a-z0-9-]{3,90}$ ]] || { echo "bad lab name"; exit 1; }
           [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "sha must be a full commit"; exit 1; }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           path: pipe
@@ -56,7 +56,7 @@ jobs:
         env:
           GH_READ_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: Abhimanyu9988/showmerit
           ref: ${{ inputs.sha }}
