@@ -1,39 +1,23 @@
 {
- "round": 1,
+ "round": 2,
  "Editor": [
   {
-   "problem": "The node AMI comes from the recommended SSM parameter at run time. The brief assumes the newest EKS AMI is v20261216, built on 2023.12.20261215 before the fix, but the run happens later. If a fixed EKS AMI has been published by then, node_running_fixed_before reads 1, reproduce.sh reports not_reproduced, and the paid run has no before-state on the nodes.",
-   "fix": "In main.tf, pin the node AMI by name to the v20261216 AL2023 kernel-6.12 build for EKS 1.34. Read the current recommended SSM AMI separately and print its name and CreationDate, then check with is_fixed whether its kernel6.12 is fixed. A fixed AMI then becomes a reader option ('a new node AMI already has it') instead of a broken run."
+   "problem": "Earlier point 3 is only half fixed. fix.sh now drains and reboots the nodes one at a time, but start_clock is still 820 s. Repository pods and the node dnf steps already take up to ~300 s. Each node then needs up to ~100 s to drain, up to 300 s in the Ready loop and up to 90 s for the uname read. The loop gives up when 200 s are left, and the final Splunk wait is cut down by cap(w, 40). Node-b will probably not reach Ready, or its 120 s after-Ready window won't have landed in Splunk yet. The run would then report not_fixed and a too-low splunk_points_after_reboot for node-b.",
+   "fix": "In fix.sh set `start_clock 1200 not_fixed` as asked before. Print `remaining` before the Splunk read as well as before each reboot, so a shortened window shows up in the output."
   },
   {
-   "problem": "On the nodes, the steps never isolate the two causes. The plain upgrade runs with the versionlock on and the old repository version. The advisory command runs with the lock on and a new releasever. The final step changes the lock and uses the new releasever. Nothing tests 'unlocked, no --releasever', so the article cannot show that both the lock and the repository version have to change on an EKS node.",
-   "fix": "In fix.sh, after `dnf versionlock delete`, run `dnf -y upgrade kernel6.12` with no flags and record node_unlocked_plain_fixed (present) before the unlocked advisory command. Also print `dnf check-release-update` on each node before any change, so the repository version the node is on shows up as effective config."
+   "problem": "New: reproduce.sh gates 'reproduced' on unlocked_plain being unfixed (`[ is_fixed ... unlocked_plain = 0 ]`). Whether the unlocked plain upgrade installs the fix is one of the four answers the open question asks for, and it is unknown today. If the EKS node follows the latest repository, a real finding gets labelled not_reproduced and the pipeline may stop before fix.sh. That contradicts the earlier fix, which asked for node_unlocked_plain_fixed to be recorded as present.",
+   "fix": "Remove unlocked_plain from the reproduce gate and only record it, as already done for the locked advisory step. Gate only on node_running_fixed_before=0, the locked plain upgrade installing no fix, and the img17/img19 contrast."
   },
   {
-   "problem": "Both worker nodes are cordoned (not drained) and rebooted at the same moment. In a two-node cluster that takes down CoreDNS, the Collector's cluster receiver and every agent together. Node Ready time and the agent's first points after Ready then also include cluster-wide recovery, such as the agent's DNS lookup of the ingest endpoint while CoreDNS is down. Readers would patch one node at a time, so the reboot seconds and the 'agent reporting again' result would describe a setup nobody runs.",
-   "fix": "Reboot the nodes one after another: `kubectl drain --ignore-daemonsets --delete-emptydir-data` node-a, reboot it, wait for Ready with a new boot ID, run its Splunk window, uncordon, then repeat for node-b. Raise start_clock in fix.sh to fit, roughly 820 \u2192 1200 s, and print the time left before each reboot."
-  },
-  {
-   "problem": "splunk_points_after_reboot has nothing to compare against. If the filter on k8s.node.name or k8s.cluster.name doesn't match how the agent labels host metrics, the post-reboot read gives 0. That 0 would look exactly like an agent that never came back. A count of points in 120 s also doesn't answer the takeaway's 'reporting again', which is a time.",
-   "fix": "Use the same SignalFlow query on the same node over the 120 s before the reboot and record it as splunk_points_before_reboot, so like is compared with like. Add splunk_first_point_after_ready_s (present): seconds from Ready to the first cpu.utilization point for that node, read at 10 s resolution."
-  },
-  {
-   "problem": "The title promises an answer 'on EC2', but no EC2 instance from the AL2023 AMI is launched. The EC2 path is dnf repoquery in containers that have no kernel, so nothing shows the fix in a running EC2 kernel after a reboot. The title also leaves out EKS, which is where the lab's new finding (the AMI's kernel versionlock) sits.",
-   "fix": "Either add one t3.micro launched from a pinned pre-fix AL2023 AMI (2023.12.20261215) and run plain `dnf upgrade`, the advisory command, a reboot and `uname -r` on it, or retitle to what is measured. For example: 'Getting the Dirty Wrap Kernel Fix onto Amazon Linux 2023 and EKS Nodes: --releasever, the Kernel Versionlock and One Reboot'. If you keep the containers, the article must call them a repository check, not an EC2 install."
+   "problem": "Earlier point 1 is not shown fixed. main.tf isn't in the plan, and the README says 'pinned through its SSM parameter', which could still be the recommended parameter. No check makes sure the nodes really run v20261216. The second half of that fix is also missing: the recommended AMI's name is printed, but nothing says whether its kernel has the fix, so 'wait for a new node AMI' can't be offered to readers as an option.",
+   "fix": "In reproduce.sh, `fail` if ami_of for node-a or node-b does not contain v20261216, and show main.tf using the release-specific SSM parameter or the AMI name. Print the recommended AMI's release version. If it is newer than v20261216, compare its base AL2023 version with 2023.12.20261218 and record recommended_ami_kernel_fixed (op present)."
   }
  ],
  "Marketing": [
   {
-   "problem": "The title promises an answer \"on EC2\", but the plan proves the EC2 path only in amazonlinux containers. Those have no kernel installed, and dnf repoquery stands in for the upgrade. The only real instances are the two EKS nodes. An EC2 engineer who clicks gets a proxy result, not what the title says.",
-   "fix": "Add one real EC2 AL2023 instance launched from a pre-18-Dec AMI to the lab. Run plain dnf upgrade, the advisory command, a reboot and uname -r on it. Otherwise drop \"on EC2\" and retitle for AL2023 instances and EKS nodes, with the container check as supporting evidence."
-  },
-  {
-   "problem": "The only title is a yes/no question that reads like a label. It leaves out the article's most useful finding: on EKS nodes the AMI's kernel versionlock stops AWS's own advisory command from installing the fix. It also has no CVE or ALAS ID, which is what engineers searching for this fix will type. The topic can't be confirmed under this title.",
-   "fix": "Supply a replacement title that names the reader's goal (getting the fix onto a running node) and the EKS versionlock step. It should carry CVE-2026-145930 or ALAS2023-2026-3660 and \"Amazon Linux 2023\". A direction is \"Patching CVE-2026-145930 on Amazon Linux 2023 and EKS nodes: the exact steps that get 6.12.120-145.220 running\". Only use \"zero reboot\" or similar claims if the lab shows them."
-  },
-  {
-   "problem": "The brief's demand label of \"strong\" is overstated. Only one AL2023-specific report exists: issue 1176, with 12 reactions and 3 comments, opened 17 Dec. The AKS, Talos and Fedora CoreOS issues are about other operating systems. The 998M Docker Hub pull count says nothing about demand for this problem.",
-   "fix": "Restate the demand evidence in the brief as one AL2023 issue plus adjacent-distro reports, and score it 3 to 4. Add AL2023-specific evidence, such as AWS forum or re:Post threads, Stack Overflow views, or EKS AMI issues about the kernel update or versionlock, before anyone calls it a 5."
+   "problem": "Earlier point 2 is only partly fixed. The title now has the CVE, Amazon Linux 2023, EKS and versionlock, and \"on EC2\" is gone, so the EC2 point is fixed. But \"Versionlock, Releasever, Reboot\" is still a keyword list that reads like a label. It doesn't name what the reader wants, which is the fixed kernel running on the node. It also doesn't say the lab found the exact steps. Nobody searching for this fix would type those three nouns as a sentence. This is the only title option, so the topic can't be confirmed under it.",
+   "fix": "Replace the title with one that leads with the gain, names the CVE, and credits AWS and EKS with the answer. For example: \"Getting the CVE-2026-145930 Kernel Fix Running on Amazon Linux 2023 EKS Nodes: The Versionlock and --releasever Steps That Work\". Keep \"EKS nodes\" and \"Amazon Linux 2023\" in the title. Don't use \"EC2\" or \"zero reboot\", because the lab shows neither. Add ALAS2023-2026-3660 or 6.12.120-145.220 to the subtitle or slug."
   }
  ]
 }
