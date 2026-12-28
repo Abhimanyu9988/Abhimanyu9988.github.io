@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T13:32:23Z",
+ "updated": "2026-12-28T10:14:58Z",
  "columns": {
   "needs": [
    {
@@ -39,6 +39,13 @@
    }
   ],
   "maybe": [
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/50111",
+    "kind": "Mentioned",
+    "title": "[receiver/sqlserver] Query-plan obfuscation produces invalid XML with duplicate xmlns attributes",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/50111",
+    "where": "opentelemetry-collector-contrib"
+   },
    {
     "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/49370",
     "kind": "Mentioned",
