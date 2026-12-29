@@ -1,18 +1,6 @@
 {
- "week": "2026-W52",
+ "week": "2026-W53",
  "target": 3,
- "created": "2026-12-27",
- "topics": [
-  {
-   "issue": 328,
-   "title": "Amazon Linux 2023 on EC2: Does dnf upgrade Install the Dirty Wrap Fix?",
-   "state": "queued",
-   "signal": "5 independent reports of this symptom: 32 reactions and comments across 5 GitHub issues",
-   "confirmed": true,
-   "picked": true,
-   "chat": true,
-   "scores": "Marketing 4/5, Editor 3/5",
-   "model": "claude-sonnet-5-5"
-  }
- ]
+ "created": "2026-12-29",
+ "topics": []
 }
