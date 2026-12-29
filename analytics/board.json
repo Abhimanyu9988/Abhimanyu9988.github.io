@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T10:14:58Z",
+ "updated": "2026-12-29T00:09:04Z",
  "columns": {
   "needs": [
    {
@@ -44,20 +44,6 @@
     "kind": "Mentioned",
     "title": "[receiver/sqlserver] Query-plan obfuscation produces invalid XML with duplicate xmlns attributes",
     "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/50111",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/49370",
-    "kind": "Mentioned",
-    "title": "Database receivers force a single collection interval for all signals \u2014 no way to collect expensive/slow-changing signals less often",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/49370",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/51878",
-    "kind": "Mentioned",
-    "title": "[processor/k8sattributes] Enrich peer (client/server) IPs with cluster-wide Kubernetes metadata, backed by a shared metadata cache",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/51878",
     "where": "opentelemetry-collector-contrib"
    }
   ],
@@ -114,14 +100,6 @@
     "where": ""
    }
   ],
-  "done": [
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54525",
-    "kind": "Merged",
-    "title": "[receiver/flinkmetrics] Skip uninitialized operator watermarks",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54525",
-    "where": "opentelemetry-collector-contrib"
-   }
-  ]
+  "done": []
  }
 }
