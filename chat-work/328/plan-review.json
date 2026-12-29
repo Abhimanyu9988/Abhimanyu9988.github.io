@@ -1,5 +1,10 @@
 {
- "round": 4,
- "Editor": [],
+ "round": 5,
+ "Editor": [
+  {
+   "problem": "The 10 s host-metrics interval is assumed, never checked. values.yaml sets it under agent.config.receivers.host_metrics, but the chart's receiver is usually keyed hostmetrics. interval_of exists in clock.sh, yet neither script calls it on the rendered agent config. If the override does not take, the agent collects at the chart's 1m default. splunk_points_120s and splunk_first_point_after_ready_s would then measure that default, not 10 s. An unknown receiver key could also stop the agent and fail a paid run.",
+   "fix": "In reproduce.sh section 2, after the rollout, read the rendered agent ConfigMap (kubectl -n splunk get cm splunk-otel-collector-otel-agent -o jsonpath='{.data.relay}'). Run interval_of on the receiver the metrics pipeline actually uses, print it, and record it with measure (for example agent_hostmetrics_interval[agent]=10s). Stop the run before any node step if it is not 10s. Fix the values.yaml key to match whatever the rendered config shows, and run the same check in the kind rehearsal so it fails for free."
+  }
+ ],
  "Marketing": []
 }
