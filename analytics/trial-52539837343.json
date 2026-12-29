@@ -1,0 +1,10 @@
+{
+ "run": "52539837343",
+ "issue": 329,
+ "title": "S3 Intelligent-Tiering Default: Which Upload Tools Send x-amz-storage-class?",
+ "model": "claude-sonnet-5-5",
+ "status": "reproduced_and_fixed",
+ "attempts": 1,
+ "minutes": 20.3,
+ "lab_usd": 0.0
+}
