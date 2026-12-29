@@ -124,6 +124,7 @@ In my run, `reproduce.sh` took 314 s and `fix.sh` 246 s; with the one-node EKS c
 - The bucket default on a real bucket, and where objects end up: the lab records requests, not stored objects.
 - Other versions of these tools, other SDKs, and sync commands such as `aws s3 sync` or `rclone sync`.
 - rclone's multipart path at its own 200 MiB cutoff: the lab lowered it to 8 MiB so the 24 MiB file took that path.
+- Copies above a tool's multipart threshold (8 MiB for the AWS CLI and boto3): those use CreateMultipartUpload and UploadPartCopy, a request path this lab didn't record. The copies here were of 64 KiB objects.
 - Cost: objects under 128 KB are not monitored or auto-tiered by Intelligent-Tiering, so the saving depends on your object sizes.
 
 ## Every file in this lab
