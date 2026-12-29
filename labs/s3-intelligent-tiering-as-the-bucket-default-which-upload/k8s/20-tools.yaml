@@ -1,0 +1,220 @@
+# The upload tools, one pod each, at their newest versions on 29 Dec 2026: AWS CLI v2 2.44.9, boto3 1.45.9 and s3cmd 2.4.0
+# (one Python pod), the AWS SDK for JavaScript v3 3.1198.0 (client-s3 and lib-storage), rclone 1.76.1, and Terraform 1.17.3
+# with the hashicorp/aws provider 6.75.0. Each pod installs its tool with tool.sh setup, turns Ready, and waits for the lab
+# to run tool.sh inside it. The otel pod runs boto3 with OpenTelemetry and sends its spans to Splunk Observability Cloud.
+# reproduce.sh fills in MOTO_IP (rclone with provider AWS addresses the bucket as lab-bucket.moto, so that name must reach
+# the moto Service) and LAB_NAME_VALUE.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: awscli
+  namespace: s3lab
+  labels:
+    app: tool
+spec:
+  restartPolicy: Never
+  enableServiceLinks: false
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: awscli
+      image: amazon/aws-cli:2.44.9
+      command: ["sh", "-c", "sh /tools/tool.sh setup awscli > /tmp/setup.log 2>&1 && touch /tmp/ready; exec sleep 6000"]
+      readinessProbe:
+        exec:
+          command: ["test", "-f", "/tmp/ready"]
+        periodSeconds: 3
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          memory: 1Gi
+      volumeMounts:
+        - name: tools
+          mountPath: /tools
+  volumes:
+    - name: tools
+      configMap:
+        name: tools
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: python
+  namespace: s3lab
+  labels:
+    app: tool
+spec:
+  restartPolicy: Never
+  enableServiceLinks: false
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: python
+      image: python:3.13-slim
+      command: ["sh", "-c", "sh /tools/tool.sh setup python > /tmp/setup.log 2>&1 && touch /tmp/ready; exec sleep 6000"]
+      readinessProbe:
+        exec:
+          command: ["test", "-f", "/tmp/ready"]
+        periodSeconds: 3
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          memory: 1Gi
+      volumeMounts:
+        - name: tools
+          mountPath: /tools
+  volumes:
+    - name: tools
+      configMap:
+        name: tools
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: js
+  namespace: s3lab
+  labels:
+    app: tool
+spec:
+  restartPolicy: Never
+  enableServiceLinks: false
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: js
+      image: node:24.24.0-slim
+      command: ["sh", "-c", "sh /tools/tool.sh setup js > /tmp/setup.log 2>&1 && touch /tmp/ready; exec sleep 6000"]
+      readinessProbe:
+        exec:
+          command: ["test", "-f", "/tmp/ready"]
+        periodSeconds: 3
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          memory: 1Gi
+      volumeMounts:
+        - name: tools
+          mountPath: /tools
+  volumes:
+    - name: tools
+      configMap:
+        name: tools
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: rclone
+  namespace: s3lab
+  labels:
+    app: tool
+spec:
+  restartPolicy: Never
+  enableServiceLinks: false
+  terminationGracePeriodSeconds: 2
+  hostAliases:
+    - ip: MOTO_IP
+      hostnames: ["lab-bucket.moto"]
+  containers:
+    - name: rclone
+      image: rclone/rclone:1.76.1
+      command: ["sh", "-c", "sh /tools/tool.sh setup rclone > /tmp/setup.log 2>&1 && touch /tmp/ready; exec sleep 6000"]
+      readinessProbe:
+        exec:
+          command: ["test", "-f", "/tmp/ready"]
+        periodSeconds: 3
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          memory: 1Gi
+      volumeMounts:
+        - name: tools
+          mountPath: /tools
+  volumes:
+    - name: tools
+      configMap:
+        name: tools
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: terraform
+  namespace: s3lab
+  labels:
+    app: tool
+spec:
+  restartPolicy: Never
+  enableServiceLinks: false
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: terraform
+      image: hashicorp/terraform:1.17.3
+      command: ["sh", "-c", "sh /tools/tool.sh setup terraform > /tmp/setup.log 2>&1 && touch /tmp/ready; exec sleep 6000"]
+      readinessProbe:
+        exec:
+          command: ["test", "-f", "/tmp/ready"]
+        periodSeconds: 3
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          memory: 1Gi
+      volumeMounts:
+        - name: tools
+          mountPath: /tools
+  volumes:
+    - name: tools
+      configMap:
+        name: tools
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: otel
+  namespace: s3lab
+  labels:
+    app: tool
+spec:
+  restartPolicy: Never
+  enableServiceLinks: false
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: otel
+      image: python:3.13-slim
+      command: ["sh", "-c", "sh /tools/tool.sh setup otel > /tmp/setup.log 2>&1 && touch /tmp/ready; exec sleep 6000"]
+      env:
+        - name: LAB_NAME
+          value: LAB_NAME_VALUE
+        - name: SPLUNK_REALM
+          valueFrom:
+            secretKeyRef: {name: splunk, key: realm}
+        - name: SPLUNK_ACCESS_TOKEN
+          valueFrom:
+            secretKeyRef: {name: splunk, key: token}
+      readinessProbe:
+        exec:
+          command: ["test", "-f", "/tmp/ready"]
+        periodSeconds: 3
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          memory: 1Gi
+      volumeMounts:
+        - name: tools
+          mountPath: /tools
+        - name: otel
+          mountPath: /otel
+  volumes:
+    - name: tools
+      configMap:
+        name: tools
+    - name: otel
+      configMap:
+        name: otel
