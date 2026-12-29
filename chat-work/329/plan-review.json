@@ -1,39 +1,5 @@
 {
- "round": 1,
- "Editor": [
-  {
-   "problem": "The title says 's3cmd Still Sends STANDARD', but the contract marks default_sc_header as op 'present'. Nobody knows the answer yet. reproduce.sh only requires h1 > 0, meaning any tool sends any header. So the run can pass while s3cmd sends no header, or sends a value other than STANDARD, and the title would then be false. The title also names one tool when the article covers six.",
-   "fix": "Use a title that credits the feature and doesn't presume a result, such as 'S3 Intelligent-Tiering as Your Bucket Default: Which Upload Tools Use It, and the One Setting for Those That Don't'. Name a tool and a value only if default_sc_header shows that tool-op sending that exact value in both runs. Add a check in reproduce.sh that prints the header s3cmd-put sends and the value it carries."
-  },
-  {
-   "problem": "The copy case doesn't match the reader's decision. Every copy source is put with no class, so moto stores it as Standard. On a bucket whose default is Intelligent-Tiering, the source objects are INTELLIGENT_TIERING, and HeadObject reports that class. rclone's server-side copy reads the source's class from HeadObject (the script says so). The AWS CLI may also carry source properties over on an s3-to-s3 copy. Either tool could send INTELLIGENT_TIERING, or nothing, when the source is Intelligent-Tiering. The lab never tests that case.",
-   "fix": "Add an op called copy-it. The source is put with an explicit INTELLIGENT_TIERING header, which stands in for the bucket default. Then copy it with nothing set, for all five tools that copy, in r1 and r2. Record its header under default_sc_header and raise min_entities to match. Print moto's HeadObject StorageClass for that source, and check that it shows INTELLIGENT_TIERING."
-  },
-  {
-   "problem": "header_of looks up a record by key only and never checks the kind column. If a tool's 24 MiB upload goes in as a single PutObject, it still counts as a 'multipart' result, which happens if a threshold is wrong or s3cmd's 15 MB chunk default changes. Likewise, a copy that rclone or another tool does by download and re-upload still counts as a server-side CopyObject. The article would then say what the header does on a multipart upload or a copy without having seen one.",
-   "fix": "Add a measurement called op_kind with min_entities 32+. The multipart key must have kind create-multipart, and the copy key must have kind copy. Print the kind next to every header line in report_run. A run where a key has the wrong kind counts as not_reproduced or not_fixed. Also count UploadPart requests for each multipart key, and require more than one."
-  },
-  {
-   "problem": "The lab doesn't capture the effective config, so if a tool sends a header, the cause can't be shown. s3cmd runs with a fresh '[default]' file. A real user's file comes from 's3cmd --configure' and may set storage_class differently. The AWS CLI, rclone and Terraform settings are also never printed, and neither are any AWS_* environment variables in the images. The reader needs to know whether a header comes from the tool's built-in default or from a config line they can change.",
-   "fix": "Before each run, print each tool's effective settings and record them as an effective_config measurement with op 'present', one per tool. That means: 's3cmd --dump-config' (the storage_class line), 'aws configure list' plus /tmp/aws/config, 'rclone config show lab' plus the RCLONE_* variables, 'env | grep ^AWS_' in every pod, and 'terraform plan' showing storage_class for aws_s3_object. For any tool that sends a header by default, name the config key or code default that causes it."
-  },
-  {
-   "problem": "The Splunk APM part is circular, and it covers less than the takeaway promises. storage_class_hook copies api_params['StorageClass'] onto the span, which is the value otel.py itself passed in. So the check can't fail for any reason except ingest. It also runs only put_object. The takeaway promises 'the class each write asked for on its span', and that includes multipart and copy. The span reader only selects PutObject spans, and the span attribute is never compared with what moto recorded on the wire.",
-   "fix": "Set the attribute from the header that was actually sent. One way is to register a botocore 'before-send.s3' handler that reads request.headers['x-amz-storage-class'] and attaches it to the current span. In the traced runs, also run upload_file on the 24 MiB file and boto3 copy, for both unset and IT. Make the span reader select PutObject, CreateMultipartUpload and CopyObject, and set min_entities to 12. Add a splunk_vs_record measurement that compares each span's attribute with moto's recorded header for the same object key in the same run."
-  }
- ],
- "Marketing": [
-  {
-   "problem": "The title states a result the lab hasn't measured. It says s3cmd still sends STANDARD, and the plan picked s3cmd before any header was recorded. The brief's own question is which of six tools send a header at all. If s3cmd sends no header, the title is false and the article loses its hook. If it does send one, it's one tool among several. A headline built on one tool's outcome is a guess.",
-   "fix": "Don't commit to s3cmd in the title before the run. Rerun title selection once the results exist, or switch to a title that holds whichever way the data falls. An example is a question-style title about which upload tools skip the Intelligent-Tiering default, with the tool names left to the body. Only name s3cmd if its recorded header is STANDARD in both runs and for put, multipart and copy."
-  },
-  {
-   "problem": "The measurement default_sc_header only records whether the header is present (flag 1 or 0). The title says STANDARD, which is a header value. The plan can't show what class a tool asked for, and it can't tell a sent STANDARD header from no header at all.",
-   "fix": "Add a measurement that records the x-amz-storage-class header value on each creating request (absent, STANDARD, INTELLIGENT_TIERING, or another class). Use that value in the article and title. The Splunk span attribute should also show the value."
-  },
-  {
-   "problem": "The title implies the reader turned on the bucket default and then watched objects land in STANDARD. The lab never sets the default, so it can't show where objects end up. It only shows which requests carry a class, and the precedence rule comes from AWS's docs. The promise is bigger than the proof.",
-   "fix": "Word the title around what is shown: which tools put their own storage class on the write request, and so need the one setting that asks for Intelligent-Tiering. Credit the AWS rule explicitly. Add a plain statement to the brief that the lab records requests, not stored objects."
-  }
- ]
+ "round": 2,
+ "Editor": [],
+ "Marketing": []
 }
