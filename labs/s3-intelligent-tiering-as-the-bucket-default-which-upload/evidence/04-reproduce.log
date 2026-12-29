@@ -1,0 +1,188 @@
+$ bash reproduce.sh
+# exit 0 after 314s
+
+== Waiting for the node
+NAME                                         TYPE       KUBELET
+ip-10-0-0-98.eu-central-1.compute.internal   t3.large   v1.34.13-eks-5a71a98
+== The recording endpoint and the six tools
+moto 5.2.7 at 172.20.152.151:5000. Versions as installed:
+  awscli: aws-cli/2.44.9 Python/3.14.11 Linux/6.12.120-145.220.amzn2023.x86_64 docker/x86_64.amzn.2023 
+  python: boto3 1.45.9 s3cmd version 2.4.0 
+  js: npm notice npm notice New major version of npm available! 11.21.3 -> 12.2.3 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3 npm 
+  rclone: rclone v1.76.1 
+  terraform: Terraform v1.17.3 + provider registry.terraform.io/hashicorp/aws v6.75.0  
+  otel: boto3==1.45.9 opentelemetry-exporter-otlp-proto-http==1.46.2 opentelemetry-instrumentation-botocore==0.67b2 opentelemetry-sdk==1.46.2  
+== 1. Effective settings (env: names only)
+  awscli: storage settings: 0; config file [[default] s3 =   addressing_style = path ], ~/.aws: cli , env: AWS_ACCESS_KEY_ID AWS_DEFAULT_REGION AWS_REGION AWS_SECRET_ACCESS_KEY  -> 1
+HERO_MEASURE: effective_config[awscli]=1
+  boto3: storage settings: 0; ~/.aws: none, env: AWS_ACCESS_KEY_ID AWS_DEFAULT_REGION AWS_REGION AWS_SECRET_ACCESS_KEY  -> 1
+HERO_MEASURE: effective_config[boto3]=1
+  s3cmd: storage settings: 0; --dump-config: reduced_redundancy = False;storage_class = ; env: AWS_ACCESS_KEY_ID AWS_DEFAULT_REGION AWS_REGION AWS_SECRET_ACCESS_KEY  -> 1
+HERO_MEASURE: effective_config[s3cmd]=1
+  js: storage settings: 0; ~/.aws: none, env: AWS_ACCESS_KEY_ID AWS_DEFAULT_REGION AWS_REGION AWS_SECRET_ACCESS_KEY  -> 1
+HERO_MEASURE: effective_config[js]=1
+  rclone: storage settings: 0; config show lab: [lab]  env: AWS_ACCESS_KEY_ID AWS_DEFAULT_REGION AWS_REGION AWS_SECRET_ACCESS_KEY RCLONE_CONFIG_LAB_ENDPOINT=http://moto:5000 RCLONE_CONFIG_LAB_PROVIDER=AWS RCLON -> 1
+HERO_MEASURE: effective_config[rclone]=1
+  terraform: storage settings: 0; plan for aws_s3_object with no storage_class: + storage_class = (known after apply) ; env: AWS_ACCESS_KEY_ID AWS_DEFAULT_REGION AWS_REGION AWS_SECRET_ACCESS_KEY  -> 1
+HERO_MEASURE: effective_config[terraform]=1
+== 2. Every tool with no storage class set, runs 1 and 2
+creating requests recorded: 57  (code: 0 none, 1 STANDARD, 2 INTELLIGENT_TIERING, 3 other)
+  aws-put-r1 put parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[aws-put-r1]=0
+HERO_MEASURE: op_kind[aws-put-r1]=1
+  aws-mpu-r1 mpu parts=3 - v=0 ok=1
+HERO_MEASURE: sc_value[aws-mpu-r1]=0
+HERO_MEASURE: op_kind[aws-mpu-r1]=1
+  aws-cp-r1 copy parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[aws-cp-r1]=0
+HERO_MEASURE: op_kind[aws-cp-r1]=1
+  aws-cpit-r1 copy parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[aws-cpit-r1]=0
+HERO_MEASURE: op_kind[aws-cpit-r1]=1
+  boto3-put-r1 put parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[boto3-put-r1]=0
+HERO_MEASURE: op_kind[boto3-put-r1]=1
+  boto3-mpu-r1 mpu parts=3 - v=0 ok=1
+HERO_MEASURE: sc_value[boto3-mpu-r1]=0
+HERO_MEASURE: op_kind[boto3-mpu-r1]=1
+  boto3-cp-r1 copy parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[boto3-cp-r1]=0
+HERO_MEASURE: op_kind[boto3-cp-r1]=1
+  boto3-cpit-r1 copy parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[boto3-cpit-r1]=0
+HERO_MEASURE: op_kind[boto3-cpit-r1]=1
+  s3cmd-put-r1 put parts=0 STANDARD v=1 ok=1
+HERO_MEASURE: sc_value[s3cmd-put-r1]=1
+HERO_MEASURE: op_kind[s3cmd-put-r1]=1
+  s3cmd-mpu-r1 mpu parts=2 STANDARD v=1 ok=1
+HERO_MEASURE: sc_value[s3cmd-mpu-r1]=1
+HERO_MEASURE: op_kind[s3cmd-mpu-r1]=1
+  s3cmd-cp-r1 copy parts=0 STANDARD v=1 ok=1
+HERO_MEASURE: sc_value[s3cmd-cp-r1]=1
+HERO_MEASURE: op_kind[s3cmd-cp-r1]=1
+  s3cmd-cpit-r1 copy parts=0 STANDARD v=1 ok=1
+HERO_MEASURE: sc_value[s3cmd-cpit-r1]=1
+HERO_MEASURE: op_kind[s3cmd-cpit-r1]=1
+  js-put-r1 put parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[js-put-r1]=0
+HERO_MEASURE: op_kind[js-put-r1]=1
+  js-mpu-r1 mpu parts=5 - v=0 ok=1
+HERO_MEASURE: sc_value[js-mpu-r1]=0
+HERO_MEASURE: op_kind[js-mpu-r1]=1
+  js-cp-r1 copy parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[js-cp-r1]=0
+HERO_MEASURE: op_kind[js-cp-r1]=1
+  js-cpit-r1 copy parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[js-cpit-r1]=0
+HERO_MEASURE: op_kind[js-cpit-r1]=1
+  rclone-put-r1 put parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[rclone-put-r1]=0
+HERO_MEASURE: op_kind[rclone-put-r1]=1
+  rclone-mpu-r1 mpu parts=3 - v=0 ok=1
+HERO_MEASURE: sc_value[rclone-mpu-r1]=0
+HERO_MEASURE: op_kind[rclone-mpu-r1]=1
+  rclone-cp-r1 copy parts=0 STANDARD v=1 ok=1
+HERO_MEASURE: sc_value[rclone-cp-r1]=1
+HERO_MEASURE: op_kind[rclone-cp-r1]=1
+  rclone-cpit-r1 copy parts=0 INTELLIGENT_TIERING v=2 ok=1
+HERO_MEASURE: sc_value[rclone-cpit-r1]=2
+HERO_MEASURE: op_kind[rclone-cpit-r1]=1
+  tf-put-r1 put parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[tf-put-r1]=0
+HERO_MEASURE: op_kind[tf-put-r1]=1
+  aws-put-r2 put parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[aws-put-r2]=0
+HERO_MEASURE: op_kind[aws-put-r2]=1
+  aws-mpu-r2 mpu parts=3 - v=0 ok=1
+HERO_MEASURE: sc_value[aws-mpu-r2]=0
+HERO_MEASURE: op_kind[aws-mpu-r2]=1
+  aws-cp-r2 copy parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[aws-cp-r2]=0
+HERO_MEASURE: op_kind[aws-cp-r2]=1
+  aws-cpit-r2 copy parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[aws-cpit-r2]=0
+HERO_MEASURE: op_kind[aws-cpit-r2]=1
+  boto3-put-r2 put parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[boto3-put-r2]=0
+HERO_MEASURE: op_kind[boto3-put-r2]=1
+  boto3-mpu-r2 mpu parts=3 - v=0 ok=1
+HERO_MEASURE: sc_value[boto3-mpu-r2]=0
+HERO_MEASURE: op_kind[boto3-mpu-r2]=1
+  boto3-cp-r2 copy parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[boto3-cp-r2]=0
+HERO_MEASURE: op_kind[boto3-cp-r2]=1
+  boto3-cpit-r2 copy parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[boto3-cpit-r2]=0
+HERO_MEASURE: op_kind[boto3-cpit-r2]=1
+  s3cmd-put-r2 put parts=0 STANDARD v=1 ok=1
+HERO_MEASURE: sc_value[s3cmd-put-r2]=1
+HERO_MEASURE: op_kind[s3cmd-put-r2]=1
+  s3cmd-mpu-r2 mpu parts=2 STANDARD v=1 ok=1
+HERO_MEASURE: sc_value[s3cmd-mpu-r2]=1
+HERO_MEASURE: op_kind[s3cmd-mpu-r2]=1
+  s3cmd-cp-r2 copy parts=0 STANDARD v=1 ok=1
+HERO_MEASURE: sc_value[s3cmd-cp-r2]=1
+HERO_MEASURE: op_kind[s3cmd-cp-r2]=1
+  s3cmd-cpit-r2 copy parts=0 STANDARD v=1 ok=1
+HERO_MEASURE: sc_value[s3cmd-cpit-r2]=1
+HERO_MEASURE: op_kind[s3cmd-cpit-r2]=1
+  js-put-r2 put parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[js-put-r2]=0
+HERO_MEASURE: op_kind[js-put-r2]=1
+  js-mpu-r2 mpu parts=5 - v=0 ok=1
+HERO_MEASURE: sc_value[js-mpu-r2]=0
+HERO_MEASURE: op_kind[js-mpu-r2]=1
+  js-cp-r2 copy parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[js-cp-r2]=0
+HERO_MEASURE: op_kind[js-cp-r2]=1
+  js-cpit-r2 copy parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[js-cpit-r2]=0
+HERO_MEASURE: op_kind[js-cpit-r2]=1
+  rclone-put-r2 put parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[rclone-put-r2]=0
+HERO_MEASURE: op_kind[rclone-put-r2]=1
+  rclone-mpu-r2 mpu parts=3 - v=0 ok=1
+HERO_MEASURE: sc_value[rclone-mpu-r2]=0
+HERO_MEASURE: op_kind[rclone-mpu-r2]=1
+  rclone-cp-r2 copy parts=0 STANDARD v=1 ok=1
+HERO_MEASURE: sc_value[rclone-cp-r2]=1
+HERO_MEASURE: op_kind[rclone-cp-r2]=1
+  rclone-cpit-r2 copy parts=0 INTELLIGENT_TIERING v=2 ok=1
+HERO_MEASURE: sc_value[rclone-cpit-r2]=2
+HERO_MEASURE: op_kind[rclone-cpit-r2]=1
+  tf-put-r2 put parts=0 - v=0 ok=1
+HERO_MEASURE: sc_value[tf-put-r2]=0
+HERO_MEASURE: op_kind[tf-put-r2]=1
+  srcit aws-r1 sent=INTELLIGENT_TIERING head=INTELLIGENT_TIERING ok=1
+HERO_MEASURE: source_it[aws-r1]=1
+  srcit boto3-r1 sent=INTELLIGENT_TIERING head=INTELLIGENT_TIERING ok=1
+HERO_MEASURE: source_it[boto3-r1]=1
+  srcit s3cmd-r1 sent=INTELLIGENT_TIERING head=INTELLIGENT_TIERING ok=1
+HERO_MEASURE: source_it[s3cmd-r1]=1
+  srcit js-r1 sent=INTELLIGENT_TIERING head=INTELLIGENT_TIERING ok=1
+HERO_MEASURE: source_it[js-r1]=1
+  srcit rclone-r1 sent=INTELLIGENT_TIERING head=INTELLIGENT_TIERING ok=1
+HERO_MEASURE: source_it[rclone-r1]=1
+  srcit aws-r2 sent=INTELLIGENT_TIERING head=INTELLIGENT_TIERING ok=1
+HERO_MEASURE: source_it[aws-r2]=1
+  srcit boto3-r2 sent=INTELLIGENT_TIERING head=INTELLIGENT_TIERING ok=1
+HERO_MEASURE: source_it[boto3-r2]=1
+  srcit s3cmd-r2 sent=INTELLIGENT_TIERING head=INTELLIGENT_TIERING ok=1
+HERO_MEASURE: source_it[s3cmd-r2]=1
+  srcit js-r2 sent=INTELLIGENT_TIERING head=INTELLIGENT_TIERING ok=1
+HERO_MEASURE: source_it[js-r2]=1
+  srcit rclone-r2 sent=INTELLIGENT_TIERING head=INTELLIGENT_TIERING ok=1
+HERO_MEASURE: source_it[rclone-r2]=1
+  HeadObject of a put sent with no class: None (S3 leaves the field out for Standard too)
+== 3. Control: aws s3 cp --storage-class INTELLIGENT_TIERING
+  control aws-put header=INTELLIGENT_TIERING ok=1
+HERO_MEASURE: capture_control[aws-put]=1
+  control aws-mpu header=INTELLIGENT_TIERING ok=1
+HERO_MEASURE: capture_control[aws-mpu]=1
+  control aws-cp header=INTELLIGENT_TIERING ok=1
+HERO_MEASURE: capture_control[aws-cp]=1
+== Result
+run 1: 21 of 21 recorded, 6 with a storage class header; run 2: 21 of 21, 6; same in both runs: 1; kinds right: 1; srcit Intelligent-Tiering: 1; control: 1; settings read: 1
+sent a storage class with none set (run 1): s3cmd-put=STANDARD s3cmd-multipart=STANDARD s3cmd-copy=STANDARD s3cmd-copyit=STANDARD rclone-copy=STANDARD rclone-copyit=INTELLIGENT_TIERING 
+HERO_RESULT: reproduced
+

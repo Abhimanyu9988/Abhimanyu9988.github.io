@@ -1,0 +1,133 @@
+$ bash fix.sh
+# exit 0 after 246s
+
+== 1. Every tool with its own storage class setting set to INTELLIGENT_TIERING, runs 1 and 2
+creating requests recorded so far: 109
+  aws-put-r1 put INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[aws-put-r1]=1
+  aws-mpu-r1 mpu INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[aws-mpu-r1]=1
+  aws-cp-r1 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[aws-cp-r1]=1
+  aws-cpit-r1 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[aws-cpit-r1]=1
+  boto3-put-r1 put INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[boto3-put-r1]=1
+  boto3-mpu-r1 mpu INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[boto3-mpu-r1]=1
+  boto3-cp-r1 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[boto3-cp-r1]=1
+  boto3-cpit-r1 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[boto3-cpit-r1]=1
+  s3cmd-put-r1 put INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[s3cmd-put-r1]=1
+  s3cmd-mpu-r1 mpu INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[s3cmd-mpu-r1]=1
+  s3cmd-cp-r1 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[s3cmd-cp-r1]=1
+  s3cmd-cpit-r1 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[s3cmd-cpit-r1]=1
+  js-put-r1 put INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[js-put-r1]=1
+  js-mpu-r1 mpu INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[js-mpu-r1]=1
+  js-cp-r1 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[js-cp-r1]=1
+  js-cpit-r1 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[js-cpit-r1]=1
+  rclone-put-r1 put INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[rclone-put-r1]=1
+  rclone-mpu-r1 mpu INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[rclone-mpu-r1]=1
+  rclone-cp-r1 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[rclone-cp-r1]=1
+  rclone-cpit-r1 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[rclone-cpit-r1]=1
+  tf-put-r1 put INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[tf-put-r1]=1
+  aws-put-r2 put INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[aws-put-r2]=1
+  aws-mpu-r2 mpu INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[aws-mpu-r2]=1
+  aws-cp-r2 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[aws-cp-r2]=1
+  aws-cpit-r2 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[aws-cpit-r2]=1
+  boto3-put-r2 put INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[boto3-put-r2]=1
+  boto3-mpu-r2 mpu INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[boto3-mpu-r2]=1
+  boto3-cp-r2 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[boto3-cp-r2]=1
+  boto3-cpit-r2 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[boto3-cpit-r2]=1
+  s3cmd-put-r2 put INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[s3cmd-put-r2]=1
+  s3cmd-mpu-r2 mpu INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[s3cmd-mpu-r2]=1
+  s3cmd-cp-r2 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[s3cmd-cp-r2]=1
+  s3cmd-cpit-r2 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[s3cmd-cpit-r2]=1
+  js-put-r2 put INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[js-put-r2]=1
+  js-mpu-r2 mpu INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[js-mpu-r2]=1
+  js-cp-r2 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[js-cp-r2]=1
+  js-cpit-r2 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[js-cpit-r2]=1
+  rclone-put-r2 put INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[rclone-put-r2]=1
+  rclone-mpu-r2 mpu INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[rclone-mpu-r2]=1
+  rclone-cp-r2 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[rclone-cp-r2]=1
+  rclone-cpit-r2 copy INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[rclone-cpit-r2]=1
+  tf-put-r2 put INTELLIGENT_TIERING ok=1
+HERO_MEASURE: sc_explicit[tf-put-r2]=1
+run 1: 21 of 21 recorded; run 2: 21 of 21; requests carrying INTELLIGENT_TIERING: 42 of 42
+== 2. Splunk APM: the class each write sent, on its span
+  r1 traced uploads: 6
+  r2 traced uploads: 6
+  unset-put-r1 trace 5e671189db10 spans=2 aws.s3.storage_class=none moto=none asked=1 matches=1
+HERO_MEASURE: span_sc[unset-put-r1]=1
+HERO_MEASURE: span_vs_record[unset-put-r1]=1
+  unset-mpu-r1 trace a97d3daa3eae spans=6 aws.s3.storage_class=none moto=none asked=1 matches=1
+HERO_MEASURE: span_sc[unset-mpu-r1]=1
+HERO_MEASURE: span_vs_record[unset-mpu-r1]=1
+  unset-cp-r1 trace ec7cf6777c57 spans=3 aws.s3.storage_class=none moto=none asked=1 matches=1
+HERO_MEASURE: span_sc[unset-cp-r1]=1
+HERO_MEASURE: span_vs_record[unset-cp-r1]=1
+  it-put-r1 trace 7ade6b91aa59 spans=2 aws.s3.storage_class=INTELLIGENT_TIERING moto=INTELLIGENT_TIERING asked=1 matches=1
+HERO_MEASURE: span_sc[it-put-r1]=1
+HERO_MEASURE: span_vs_record[it-put-r1]=1
+  it-mpu-r1 trace 1a673dff723c spans=6 aws.s3.storage_class=INTELLIGENT_TIERING moto=INTELLIGENT_TIERING asked=1 matches=1
+HERO_MEASURE: span_sc[it-mpu-r1]=1
+HERO_MEASURE: span_vs_record[it-mpu-r1]=1
+  it-cp-r1 trace ec65fd56738b spans=3 aws.s3.storage_class=INTELLIGENT_TIERING moto=INTELLIGENT_TIERING asked=1 matches=1
+HERO_MEASURE: span_sc[it-cp-r1]=1
+HERO_MEASURE: span_vs_record[it-cp-r1]=1
+  unset-put-r2 trace 272ed6f58769 spans=2 aws.s3.storage_class=none moto=none asked=1 matches=1
+HERO_MEASURE: span_sc[unset-put-r2]=1
+HERO_MEASURE: span_vs_record[unset-put-r2]=1
+  unset-mpu-r2 trace 1cdd0124e71c spans=6 aws.s3.storage_class=none moto=none asked=1 matches=1
+HERO_MEASURE: span_sc[unset-mpu-r2]=1
+HERO_MEASURE: span_vs_record[unset-mpu-r2]=1
+  unset-cp-r2 trace 260e3adbac68 spans=3 aws.s3.storage_class=none moto=none asked=1 matches=1
+HERO_MEASURE: span_sc[unset-cp-r2]=1
+HERO_MEASURE: span_vs_record[unset-cp-r2]=1
+  it-put-r2 trace a5c3a9decc4d spans=2 aws.s3.storage_class=INTELLIGENT_TIERING moto=INTELLIGENT_TIERING asked=1 matches=1
+HERO_MEASURE: span_sc[it-put-r2]=1
+HERO_MEASURE: span_vs_record[it-put-r2]=1
+  it-mpu-r2 trace bf7842473ddc spans=6 aws.s3.storage_class=INTELLIGENT_TIERING moto=INTELLIGENT_TIERING asked=1 matches=1
+HERO_MEASURE: span_sc[it-mpu-r2]=1
+HERO_MEASURE: span_vs_record[it-mpu-r2]=1
+  it-cp-r2 trace dda328c9ec88 spans=3 aws.s3.storage_class=INTELLIGENT_TIERING moto=INTELLIGENT_TIERING asked=1 matches=1
+HERO_MEASURE: span_sc[it-cp-r2]=1
+HERO_MEASURE: span_vs_record[it-cp-r2]=1
+== Result
+explicit: 21 + 21 of 42 recorded, 42 with INTELLIGENT_TIERING; Splunk APM spans right and matching the record: 1
+HERO_RESULT: fixed
+
