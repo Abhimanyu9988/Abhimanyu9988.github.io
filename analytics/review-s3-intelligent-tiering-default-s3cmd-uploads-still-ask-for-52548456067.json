@@ -1,0 +1,355 @@
+{
+ "mode": "warn",
+ "decision": "revise",
+ "reasons": [
+  "editorial score 3 is below 4",
+  "marketing score 3 is below 4",
+  "technical: For rclone's server-side copy, the header depends on the source class the endpoint reports, and this was only shown on moto. The post implies every header is picked by the tool alone. Real S3 returns no storage class on HeadObject for Standard objects, so a reader may doubt the STANDARD result for copies of Standard objects. Fix: Under 'Why s3cmd and rclone send one', add a sentence: rclone takes the class from the source object as the endpoint reports it, moto follows S3's documented HeadObject behaviour, and the lab checked the Intelligent-Tiering source with HeadObject. Link the HeadObject page.",
+  "technical: The Splunk APM claim covers more than was traced. Only boto3 was instrumented, and the two tools that send their own class (s3cmd, rclone) were not traced. Fix: Scope it: 'For Python services traced with the OpenTelemetry botocore instrumentation and this handler, filter on aws.s3.storage_class in Splunk APM to confirm each write leaves the class to the bucket default.' Say that CLI jobs such as s3cmd and rclone are covered by their own flag instead.",
+  "editorial: The reader can't act on the Splunk APM section because the handler that creates the span attribute isn't shown. Fix: Add the handler code from otel.py: the botocore event registration for before-send on s3, reading request.headers.get('x-amz-storage-class') and calling span.set_attribute('aws.s3.storage_class', value or 'none'). Also give the instrumentation version (0.67b2).",
+  "editorial: The title covers one tool and one gap. The story covers six tools, an rclone copy finding, and the main result that four tools need no change. The title should credit the default with the answer. Fix: Retitle to lead with what the reader gains, e.g. 'S3 Intelligent-Tiering as the Bucket Default: Four Upload Tools Pick It Up, s3cmd and rclone Copies Need One Flag', and make the first paragraph say that four of six tools need no change.",
+  "outside claim without a known source: s3cmd 2.4.0 storage_class() returns 'STANDARD' unless storage_class is set in config, and put and cp both send it",
+  "outside claim without a known source: rclone's server-side copy sets the request's storage class from the source object's",
+  "ChatGPT did not approve: The article and LinkedIn post claim that all six tools made four writes / four kinds of write each. The evidence says Terraform was tested only for `aws_s3_object` PutObject: the table shows \u201c(no multipart)\u201d and \u201c(no copy)\u201d, the lab says \u201cTerraform: put only\u201d, and the logs contain only `tf-put-r1` a Fix: Change the scope everywhere to say that five tools were tested on four write kinds, while Terraform `aws_s3_object` was tested only for a single put. For example: \u201cEach non-Terraform tool made four measured writes \u2026 Terraform made only the `aws_s3_object` put.\u201d In LinkedIn: \u201csix tools; five on four ",
+  "Claude did not approve: The article says \"Each tool ran in its own pod on EKS\". The lab doesn't do that: boto3 and s3cmd share one pod named python (lib.sh maps both to it, and 20-tools.yaml calls it \"one Python pod\"). Fix: Say there were five tool pods, with boto3 and s3cmd sharing the Python pod. Or just say each tool ran in a pod on EKS.",
+  "Claude did not approve: The article says \"Each made four writes: a 64 KiB put, a 24 MiB multipart upload, a copy...\". Terraform made only one: the lab runs a single put for aws_s3_object. Fix: Add \"(Terraform: put only)\" to that sentence, or say five tools made four writes and Terraform made one put.",
+  "Claude did not approve: The LinkedIn post says \"six upload tools ... four kinds of write each, twice\". Terraform did only one kind of write (a put), so \"four each\" is wrong. Fix: Change it to something like \"four kinds of write (Terraform: put only), twice\".",
+  "Claude did not approve: \"The other four tools leave the header out, so the bucket default applies to all their writes\" claims more than the lab tested. The lab ran only the listed operations (put, multipart, copy, plus put only for Terraform). It did not run sync, other commands or other settings, and the article's own \"Wh Fix: Narrow it to \"to every write the lab tested\" or \"to these writes\".",
+  "Claude did not approve: \"Filter on aws.s3.storage_class in Splunk APM and you see which services pick their own class\" overstates what the hook covers. The attribute exists only for boto3 clients that register the custom before-send handler. Other tools and SDKs (s3cmd, rclone, the CLI, JavaScript, Terraform) emit no such  Fix: Say this works for boto3 services that use this handler, and that other tools would need their own equivalent hook."
+ ],
+ "evidence": {
+  "schema": "scan/1",
+  "flags": [],
+  "headline": [],
+  "contract": {
+   "passed": true,
+   "results": [
+    {
+     "id": "effective_config",
+     "status": "ok",
+     "values": 6,
+     "needed": 6,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:17"
+    },
+    {
+     "id": "sc_value",
+     "status": "ok",
+     "values": 42,
+     "needed": 42,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:31"
+    },
+    {
+     "id": "op_kind",
+     "status": "ok",
+     "values": 42,
+     "needed": 42,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:32"
+    },
+    {
+     "id": "source_it",
+     "status": "ok",
+     "values": 10,
+     "needed": 10,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:157"
+    },
+    {
+     "id": "capture_control",
+     "status": "ok",
+     "values": 3,
+     "needed": 3,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:179"
+    },
+    {
+     "id": "sc_explicit",
+     "status": "ok",
+     "values": 42,
+     "needed": 42,
+     "provenance": "corroborated",
+     "where": "05-fix.log:7"
+    },
+    {
+     "id": "span_sc",
+     "status": "ok",
+     "values": 12,
+     "needed": 12,
+     "provenance": "corroborated",
+     "where": "05-fix.log:95"
+    },
+    {
+     "id": "span_vs_record",
+     "status": "ok",
+     "values": 12,
+     "needed": 12,
+     "provenance": "corroborated",
+     "where": "05-fix.log:96"
+    }
+   ]
+  },
+  "failures": [],
+  "passed": true
+ },
+ "scorecard": {
+  "scores": {
+   "technical": {
+    "score": 4,
+    "reasons": [
+     "Each header comes from recorded requests, with op_kind checks, an aws s3 cp --storage-class control that could have failed, sources checked with HeadObject, and two runs that match",
+     "The rclone copy result depends on the source class the endpoint reports (moto). The post doesn't say so, but the lab README does",
+     "The Splunk APM filtering claim goes past the evidence: only boto3 was traced, not s3cmd or rclone",
+     "Where objects end up rests openly on AWS's documented precedence rule, and the post says so"
+    ]
+   },
+   "editorial": {
+    "score": 3,
+    "reasons": [
+     "The reader and finding are clear: a table of six tools by four writes answers 'is the default enough?', and the docs don't give this",
+     "The title names only s3cmd, leaving out the rclone copy finding and the good news that four tools need no change",
+     "The Splunk section mentions a before-send handler but never shows it, so a reader can't recreate the span attribute",
+     "The TL;DR and 'What you'll see' layout read a little templated; the log excerpts do look like a real session"
+    ]
+   },
+   "marketing": {
+    "score": 3,
+    "reasons": [
+     "The brief's demand signal has issue numbers (terraform-provider-aws 51411, 20 reactions) but no links, and those issues ask how to set the default, not which tools send a header",
+     "Download counts show the tools are widely used, not that people have this problem",
+     "A title built around s3cmd narrows the audience. Platform engineers would search for 'which tools work with the Intelligent-Tiering default'",
+     "With no linked signal that matches the question, 3 is the ceiling"
+    ]
+   }
+  },
+  "blocking": [
+   {
+    "dimension": "technical",
+    "problem": "For rclone's server-side copy, the header depends on the source class the endpoint reports, and this was only shown on moto. The post implies every header is picked by the tool alone. Real S3 returns no storage class on HeadObject for Standard objects, so a reader may doubt the STANDARD result for copies of Standard objects.",
+    "evidence": "\"rclone uploads send no class unless you set --s3-storage-class, but its server-side copy repeats the source object's class\"; the README Limits say 'with one exception measured here: rclone's copy reads the source's class first'",
+    "fix": "Under 'Why s3cmd and rclone send one', add a sentence: rclone takes the class from the source object as the endpoint reports it, moto follows S3's documented HeadObject behaviour, and the lab checked the Intelligent-Tiering source with HeadObject. Link the HeadObject page."
+   },
+   {
+    "dimension": "technical",
+    "problem": "The Splunk APM claim covers more than was traced. Only boto3 was instrumented, and the two tools that send their own class (s3cmd, rclone) were not traced.",
+    "evidence": "\"Filter on `aws.s3.storage_class` in Splunk APM and you see which services pick their own class.\"",
+    "fix": "Scope it: 'For Python services traced with the OpenTelemetry botocore instrumentation and this handler, filter on aws.s3.storage_class in Splunk APM to confirm each write leaves the class to the bucket default.' Say that CLI jobs such as s3cmd and rclone are covered by their own flag instead."
+   },
+   {
+    "dimension": "editorial",
+    "problem": "The reader can't act on the Splunk APM section because the handler that creates the span attribute isn't shown.",
+    "evidence": "\"plus a small `before-send` handler that copies the header boto3 actually sends onto the span as `aws.s3.storage_class`\"",
+    "fix": "Add the handler code from otel.py: the botocore event registration for before-send on s3, reading request.headers.get('x-amz-storage-class') and calling span.set_attribute('aws.s3.storage_class', value or 'none'). Also give the instrumentation version (0.67b2)."
+   },
+   {
+    "dimension": "editorial",
+    "problem": "The title covers one tool and one gap. The story covers six tools, an rclone copy finding, and the main result that four tools need no change. The title should credit the default with the answer.",
+    "evidence": "TITLE: \"S3 Intelligent-Tiering Default: s3cmd Uploads Still Ask for Standard\"",
+    "fix": "Retitle to lead with what the reader gains, e.g. 'S3 Intelligent-Tiering as the Bucket Default: Four Upload Tools Pick It Up, s3cmd and rclone Copies Need One Flag', and make the first paragraph say that four of six tools need no change."
+   }
+  ],
+  "flags_addressed": [],
+  "claims": [
+   {
+    "text": "On 29 November 2026 AWS let S3 general purpose buckets default to Intelligent-Tiering; new objects without a storage class land there",
+    "class": "sourced",
+    "source_ref": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-intelligent-tiering-default-storage-class/"
+   },
+   {
+    "text": "A storage class that you specify on the write request takes precedence over the bucket default",
+    "class": "sourced",
+    "source_ref": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketDefaultStorageClass.html"
+   },
+   {
+    "text": "The bucket default decides the class for AWS CLI, boto3, JS SDK and Terraform writes (no header sent)",
+    "class": "sourced",
+    "source_ref": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketDefaultStorageClass.html"
+   },
+   {
+    "text": "Objects under 128 KB are not monitored or auto-tiered by Intelligent-Tiering; S3 moves objects between access tiers",
+    "class": "sourced",
+    "source_ref": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html"
+   },
+   {
+    "text": "s3cmd 2.4.0 storage_class() returns 'STANDARD' unless storage_class is set in config, and put and cp both send it",
+    "class": "sourced",
+    "source_ref": "https://github.com/s3tools/s3cmd/blob/v2.4.0/S3/S3.py"
+   },
+   {
+    "text": "rclone's server-side copy sets the request's storage class from the source object's",
+    "class": "sourced",
+    "source_ref": "https://github.com/rclone/rclone/blob/v1.76.1/backend/s3/s3.go"
+   },
+   {
+    "text": "rclone's own upload cutoff is 200 MiB",
+    "class": "sourced",
+    "source_ref": "https://rclone.org/s3/"
+   },
+   {
+    "text": "The whole run cost a few cents",
+    "class": "estimate",
+    "source_ref": ""
+   },
+   {
+    "text": "Filtering on aws.s3.storage_class in Splunk APM shows which services pick their own class in production",
+    "class": "hypothesis",
+    "source_ref": ""
+   }
+  ],
+  "prompt_version": "editor/dce97c8b60"
+ },
+ "brief": {
+  "reader": "Platform or cloud engineer who owns S3 buckets and the scripts, SDK code, sync jobs and Terraform that write to them, and is deciding whether to turn on S3 Intelligent-Tiering as the bucket default",
+  "decision": "Whether setting the new bucket default storage class to Intelligent-Tiering is enough, or whether some upload tools and copies have to be changed to ask for Intelligent-Tiering themselves",
+  "question": "If I set my S3 bucket's default storage class to Intelligent-Tiering, which of my upload tools still put objects in Standard?",
+  "takeaway": "For six common upload tools and four kinds of write, which send their own x-amz-storage-class header with nothing set (AWS's rule says that header wins over the bucket default) and which leave the choice to the bucket default, where each header comes from (a config key or the tool's built-in default), the one setting in each tool that asks for Intelligent-Tiering itself, and how to see the class each write sent on its span in Splunk APM.",
+  "adds": "AWS's launch post and API page say a storage class on the write request takes precedence over the new bucket default, but no page says which tools send one by default. The lab records requests, not stored objects: the header of every creating request from six tools, twice, each checked to be the request kind it claims, with a control, and the class each write sent read back from its span in Splunk APM.",
+  "open_question": "With no storage class set, which x-amz-storage-class header (none, STANDARD or another class) do six S3 upload tools (AWS CLI, boto3, AWS SDK for JavaScript v3, rclone, s3cmd, Terraform aws_s3_object) send on a single PUT, a multipart upload, a copy of a Standard object and a copy of an Intelligent-Tiering object, so that a bucket's Intelligent-Tiering default never applies to those writes?",
+  "tradeoffs": [
+   "The lab records requests, not stored objects: the lab account cannot set a bucket's default storage class and nothing is written to real S3, so where an object would end up rests on AWS's documented rule that a class on the request wins",
+   "The headers are recorded on moto, an S3-compatible endpoint in the cluster, because only an endpoint we run can show every request header; the tools choose the header before any endpoint answers, and no object is written to real S3",
+   "rclone takes its multipart path here because its upload cutoff is lowered to 8 MiB; at its own 200 MiB default the same file goes in one PutObject",
+   "Objects under 128 KB are not monitored or auto-tiered by Intelligent-Tiering (AWS docs), so Intelligent-Tiering is not a saving for every object; the lab does not measure a bill",
+   "Six tools at their newest versions on 29 Dec 2026; older versions and other SDKs are not run"
+  ],
+  "existing_pages": [
+   {
+    "title": "Amazon S3 now supports S3 Intelligent-Tiering as a default storage class (AWS What's New, 29 Nov 2026)",
+    "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-intelligent-tiering-default-storage-class/",
+    "covers": "General purpose buckets can default to Intelligent-Tiering; PUTs without a storage class header land there, requests that set one work as before."
+   },
+   {
+    "title": "PutBucketDefaultStorageClass (Amazon S3 API Reference)",
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketDefaultStorageClass.html",
+    "covers": "A storage class specified on the write request takes precedence over the bucket default; applies to PutObject, CopyObject and CreateMultipartUpload."
+   },
+   {
+    "title": "How S3 Intelligent-Tiering works (Amazon S3 User Guide)",
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html",
+    "covers": "Access tiers, the monitoring and automation charge, and that objects under 128 KB are not monitored or auto-tiered."
+   },
+   {
+    "title": "Amazon S3 in rclone",
+    "url": "https://rclone.org/s3/",
+    "covers": "The --s3-storage-class option and upload cutoff."
+   },
+   {
+    "title": "s3cmd usage",
+    "url": "https://s3tools.org/usage",
+    "covers": "The --storage-class option."
+   },
+   {
+    "title": "aws_s3_object (Terraform AWS provider)",
+    "url": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_object",
+    "covers": "The storage_class argument."
+   }
+  ],
+  "demand": {
+   "level": "strong",
+   "evidence": "hashicorp/terraform-provider-aws 51411, S3 general purpose bucket default storage class: 20 reactions and 1 comment, open, opened 30 Nov 2026 (read 29 Dec 2026). apache/opendal 9652 reports a copy path ignoring a default storage class while multipart honours it (closed 4 Dec). aws/aws-cdk 39942 asks for the same setting on Bucket. Usage: @aws-sdk/client-s3 84,219,367 npm downloads 17 to 23 Dec; boto3 549,165,408 downloads in the week read on 24 Dec."
+  },
+  "splunk_fit": "optional",
+  "goal_id": "",
+  "measurements": [
+   {
+    "id": "effective_config",
+    "kind": "comparison",
+    "unit": "flag",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 6,
+    "what": "1 if none of the settings the tool reads sets a storage class, else 0, from its printed effective settings: the AWS CLI config file and ~/.aws, environment variable names (AWS_, RCLONE_, S3CMD, TF_), s3cmd --dump-config storage_class and reduced_redundancy, rclone config show lab, and terraform plan's storage_class line for aws_s3_object; entities awscli, boto3, js, rclone, s3cmd, terraform"
+   },
+   {
+    "id": "sc_value",
+    "kind": "comparison",
+    "unit": "code",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 42,
+    "what": "The x-amz-storage-class header on the request that creates the object (PutObject, CreateMultipartUpload or CopyObject) as the request recorder of moto 5.2.7, an S3-compatible endpoint in a pod, saw it, coded 0 none sent, 1 STANDARD, 2 INTELLIGENT_TIERING, 3 any other value; AWS CLI 2.44.9 (aws s3 cp), boto3 1.45.9 (upload_file, copy), AWS SDK for JavaScript v3 3.1198.0 (PutObjectCommand, lib-storage Upload, CopyObjectCommand), rclone 1.76.1 (copyto), s3cmd 2.4.0 (put, cp) and Terraform 1.17.3 with hashicorp/aws 6.75.0 (aws_s3_object), pinned versions, each with no storage class set anywhere; put (64 KiB), mpu (24 MiB multipart upload), cp (copy of put, a Standard source) and cpit (copy of srcit, an object first uploaded with INTELLIGENT_TIERING, standing in for one the bucket default put there); Terraform: put only; runs r1 and r2; entities tool-op-run with tools aws, boto3, js, rclone, s3cmd, tf, e.g. s3cmd-mpu-r1, rclone-cpit-r2"
+   },
+   {
+    "id": "op_kind",
+    "kind": "comparison",
+    "unit": "flag",
+    "accept": {
+     "op": "eq",
+     "value": 1
+    },
+    "min_entities": 42,
+    "what": "1 if the recorded creating request is the kind the op must be, else 0: put a PutObject, mpu a CreateMultipartUpload with at least 2 UploadPart requests recorded for the key, cp and cpit a CopyObject (not a download and new upload); same entities as sc_value"
+   },
+   {
+    "id": "source_it",
+    "kind": "comparison",
+    "unit": "flag",
+    "accept": {
+     "op": "eq",
+     "value": 1
+    },
+    "min_entities": 10,
+    "what": "1 if srcit, the source of cpit, was sent with x-amz-storage-class: INTELLIGENT_TIERING and moto's HeadObject returns StorageClass INTELLIGENT_TIERING for it, else 0; entities aws, boto3, js, rclone, s3cmd for r1 and r2, e.g. rclone-r1"
+   },
+   {
+    "id": "capture_control",
+    "kind": "comparison",
+    "unit": "flag",
+    "accept": {
+     "op": "eq",
+     "value": 1
+    },
+    "min_entities": 3,
+    "what": "1 if the record shows x-amz-storage-class: INTELLIGENT_TIERING on the control uploads, aws s3 cp --storage-class INTELLIGENT_TIERING (aws-put, aws-mpu, aws-cp), else 0: proves the record sees a header whenever one is sent"
+   },
+   {
+    "id": "sc_explicit",
+    "kind": "comparison",
+    "unit": "flag",
+    "accept": {
+     "op": "eq",
+     "value": 1
+    },
+    "min_entities": 42,
+    "what": "1 if the creating request carried x-amz-storage-class: INTELLIGENT_TIERING with each tool's own setting set (aws s3 cp --storage-class, boto3 ExtraArgs StorageClass, JavaScript StorageClass, rclone --s3-storage-class, s3cmd --storage-class, Terraform storage_class), else 0; same tools, requests, runs and entities as sc_value"
+   },
+   {
+    "id": "span_sc",
+    "kind": "comparison",
+    "unit": "flag",
+    "accept": {
+     "op": "eq",
+     "value": 1
+    },
+    "min_entities": 12,
+    "what": "1 if the S3.PutObject, S3.CreateMultipartUpload or S3.CopyObject span read back from Splunk APM by trace ID carries aws.s3.storage_class equal to what the call asked for (none for unset, INTELLIGENT_TIERING for it), else 0; boto3 1.45.9 with OpenTelemetry botocore instrumentation 0.67b2 and a before-send handler that copies the header boto3 actually sends onto the span, OTLP straight to Splunk Observability Cloud; put, multipart (upload_file 24 MiB) and copy, modes unset and it, runs r1 and r2, entities like unset-mpu-r1, it-cp-r2"
+   },
+   {
+    "id": "span_vs_record",
+    "kind": "comparison",
+    "unit": "flag",
+    "accept": {
+     "op": "eq",
+     "value": 1
+    },
+    "min_entities": 12,
+    "what": "1 if that span's aws.s3.storage_class equals the header moto recorded for the same object key in the same run (none when no header was recorded), else 0, so the span shows what went on the wire; same entities as span_sc"
+   }
+  ],
+  "verdict": "go",
+  "reasons": [
+   "A default-setting change on the most used AWS storage service this month, with AWS's own rule that a request header wins",
+   "Answers the exact question the docs leave open, per tool and per request type, with a recorded header for every request and a control",
+   "Every value is read inside one script run; no storage metrics or waits beyond a few minutes",
+   "Built from the proven EKS 1.34 one-node lab and its Splunk APM trace reads"
+  ],
+  "gate1": {
+   "passed": true,
+   "reasons": []
+  }
+ },
+ "usd": 1.5888
+}
