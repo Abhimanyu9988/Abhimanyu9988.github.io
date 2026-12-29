@@ -2,5 +2,17 @@
  "week": "2026-W53",
  "target": 3,
  "created": "2026-12-29",
- "topics": []
+ "topics": [
+  {
+   "issue": 329,
+   "title": "Turned On the S3 Intelligent-Tiering Default? s3cmd Still Sends STANDARD",
+   "state": "queued",
+   "signal": "4 independent reports of this symptom: 33 reactions and comments across 4 GitHub issues",
+   "confirmed": true,
+   "picked": true,
+   "chat": true,
+   "scores": "Marketing 3/5, Editor 4/5",
+   "model": "claude-sonnet-5-5"
+  }
+ ]
 }
