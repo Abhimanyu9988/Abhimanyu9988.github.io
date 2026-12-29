@@ -1,0 +1,207 @@
+# tool.sh, mounted at /tools in every tool pod: how each tool is installed and how it uploads. The free check (check.sh)
+# runs the same file in Docker.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tools
+  namespace: s3lab
+data:
+  tool.sh: |
+    #!/bin/sh
+    # One upload tool against the recording S3 endpoint (moto). The same script runs in the free check (a Docker container per
+    # tool) and in the lab (a pod per tool).
+    #   tool.sh setup TOOL          install the pinned version (each tool runs in its own image)
+    #   tool.sh config TOOL         the tool's effective settings: every storage class setting it would read, if any
+    #   tool.sh run TOOL MODE RUN   the requests that create an object: put (64 KiB), multipart (24 MiB), copy (of put), and copyit:
+    #                               a copy of srcit, an object first uploaded with INTELLIGENT_TIERING (it stands in for an object
+    #                               the bucket default put in Intelligent-Tiering). Terraform: put only.
+    #   tool.sh otel - RUN          boto3 with OpenTelemetry: traced put, multipart and copy, unset and Intelligent-Tiering (otel.py)
+    # MODE default: the tool as installed, no storage class set anywhere (srcit excepted). MODE explicit: the tool's own storage
+    # class setting set to INTELLIGENT_TIERING. Keys are MODE/RUN/TOOL/OP, so the record says which request came from where.
+    set -u
+    EP=${EP:-http://moto:5000}
+    B=lab-bucket
+    SC=INTELLIGENT_TIERING
+    export AWS_ACCESS_KEY_ID=lab AWS_SECRET_ACCESS_KEY=<redacted> AWS_DEFAULT_REGION=eu-central-1 AWS_REGION=eu-central-1 EP B
+    files() {
+      [ -s /tmp/small.bin ] || head -c 65536 /dev/urandom > /tmp/small.bin
+      [ -s /tmp/big.bin ] || head -c 25165824 /dev/urandom > /tmp/big.bin
+    }
+    # Path-style addressing only because the endpoint is a plain host name. It changes the URL, not the headers measured.
+    awscfg() { mkdir -p /tmp/aws && printf '[default]\ns3 =\n  addressing_style = path\n' > /tmp/aws/config; export AWS_CONFIG_FILE=/tmp/aws/config; }
+    rclenv() {
+      export RCLONE_CONFIG_LAB_TYPE=s3 RCLONE_CONFIG_LAB_PROVIDER=AWS RCLONE_CONFIG_LAB_ENDPOINT="$EP" RCLONE_CONFIG_LAB_REGION=eu-central-1 \
+        RCLONE_CONFIG_LAB_ACCESS_KEY_ID=lab RCLONE_CONFIG_LAB_SECRET_ACCESS_KEY=lab
+    }
+    rcl() {
+      rclenv
+      # With provider AWS, rclone always uses virtual-hosted style (lab-bucket.moto), so its container maps that name to the
+      # endpoint. use_unsigned_payload=true only because the endpoint is plain HTTP: over HTTP the AWS SDK for Go would otherwise
+      # refuse rclone's unseekable upload stream. Neither changes the headers measured.
+      rclone -q --s3-no-check-bucket --s3-use-unsigned-payload=true "$@"
+    }
+    s3c() {
+      printf '[default]\n' > /tmp/s3cfg
+      s3cmd -c /tmp/s3cfg --host="${EP#http://}" --host-bucket="${EP#http://}" --no-ssl --access_key=lab --secret_key=lab \
+        --region=eu-central-1 --no-progress "$@"
+    }
+    tfdir() {   # writes the Terraform config for MODE/RUN/terraform/put into the current directory
+      line=""; [ "$1" = explicit ] && line="storage_class = \"$SC\""
+      cat > main.tf <<EOF
+    terraform {
+      required_providers {
+        aws = {
+          source  = "hashicorp/aws"
+          version = "6.75.0"
+        }
+      }
+    }
+    provider "aws" {
+      region                      = "eu-central-1"
+      access_key                  = "lab"
+      secret_key                  = "lab"
+      skip_credentials_validation = true
+      skip_requesting_account_id  = true
+      skip_metadata_api_check     = true
+      s3_use_path_style           = true
+      endpoints {
+        s3 = "$EP"
+      }
+    }
+    resource "aws_s3_object" "put" {
+      bucket = "$B"
+      key    = "$2/put"
+      source = "/tmp/small.bin"
+      $line
+    }
+    EOF
+    }
+    step=$1; tool=$2
+    if [ "$step" = setup ]; then
+      case $tool in
+        awscli) awscfg; aws --version ;;
+        python) pip install -q --disable-pip-version-check --root-user-action=ignore boto3==1.45.9 s3cmd==2.4.0 \
+                  && python3 -c 'import boto3; print("boto3", boto3.__version__)' && s3cmd --version ;;
+        js) mkdir -p /tmp/js && cd /tmp/js && npm init -y >/dev/null \
+              && npm install --silent --no-audit --no-fund @aws-sdk/client-s3@3.1198.0 @aws-sdk/lib-storage@3.1198.0 \
+              && echo "@aws-sdk/client-s3 $(node -p 'require("@aws-sdk/client-s3/package.json").version'), @aws-sdk/lib-storage $(node -p 'require("@aws-sdk/lib-storage/package.json").version')" ;;
+        rclone) rclone version | head -1 ;;
+        otel) pip install -q --disable-pip-version-check --root-user-action=ignore boto3==1.45.9 opentelemetry-sdk==1.46.2 \
+                opentelemetry-exporter-otlp-proto-http==1.46.2 opentelemetry-instrumentation-botocore==0.67b2 \
+              && pip list --format=freeze 2>/dev/null | grep -E '^(boto3|opentelemetry-(sdk|instrumentation-botocore|exporter-otlp-proto-http))==' | tr '\n' ' ' && echo ;;
+        terraform)
+          mkdir -p /tmp/tfcache /tmp/tf/init && cd /tmp/tf/init && export TF_PLUGIN_CACHE_DIR=/tmp/tfcache
+          printf 'terraform {\n  required_providers {\n    aws = {\n      source  = "hashicorp/aws"\n      version = "6.75.0"\n    }\n  }\n}\n' > main.tf
+          terraform init -input=false -no-color >/dev/null && terraform version -no-color | grep -E '^(Terraform|\+ provider)' | tr '\n' ' ' && echo ;;
+      esac
+      exit $?
+    fi
+    if [ "$step" = otel ]; then   # tool.sh otel - RUN: traced uploads to Splunk APM, see otel.py
+      files
+      exec python3 /otel/otel.py "$3"
+    fi
+    if [ "$step" = config ]; then
+      # One line: what the tool reads that could set a storage class, then "storage settings: N" (N lines that set one).
+      # Environment variables are listed by name only.
+      envs=$(env | grep -E '^(AWS_|RCLONE_|S3CMD|TF_)' | cut -d= -f1 | sort | tr '\n' ' ')
+      case $tool in
+        awscli) awscfg; set_=$( { cat "$AWS_CONFIG_FILE"; ls ~/.aws 2>/dev/null; env | grep -i storage; } | grep -ci 'storage')
+                dot=$(ls ~/.aws 2>/dev/null | tr '\n' ' ')
+                echo "CONFIG awscli: storage settings: $set_; config file [$(tr '\n' ' ' < "$AWS_CONFIG_FILE")], ~/.aws: ${dot:-none}, env: $envs" ;;
+        boto3|js) set_=$( { env | grep -i storage; ls ~/.aws 2>/dev/null; } | grep -ci 'storage')
+                dot=$(ls ~/.aws 2>/dev/null | tr '\n' ' ')
+                echo "CONFIG $tool: storage settings: $set_; ~/.aws: ${dot:-none}, env: $envs" ;;
+        s3cmd) printf '[default]\n' > /tmp/s3cfg
+                line=$(s3cmd -c /tmp/s3cfg --access_key=lab --secret_key=lab --dump-config 2>/dev/null | grep -E '^(storage_class|reduced_redundancy) ' | tr '\n' ';')
+                set_=$(s3cmd -c /tmp/s3cfg --access_key=lab --secret_key=lab --dump-config 2>/dev/null | grep -cE '^storage_class = .+|^reduced_redundancy = True')
+                echo "CONFIG s3cmd: storage settings: $set_; --dump-config: $line env: $envs" ;;
+        rclone) rclenv
+                envs="$envs$(env | grep '^RCLONE_' | grep -v -E 'SECRET|ACCESS_KEY' | sort | tr '\n' ' ')"
+                line=$(rclone config show lab 2>/dev/null | grep -v -E 'secret|access_key' | tr '\n' ' ')
+                set_=$( { rclone config show lab 2>/dev/null; env | grep '^RCLONE_'; } | grep -ci 'storage')
+                echo "CONFIG rclone: storage settings: $set_; config show lab: $line env: $envs" ;;
+        terraform)
+          mkdir -p /tmp/tf/plan && cd /tmp/tf/plan && export TF_PLUGIN_CACHE_DIR=/tmp/tfcache && files && tfdir default plan/check
+          terraform init -input=false -no-color >/dev/null 2>&1
+          line=$(terraform plan -input=false -no-color 2>&1 | grep -E 'storage_class' | sed 's/^ *//; s/  */ /g' | tr '\n' ' ')
+          set_=$(printf '%s\n' "$line" | grep -c 'storage_class *= "')
+          echo "CONFIG terraform: storage settings: $set_; plan for aws_s3_object with no storage_class: ${line:-no storage_class line}; env: $envs" ;;
+      esac
+      exit 0
+    fi
+    mode=$3; run=$4; P="$mode/$run/$tool"
+    files
+    op() {   # name, command...: runs one upload and prints whether the tool reported success
+      name=$1; shift
+      "$@" > /tmp/op.log 2>&1; rc=$?
+      [ "$rc" = 0 ] || tail -3 /tmp/op.log | cut -c1-220
+      echo "OP $tool $name rc=$rc"
+    }
+    case $tool in
+      awscli)
+        awscfg; F=""; [ "$mode" = explicit ] && F="--storage-class $SC"
+        op put aws --endpoint-url "$EP" s3 cp --no-progress /tmp/small.bin "s3://$B/$P/put" $F
+        op multipart aws --endpoint-url "$EP" s3 cp --no-progress /tmp/big.bin "s3://$B/$P/multipart" $F
+        op copy aws --endpoint-url "$EP" s3 cp --no-progress "s3://$B/$P/put" "s3://$B/$P/copy" $F
+        op srcit aws --endpoint-url "$EP" s3 cp --no-progress /tmp/small.bin "s3://$B/$P/srcit" --storage-class $SC
+        op copyit aws --endpoint-url "$EP" s3 cp --no-progress "s3://$B/$P/srcit" "s3://$B/$P/copyit" $F ;;
+      boto3)
+        cat > /tmp/up.py <<'EOF'
+    import os, sys, boto3
+    from botocore.config import Config
+    mode, p, which, b = sys.argv[1], sys.argv[2], sys.argv[3], os.environ["B"]
+    it = {"StorageClass": "INTELLIGENT_TIERING"}
+    extra = it if mode == "explicit" else None
+    s3 = boto3.client("s3", endpoint_url=os.environ["EP"], config=Config(s3={"addressing_style": "path"}))
+    if which == "put":
+        s3.upload_file("/tmp/small.bin", b, p + "/put", ExtraArgs=extra)
+    elif which == "multipart":
+        s3.upload_file("/tmp/big.bin", b, p + "/multipart", ExtraArgs=extra)
+    elif which == "copy":
+        s3.copy({"Bucket": b, "Key": p + "/put"}, b, p + "/copy", ExtraArgs=extra)
+    elif which == "srcit":
+        s3.upload_file("/tmp/small.bin", b, p + "/srcit", ExtraArgs=it)
+    else:
+        s3.copy({"Bucket": b, "Key": p + "/srcit"}, b, p + "/copyit", ExtraArgs=extra)
+    EOF
+        for o in put multipart copy srcit copyit; do op $o python3 /tmp/up.py "$mode" "$P" $o; done ;;
+      js)
+        cd /tmp/js && cat > up.js <<'EOF'
+    const { S3Client, PutObjectCommand, CopyObjectCommand } = require("@aws-sdk/client-s3");
+    const { Upload } = require("@aws-sdk/lib-storage");
+    const fs = require("fs");
+    const [mode, p, which] = process.argv.slice(2), b = process.env.B;
+    const it = { StorageClass: "INTELLIGENT_TIERING" };
+    const sc = mode === "explicit" ? it : {};
+    const s3 = new S3Client({ endpoint: process.env.EP, forcePathStyle: true, region: "eu-central-1" });
+    (async () => {
+      if (which === "put") await s3.send(new PutObjectCommand({ Bucket: b, Key: `${p}/put`, Body: fs.readFileSync("/tmp/small.bin"), ...sc }));
+      else if (which === "multipart") await new Upload({ client: s3, params: { Bucket: b, Key: `${p}/multipart`, Body: fs.createReadStream("/tmp/big.bin"), ...sc } }).done();
+      else if (which === "copy") await s3.send(new CopyObjectCommand({ Bucket: b, Key: `${p}/copy`, CopySource: `${b}/${p}/put`, ...sc }));
+      else if (which === "srcit") await s3.send(new PutObjectCommand({ Bucket: b, Key: `${p}/srcit`, Body: fs.readFileSync("/tmp/small.bin"), ...it }));
+      else await s3.send(new CopyObjectCommand({ Bucket: b, Key: `${p}/copyit`, CopySource: `${b}/${p}/srcit`, ...sc }));
+    })().catch((e) => { console.error("js error:", e.name, e.message); process.exit(1); });
+    EOF
+        for o in put multipart copy srcit copyit; do op $o node up.js "$mode" "$P" $o; done ;;
+      rclone)
+        F=""; [ "$mode" = explicit ] && F="--s3-storage-class $SC"
+        op put rcl copyto /tmp/small.bin "lab:$B/$P/put" $F
+        # rclone's own default sends files under 200 MiB in one request; the cutoff is lowered so this file takes the multipart path.
+        op multipart rcl copyto /tmp/big.bin "lab:$B/$P/multipart" --s3-upload-cutoff 8M --s3-chunk-size 8M $F
+        op copy rcl copyto "lab:$B/$P/put" "lab:$B/$P/copy" $F
+        op srcit rcl copyto /tmp/small.bin "lab:$B/$P/srcit" --s3-storage-class $SC
+        op copyit rcl copyto "lab:$B/$P/srcit" "lab:$B/$P/copyit" $F ;;
+      s3cmd)
+        F=""; [ "$mode" = explicit ] && F="--storage-class=$SC"
+        op put s3c put /tmp/small.bin "s3://$B/$P/put" $F
+        op multipart s3c put /tmp/big.bin "s3://$B/$P/multipart" $F
+        op copy s3c cp "s3://$B/$P/put" "s3://$B/$P/copy" $F
+        op srcit s3c put /tmp/small.bin "s3://$B/$P/srcit" --storage-class=$SC
+        op copyit s3c cp "s3://$B/$P/srcit" "s3://$B/$P/copyit" $F ;;
+      terraform)
+        # aws_s3_object makes one PutObject. It has no multipart upload, and the separate copy resource is left out.
+        mkdir -p "/tmp/tf/$P" && cd "/tmp/tf/$P" && export TF_PLUGIN_CACHE_DIR=/tmp/tfcache && tfdir "$mode" "$P"
+        terraform init -input=false -no-color > /tmp/init.log 2>&1 || tail -3 /tmp/init.log
+        op put terraform apply -auto-approve -input=false -no-color ;;
+    esac
+    exit 0
