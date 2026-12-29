@@ -1,0 +1,10 @@
+{
+ "run": "52527912871",
+ "issue": 328,
+ "title": "Getting the CVE-2026-145930 Kernel Fix Running on Amazon Linux 2023 EKS Nodes: Versionlock and --releasever",
+ "model": "claude-sonnet-5-5",
+ "status": "not_reproduced",
+ "attempts": 1,
+ "minutes": 24.5,
+ "lab_usd": 0.0
+}
