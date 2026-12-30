@@ -1,40 +1,12 @@
 {
- "updated": "2026-12-30T14:42:02Z",
+ "updated": "2026-12-30T14:52:05Z",
  "columns": {
   "needs": [
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/338",
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/339",
     "kind": "Approve or reject",
-    "title": "Lambda nodejs24.x Base Image: Runtime.CallbackHandlerDeprecated and the Fix",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/338",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/337",
-    "kind": "Approve or reject",
-    "title": "Lambda nodejs24.x Base Image: Runtime.CallbackHandlerDeprecated and the Fix",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/337",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/336",
-    "kind": "Approve or reject",
-    "title": "Runtime.CallbackHandlerDeprecated on Lambda nodejs24.x: Fix and OTel Spans",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/336",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/335",
-    "kind": "Approve or reject",
-    "title": "Runtime.CallbackHandlerDeprecated on Lambda nodejs24.x: Fix and OTel Spans",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/335",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/334",
-    "kind": "Approve or reject",
-    "title": "Lambda nodejs24.x: Keep Your Handlers Answering and OpenTelemetry Traces",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/334",
+    "title": "HOLD (ChatGPT title missing): Draft: Lambda nodejs24.x Base Image: Runtime.CallbackHandlerDeprecated and the Fix",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/339",
     "where": "Abhimanyu9988.github.io"
    },
    {
@@ -90,13 +62,6 @@
    }
   ],
   "working": [
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52772371558",
-    "kind": "Lab Engineer is testing an article",
-    "title": "Running now",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52772371558",
-    "where": "Abhimanyu9988.github.io"
-   },
    {
     "id": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
     "kind": "Your PR",
