@@ -1,0 +1,52 @@
+# One Lambda function: AWS's own base image for the runtime (the Lambda runtime with the Runtime Interface Emulator), one
+# handler, invoked on port 8080. reproduce.sh and fix.sh fill in the __WORDS__ (see fn_start in lib.sh).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: __NAME__
+  namespace: lambdalab
+  labels:
+    app: fn
+    batch: __BATCH__
+spec:
+  enableServiceLinks: false
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  initContainers:
+    - name: code
+      image: __IMAGE__
+      command: ["sh", "/fn/install.sh", "/var/task", "__MODE__"]
+      env:
+        - { name: npm_config_cache, value: /tmp/npm }
+      volumeMounts:
+        - { name: fn, mountPath: /fn }
+        - { name: task, mountPath: /var/task }
+      resources:
+        requests: { cpu: 50m, memory: 128Mi }
+        limits: { memory: 768Mi }
+  containers:
+    - name: fn
+      image: __IMAGE__
+      args: ["__HANDLER__"]
+      env:
+        - { name: AWS_LAMBDA_FUNCTION_NAME, value: __NAME__ }
+        - { name: AWS_LAMBDA_FUNCTION_TIMEOUT, value: "__TIMEOUT__" }
+        - { name: NODE_OPTIONS, value: "__NODEOPTS__" }
+        - { name: LAB_NAME, value: __LAB__ }
+        - name: SPLUNK_REALM
+          valueFrom: { secretKeyRef: { name: splunk, key: realm, optional: true } }
+        - name: SPLUNK_ACCESS_TOKEN
+          valueFrom: { secretKeyRef: { name: splunk, key: token, optional: true } }
+      readinessProbe:
+        tcpSocket: { port: 8080 }
+        periodSeconds: 2
+      volumeMounts:
+        - { name: task, mountPath: /var/task }
+      resources:
+        requests: { cpu: 50m, memory: 96Mi }
+        limits: { memory: 512Mi }
+  volumes:
+    - name: fn
+      configMap: { name: fn }
+    - name: task
+      emptyDir: {}
