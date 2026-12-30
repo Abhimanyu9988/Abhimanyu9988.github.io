@@ -1,0 +1,416 @@
+{
+ "mode": "warn",
+ "decision": "revise",
+ "reasons": [
+  "editorial score 3 is below 4",
+  "technical: The headline OpenTelemetry fix rests on self-reported measurements, and the post shows only two of the six calls it claims. Fix: Paste all six hook lines from 05-fix.log, including 22-hook-r1/r2 and the r2 rows, with the 'read Ns after the call' value. Also state the hook-mode wait next to the 561 s --require wait.",
+  "technical: The claim about when the refusal happens goes beyond the evidence. The lab saw the error in the invocation response, not at init. Fix: Either show the init-phase log line from the 24-callback pod or reword to 'On the first invocation, nodejs24.x returns Runtime.CallbackHandlerDeprecated without running the handler body.'",
+  "editorial: The OpenTelemetry section frames OpenTelemetry as failing on the new runtimes instead of crediting the loader hook as the answer. Fix: Lead with what makes it work: 'nodejs24.x and 26.x load the handler with import(), and OpenTelemetry's ESM loader hook is what lets the Lambda instrumentation wrap it. Add one --import flag.' Then show the --require-only result as the before state. Link issue 3314 as the discussion where this setup is covered, not as missing support.",
+  "editorial: The title is ungrammatical and doesn't use the reader's search words. Fix: Retitle along the lines of 'Lambda Node.js 22 End of Support: Which Handlers Get Runtime.CallbackHandlerDeprecated on nodejs24.x, and the NODE_OPTIONS Line That Keeps OpenTelemetry Spans in Splunk APM'.",
+  "editorial: The table hides the HTTP code for context.done. It came back as HTTP 200 with a TypeError in the body, so a status-code health check would miss it. That's the most actionable detail for cfn-response owners. Fix: Add '(HTTP 200 from the emulator, error in the body)' to the context.done cells. Add one sentence that CloudFormation custom resources built on cfn-response will wait instead of failing fast, labelled as untested inference, and say what to do: replace cfn-response's send with an async https call that returns.",
+  "editorial: Readers can't act on the async3 finding at scale, because the post doesn't tell them how to find affected handlers. Fix: Add a short, real search (for example a grep for handler signatures with three parameters, or checking handler.length in a test) and note that the rewrite only needs the third parameter removed.",
+  "outside claim without a known source: In early December AWS Health sent '[Action Required] AWS Lambda end of support for Node.js 22' to accounts with nodejs22.x functions",
+  "outside claim without a known source: The cfn-response module's send() ends with context.done()",
+  "outside claim without a known source: The OpenTelemetry JS contrib repository tracks Node.js 24 Lambda support in issue 3314",
+  "ChatGPT did not approve: The article says it ran four handler styles \u201cand traced them with OpenTelemetry into Splunk APM,\u201d which implies all four handler styles were traced. The evidence shows the OpenTelemetry/Splunk tests used only `index.asyncHandler` on each runtime; the callback, async3, and context.done handler invoca Fix: Rewrite the lead/description to separate the two tests, e.g. \u201cI ran four handler styles for return/error behavior, and separately traced the async handler with OpenTelemetry on each runtime.\u201d",
+  "ChatGPT did not approve: The \u201cTry it yourself\u201d Terraform commands are not followable as written. The lab\u2019s Terraform uses `var.lab_name` and `var.permissions_boundary`, while the article only sets `LAB_NAME` and does not show `TF_VAR_lab_name`, `TF_VAR_permissions_boundary`, or equivalent `-var` arguments. The lab README al Fix: Add the missing Terraform variable setup, for example: `export TF_VAR_lab_name=lambda-node TF_VAR_permissions_boundary=null AWS_REGION=eu-central-1`, or show the exact `terraform apply -var ...` command and ensure the repo contains the needed variable declarations.",
+  "ChatGPT did not approve: The article says `reproduce.sh` took 697 s, \u201cmost of it the 300-second wait for Splunk APM.\u201d The evidence shows `reproduce.sh` took 697 s and the Splunk wait was 299 s, which is not most of the run time. Fix: Change this to a supported statement such as \u201c`reproduce.sh` took 697 s, including a 299-second Splunk APM wait.\u201d",
+  "ChatGPT did not approve: The LinkedIn post says \u201cThe post has every step and the raw output,\u201d but the article body contains selected output snippets, not the full raw logs shown in the evidence. Fix: Either include/link the full raw logs from the run, or change the LinkedIn wording to \u201cthe key steps and output excerpts.\u201d",
+  "Claude did not approve: The 'Try it yourself' steps can't be followed as written. main.tf uses var.lab_name and var.permissions_boundary, but the lab has no variables.tf and no provider/region block. The README says the lab runner supplies `region`, `lab_name` and `permissions_boundary` and that readers must declare them t Fix: Add the missing step: declare the variables `region`, `lab_name` and `permissions_boundary` in a variables.tf (set `permissions_boundary = null` in your own account) and add a provider region. Then pass the values, for example `terraform apply -var lab_name=lambda-node -var region=eu-central-1`, or ",
+  "Claude did not approve: The article says reproduce.sh 'took 697 s, most of it the 300-second wait for Splunk APM'. The log shows the Splunk wait was 299 s ('Splunk APM read for req after 299s of waiting'). That is about 43% of 697 s, not most of it. Fix: Rewrite it as 'reproduce.sh took 697 s, including a 299-second wait for Splunk APM', or say 'about 300 s of it'."
+ ],
+ "evidence": {
+  "schema": "scan/1",
+  "flags": [
+   {
+    "id": "f1",
+    "kind": "timed_out",
+    "severity": "medium",
+    "file": "04-reproduce.log",
+    "line": 96,
+    "text": "t-24-slow-r1: HTTP 200 Task timed out after 3.00 seconds",
+    "why": "a step timed out"
+   },
+   {
+    "id": "f2",
+    "kind": "timed_out",
+    "severity": "medium",
+    "file": "04-reproduce.log",
+    "line": 100,
+    "text": "t-24-slow-r2: HTTP 200 Task timed out after 3.00 seconds",
+    "why": "a step timed out"
+   }
+  ],
+  "headline": [],
+  "contract": {
+   "passed": true,
+   "results": [
+    {
+     "id": "result",
+     "status": "ok",
+     "values": 24,
+     "needed": 24,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:24"
+    },
+    {
+     "id": "warn",
+     "status": "ok",
+     "values": 24,
+     "needed": 24,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:25"
+    },
+    {
+     "id": "otel_answer",
+     "status": "ok",
+     "values": 6,
+     "needed": 6,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:108"
+    },
+    {
+     "id": "otel_spans",
+     "status": "ok",
+     "values": 6,
+     "needed": 6,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:109"
+    },
+    {
+     "id": "otel_warn",
+     "status": "ok",
+     "values": 6,
+     "needed": 6,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:110"
+    },
+    {
+     "id": "fixed_result",
+     "status": "ok",
+     "values": 24,
+     "needed": 24,
+     "provenance": "corroborated",
+     "where": "05-fix.log:15"
+    },
+    {
+     "id": "handler_patched",
+     "status": "ok",
+     "values": 12,
+     "needed": 12,
+     "provenance": "corroborated",
+     "where": "04-reproduce.log:112"
+    },
+    {
+     "id": "fixed_warn",
+     "status": "ok",
+     "values": 24,
+     "needed": 24,
+     "provenance": "corroborated",
+     "where": "05-fix.log:16"
+    },
+    {
+     "id": "hook_spans",
+     "status": "ok",
+     "values": 6,
+     "needed": 6,
+     "provenance": "self_reported",
+     "where": "05-fix.log:90"
+    },
+    {
+     "id": "hook_runtime",
+     "status": "ok",
+     "values": 6,
+     "needed": 6,
+     "provenance": "self_reported",
+     "where": "05-fix.log:91"
+    }
+   ]
+  },
+  "failures": [],
+  "passed": true
+ },
+ "scorecard": {
+  "scores": {
+   "technical": {
+    "score": 4,
+    "reasons": [
+     "Every handler result has its errorType and message printed, run 2 matches run 1, there is an async control on every runtime, and the rewrite reaches eq 0 on all 24 cells. The handler matrix is solid.",
+     "The --require vs loader-hook result is backed by the handler_patched counts and by the runtime's own index.mjs lines (require on 22, import() on 24). That shows the cause, not just the symptom.",
+     "hook_spans and hook_runtime are self_reported in the evidence report (05-fix.log:90-91), and the post shows only 2 of the 6 hook lines. It also doesn't print how long after each hook call the spans were read, though it does for the --require reads (561 s).",
+     "'refuses the callback styles at start-up, before the handler runs' is stronger than the evidence. The lab saw the error on invocation, and the RIE readiness probe on port 8080 can't tell init from invoke."
+    ]
+   },
+   "editorial": {
+    "score": 3,
+    "reasons": [
+     "Real findings beyond the docs. An async handler with an unused third parameter is refused on 24 and 26 with no warning on 22. context.done gets no warning on 22 and fails with a TypeError later. A senior engineer would not get either from AWS's handler page.",
+     "The title is grammatically broken ('Keep Your Handlers Answering and OpenTelemetry Traces') and doesn't use the words readers search for, such as Runtime.CallbackHandlerDeprecated.",
+     "The OpenTelemetry section frames the instrumentation as failing on 24 and 26 ('wrapped the handler only on Node.js 22', 'tracks Node.js 24 Lambda support') instead of crediting the ESM loader hook as the way OpenTelemetry follows import()-loaded handlers.",
+     "Less actionable than it could be. There's no way to find affected handlers (an async function with three parameters, cfn-response users), the table hides that the context.done failure came back as HTTP 200, and the timeout control is never mentioned."
+    ]
+   },
+   "marketing": {
+    "score": 4,
+    "reasons": [
+     "The BRIEF has real linked demand. The AWS Health notice is quoted in several repos. There are open handler issues (amplify-cli 15018, splunk-aws-serverless-apps 29) and crash reports with Runtime.CallbackHandlerDeprecated. opentelemetry-js-contrib 3314 has 2 reactions and 8 comments.",
+     "This is a time-bound migration that every nodejs22.x owner has to make, and it fits Splunk APM naturally: spans are read back by trace ID.",
+     "It isn't a 5 because the headline doesn't use the error string or the 'end of support' wording readers are searching for, and the issue signals are modest in size."
+    ]
+   }
+  },
+  "blocking": [
+   {
+    "dimension": "technical",
+    "problem": "The headline OpenTelemetry fix rests on self-reported measurements, and the post shows only two of the six calls it claims.",
+    "evidence": "evidence report: hook_spans and hook_runtime provenance self_reported (05-fix.log:90-91); post: 'all six calls (three runtimes, two runs) had exactly one invocation span' but shows only 24-hook-r1 and 26-hook-r1",
+    "fix": "Paste all six hook lines from 05-fix.log, including 22-hook-r1/r2 and the r2 rows, with the 'read Ns after the call' value. Also state the hook-mode wait next to the 561 s --require wait."
+   },
+   {
+    "dimension": "technical",
+    "problem": "The claim about when the refusal happens goes beyond the evidence. The lab saw the error in the invocation response, not at init.",
+    "evidence": "'The Node.js 24 runtime refuses the callback styles at start-up, before the handler runs'",
+    "fix": "Either show the init-phase log line from the 24-callback pod or reword to 'On the first invocation, nodejs24.x returns Runtime.CallbackHandlerDeprecated without running the handler body.'"
+   },
+   {
+    "dimension": "editorial",
+    "problem": "The OpenTelemetry section frames OpenTelemetry as failing on the new runtimes instead of crediting the loader hook as the answer.",
+    "evidence": "'the instrumentation wrapped the handler only on Node.js 22' and 'The OpenTelemetry JS contrib repository tracks Node.js 24 Lambda support in issue 3314'",
+    "fix": "Lead with what makes it work: 'nodejs24.x and 26.x load the handler with import(), and OpenTelemetry's ESM loader hook is what lets the Lambda instrumentation wrap it. Add one --import flag.' Then show the --require-only result as the before state. Link issue 3314 as the discussion where this setup is covered, not as missing support."
+   },
+   {
+    "dimension": "editorial",
+    "problem": "The title is ungrammatical and doesn't use the reader's search words.",
+    "evidence": "TITLE: 'Lambda nodejs24.x: Keep Your Handlers Answering and OpenTelemetry Traces'",
+    "fix": "Retitle along the lines of 'Lambda Node.js 22 End of Support: Which Handlers Get Runtime.CallbackHandlerDeprecated on nodejs24.x, and the NODE_OPTIONS Line That Keeps OpenTelemetry Spans in Splunk APM'."
+   },
+   {
+    "dimension": "editorial",
+    "problem": "The table hides the HTTP code for context.done. It came back as HTTP 200 with a TypeError in the body, so a status-code health check would miss it. That's the most actionable detail for cfn-response owners.",
+    "evidence": "post log line '24-done-r1: HTTP 200 result=2 ... TypeError: context.done is not a function' vs table cell 'TypeError: context.done is not a function' with no HTTP code",
+    "fix": "Add '(HTTP 200 from the emulator, error in the body)' to the context.done cells. Add one sentence that CloudFormation custom resources built on cfn-response will wait instead of failing fast, labelled as untested inference, and say what to do: replace cfn-response's send with an async https call that returns."
+   },
+   {
+    "dimension": "editorial",
+    "problem": "Readers can't act on the async3 finding at scale, because the post doesn't tell them how to find affected handlers.",
+    "evidence": "'a third parameter is enough' with no detection step",
+    "fix": "Add a short, real search (for example a grep for handler signatures with three parameters, or checking handler.length in a test) and note that the rewrite only needs the third parameter removed."
+   }
+  ],
+  "flags_addressed": [
+   {
+    "id": "f1",
+    "addressed": false,
+    "how": "t-24-slow-r1 timing out is the intended control: a 5 s handler run with a 3 s timeout, report only. The draft never mentions it. Add one line saying the emulator answered 'Task timed out after 3.00 seconds' as expected, or leave it out of the article on purpose. It isn't a lab failure."
+   },
+   {
+    "id": "f2",
+    "addressed": false,
+    "how": "Same as f1, for run 2 (t-24-slow-r2): an intended timeout control that the draft doesn't mention."
+   }
+  ],
+  "claims": [
+   {
+    "text": "In early December AWS Health sent '[Action Required] AWS Lambda end of support for Node.js 22' to accounts with nodejs22.x functions",
+    "class": "sourced",
+    "source_ref": "https://github.com/aws/agentcore-cli/issues/2995"
+   },
+   {
+    "text": "nodejs22.x deprecation on 30 May 2027, no new functions from 29 Jul 2027, no updates from 31 Aug 2027",
+    "class": "sourced",
+    "source_ref": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html"
+   },
+   {
+    "text": "'Callback-based function handlers are only supported up to Node.js 22.'",
+    "class": "sourced",
+    "source_ref": "https://docs.aws.amazon.com/lambda/latest/dg/nodejs-handler.html"
+   },
+   {
+    "text": "The cfn-response module's send() ends with context.done()",
+    "class": "sourced",
+    "source_ref": "https://www.npmjs.com/package/cfn-response"
+   },
+   {
+    "text": "Amplify's issue 15018 reports CLI-generated functions that use cfn-response on nodejs22.x",
+    "class": "sourced",
+    "source_ref": "https://github.com/aws-amplify/amplify-cli/issues/15018"
+   },
+   {
+    "text": "OpenTelemetry's ESM loader hook covers import()",
+    "class": "hypothesis",
+    "source_ref": ""
+   },
+   {
+    "text": "The OpenTelemetry JS contrib repository tracks Node.js 24 Lambda support in issue 3314",
+    "class": "sourced",
+    "source_ref": "https://github.com/open-telemetry/opentelemetry-js-contrib/issues/3314"
+   },
+   {
+    "text": "The base images carry Lambda's Node.js runtime and the Runtime Interface Emulator, so results carry over to deployed Lambda functions",
+    "class": "hypothesis",
+    "source_ref": "https://docs.aws.amazon.com/lambda/latest/dg/nodejs-image.html"
+   }
+  ],
+  "prompt_version": "editor/dce97c8b60"
+ },
+ "brief": {
+  "reader": "Backend or platform engineer who owns Node.js AWS Lambda functions on nodejs22.x (their own, or ones generated by SST, Amplify, CDK constructs or cfn-response custom resources) and got AWS's end-of-support notice for Node.js 22",
+  "decision": "Whether a function can move from nodejs22.x to nodejs24.x or nodejs26.x by changing the runtime alone, or which handlers and which OpenTelemetry setup must change first",
+  "question": "If I switch my Lambda function from nodejs22.x to nodejs24.x, will my callback or context.done handler still answer, and will my OpenTelemetry traces still arrive?",
+  "takeaway": "Which Node.js handler styles still answer after the move from nodejs22.x to nodejs24.x and nodejs26.x, the exact error each one gets and whether nodejs22.x warns first, the async rewrite that answers on all three, and the NODE_OPTIONS change that keeps an OpenTelemetry span per invocation in Splunk APM on the new runtimes.",
+  "adds": "Lambda's handler page says callback-based handlers are supported only up to Node.js 22, but not what each handler style returns after the move, which ones nodejs22.x warns about first, or what happens to OpenTelemetry's Lambda instrumentation. The lab runs four handler styles on AWS's own Lambda base images for all three runtimes, twice, with the rewrite, and reads every invocation span back from Splunk APM by trace ID.",
+  "open_question": "On AWS's nodejs22.x, nodejs24.x and nodejs26.x Lambda base images, which of four handler styles (async, callback, async with an unused callback parameter, context.done) return their answer, which error does each other style get, and how many OpenTelemetry invocation spans reach Splunk APM per call with NODE_OPTIONS=--require alone and with the ESM loader hook added?",
+  "tradeoffs": [
+   "The functions run on AWS's own Lambda base images (public.ecr.aws/lambda/nodejs:22, :24, :26: the Lambda runtime with the Runtime Interface Emulator) as pods on EKS, not as Lambda functions in an account, so the article says so first; cold start times, billing and CloudWatch metrics are not measured",
+   "One invocation per fresh function, so every result is a cold start; warm invocations are not compared",
+   "OpenTelemetry is the upstream @opentelemetry/instrumentation-aws-lambda 0.79.0 loaded with NODE_OPTIONS, exporting straight to Splunk Observability Cloud; the OpenTelemetry Lambda layers and the Splunk Lambda layer are not run",
+   "The newest image of each runtime on 30 Dec 2026; earlier runtime builds are not run"
+  ],
+  "existing_pages": [
+   {
+    "title": "Define Lambda function handler in Node.js (AWS Lambda Developer Guide)",
+    "url": "https://docs.aws.amazon.com/lambda/latest/dg/nodejs-handler.html",
+    "covers": "Callback-based function handlers are only supported up to Node.js 22; from Node.js 24 use async handlers."
+   },
+   {
+    "title": "Lambda runtimes (AWS Lambda Developer Guide)",
+    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+    "covers": "nodejs22.x deprecation on 30 May 2027, then blocked create and update dates."
+   },
+   {
+    "title": "Deploy Node.js Lambda functions with container images",
+    "url": "https://docs.aws.amazon.com/lambda/latest/dg/nodejs-image.html",
+    "covers": "The public.ecr.aws/lambda/nodejs base images and testing them locally with the Runtime Interface Emulator."
+   },
+   {
+    "title": "@opentelemetry/instrumentation-aws-lambda on npm",
+    "url": "https://www.npmjs.com/package/@opentelemetry/instrumentation-aws-lambda",
+    "covers": "The Lambda handler instrumentation and how to load it."
+   }
+  ],
+  "demand": {
+   "level": "strong",
+   "evidence": "AWS Health sent '[Action Required] AWS Lambda end of support for Node.js 22' on 1 to 2 Dec 2026 to every account with nodejs22.x functions; repositories quoting it or planning the move include c6fc/npk 120, vfilby/migralog 651, aws/agentcore-cli 2995, goldstack 736 and onyx-initiative/onyx 110. The exact handler cases: aws-amplify/amplify-cli 15018 (generated functions use cfn-response, which relies on context.done, open, 2 Dec), splunk/splunk-aws-serverless-apps 29 (callback handlers in the Node.js example, open, 7 Dec), crash reports with Runtime.CallbackHandlerDeprecated in MobilityData/gbfs-validator 223 and International-Slackline-Association/isa 14 (Nov 2026). OpenTelemetry: open-telemetry/opentelemetry-js-contrib 3314, instrumentation-aws-lambda not working for Node 24 without layers (open, 2 reactions, 8 comments). Usage, 22 to 28 Dec: @types/aws-lambda 27,246,642 npm downloads; @opentelemetry/instrumentation-aws-lambda 12,041,971; amazon/aws-lambda-nodejs 12,111,715 Docker Hub pulls in total (read 29 Dec 2026)."
+  },
+  "splunk_fit": "natural",
+  "goal_id": "",
+  "measurements": [
+   {
+    "id": "result",
+    "what": "The answer to one invocation of each handler, coded 0 the handler's own 200 answer, 1 Runtime.CallbackHandlerDeprecated, 2 TypeError context.done is not a function, 3 anything else; index.js handlers async (control), callback (event, context, callback), async3 (async with an unused callback parameter) and done (context.done as cfn-response calls it), each a fresh function on AWS's base image public.ecr.aws/lambda/nodejs:22, :24 or :26; runtimes 22, 24, 26 (nodejs22.x, nodejs24.x, nodejs26.x) x handlers async, callback, async3, done x runs r1, r2, e.g. 24-callback-r1; the returned errorType and errorMessage are printed for every cell",
+    "kind": "comparison",
+    "unit": "code",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 24
+   },
+   {
+    "id": "warn",
+    "what": "Callback deprecation warnings in that function's log: lines naming callbacks together with WARN, deprecat, removed or support, excluding the error and stack lines of a refused handler; the first such line is printed raw; same entities as result",
+    "kind": "comparison",
+    "unit": "count",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 24
+   },
+   {
+    "id": "otel_answer",
+    "what": "1 if the async handler answered with OpenTelemetry loaded by NODE_OPTIONS=--require otel.js (@opentelemetry/instrumentation-aws-lambda 0.79.0, OTLP straight to Splunk Observability Cloud), else 0; entities 22-req-r1, 24-req-r1, 26-req-r1 and the same for r2",
+    "kind": "comparison",
+    "unit": "flag",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 6
+   },
+   {
+    "id": "otel_spans",
+    "what": "Invocation spans named after the function that Splunk APM returns for the call's own trace ID (sent as traceparent in event.headers), with NODE_OPTIONS=--require otel.js only, read after the nodejs22.x spans have arrived; same entities as otel_answer; read after the same full wait in both modes (up to 300 s), with the seconds from the call to the read printed",
+    "kind": "comparison",
+    "unit": "count",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 6
+   },
+   {
+    "id": "otel_warn",
+    "what": "Callback deprecation warnings in the log of the instrumented async handler with --require only; same entities as otel_answer",
+    "kind": "comparison",
+    "unit": "count",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 6
+   },
+   {
+    "id": "fixed_result",
+    "what": "The same code for fixed.js, where callback, async3 and done are rewritten as async handlers with at most two parameters that return their answer; same runtimes, runs and entities as result",
+    "kind": "comparison",
+    "unit": "code",
+    "accept": {
+     "op": "eq",
+     "value": 0
+    },
+    "min_entities": 24
+   },
+   {
+    "id": "handler_patched",
+    "what": "Lines 'patch handler function' that @opentelemetry/instrumentation-aws-lambda logs (otel.js prints only the instrumentation's patch messages) in the instrumented function's log, i.e. whether the instrumentation wrapped the handler; with the NODE_OPTIONS read back inside the container and how /var/runtime/index.mjs loads the handler file printed beside it; entities 22-req-r1, 24-req-r1, 26-req-r1, 22-hook-r1, 24-hook-r1, 26-hook-r1 and the same for r2",
+    "kind": "comparison",
+    "unit": "count",
+    "accept": {
+     "op": "present"
+    },
+    "min_entities": 12
+   },
+   {
+    "id": "fixed_warn",
+    "what": "Callback deprecation warnings in the log of each rewritten handler; same entities as result",
+    "kind": "comparison",
+    "unit": "count",
+    "accept": {
+     "op": "eq",
+     "value": 0
+    },
+    "min_entities": 24
+   },
+   {
+    "id": "hook_spans",
+    "what": "Invocation spans in Splunk APM for the call's trace ID with NODE_OPTIONS=--import register.mjs --require otel.js (register.mjs registers @opentelemetry/instrumentation/hook.mjs, the ESM loader hook); entities 22-r1, 24-r1, 26-r1, 22-r2, 24-r2, 26-r2; read after the same full wait in both modes (up to 300 s), with the seconds from the call to the read printed",
+    "kind": "comparison",
+    "unit": "count",
+    "accept": {
+     "op": "eq",
+     "value": 1
+    },
+    "min_entities": 6
+   },
+   {
+    "id": "hook_runtime",
+    "what": "1 if that span's process.runtime.version has the runtime's major version (22, 24 or 26), else 0; same entities as hook_spans",
+    "kind": "comparison",
+    "unit": "flag",
+    "accept": {
+     "op": "eq",
+     "value": 1
+    },
+    "min_entities": 6
+   }
+  ],
+  "verdict": "go",
+  "reasons": [
+   "AWS told every account with nodejs22.x functions to move this month, and the handler page names the change without showing what each handler returns after it",
+   "Each answer is an exact error or response from AWS's own runtime code, repeated, with a control on every runtime and a rewrite that must answer everywhere",
+   "The observability half is measured per invocation by trace ID in Splunk APM, with nodejs22.x as the control",
+   "Runs at $0 on the GitHub runner and in the rehearsal with the same images, and on the proven EKS 1.34 one-node lab"
+  ],
+  "gate1": {
+   "passed": true,
+   "reasons": []
+  }
+ },
+ "usd": 1.5807
+}
