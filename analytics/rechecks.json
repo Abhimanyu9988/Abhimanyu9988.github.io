@@ -55,6 +55,16 @@
    }
   },
   "batch-processor-deprecated-size-sending-queue-in-items": {
+   "aws": {
+    "date": "2026-12-30",
+    "passed": true,
+    "run": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52658010519",
+    "versions": {
+     "opentelemetry-collector-contrib": "0.167.0",
+     "python": "3.15-slim",
+     "splunk-otel-collector chart": "0.167.0"
+    }
+   },
    "free": {
     "date": "2026-12-16",
     "links": {
@@ -763,5 +773,5 @@
    }
   }
  },
- "updated": "2026-12-26T02:20:53Z"
+ "updated": "2026-12-30T02:17:31Z"
 }
