@@ -1,7 +1,21 @@
 {
- "updated": "2026-12-30T14:32:21Z",
+ "updated": "2026-12-30T14:42:02Z",
  "columns": {
   "needs": [
+   {
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/338",
+    "kind": "Approve or reject",
+    "title": "Lambda nodejs24.x Base Image: Runtime.CallbackHandlerDeprecated and the Fix",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/338",
+    "where": "Abhimanyu9988.github.io"
+   },
+   {
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/337",
+    "kind": "Approve or reject",
+    "title": "Lambda nodejs24.x Base Image: Runtime.CallbackHandlerDeprecated and the Fix",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/337",
+    "where": "Abhimanyu9988.github.io"
+   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/336",
     "kind": "Approve or reject",
@@ -77,10 +91,10 @@
   ],
   "working": [
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52770437651",
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52772371558",
     "kind": "Lab Engineer is testing an article",
     "title": "Running now",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52770437651",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52772371558",
     "where": "Abhimanyu9988.github.io"
    },
    {
