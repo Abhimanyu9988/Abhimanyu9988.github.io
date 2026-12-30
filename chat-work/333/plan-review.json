@@ -1,15 +1,10 @@
 {
- "round": 2,
- "Editor": [
-  {
-   "problem": "Earlier point 6 is only partly fixed. The new title 'Node.js 22 End of Support: Lambda Handler Errors and OpenTelemetry on 24.x' now mentions OpenTelemetry. It still leaves out what the lab actually ran: AWS's Lambda base images with the Runtime Interface Emulator, as EKS pods. It drops nodejs26.x, which the lab measures. It doesn't credit Splunk APM, though the takeaway promises a span per call read back from it. It also leads with errors, a cost, when it should lead with what the reader gains: the async rewrite and the NODE_OPTIONS line that keeps one span per invocation.",
-   "fix": "Retitle to match the evidence and credit the products, for example: 'Moving Lambda from nodejs22.x to Node.js 24 and 26: which handlers answer on AWS's base images, and the NODE_OPTIONS line that keeps one OpenTelemetry span per call in Splunk APM'. If fix.sh doesn't reach 'fixed', change the OpenTelemetry part to whatever the run shows."
-  }
- ],
+ "round": 3,
+ "Editor": [],
  "Marketing": [
   {
-   "problem": "The new title, \"Node.js 22 End of Support: Lambda Handler Errors and OpenTelemetry on 24.x\", still reads like a label. It follows a 'Topic: A and B' pattern. It leads with the problem (\"Handler Errors\") instead of what the reader gains. It makes no big promise, so it gives no reason to click. It doesn't credit the async handler rewrite or the OpenTelemetry ESM loader hook with the fix. It also leaves out Splunk APM. The earlier block asked for a plain how-to promise that leads with the gain. This title doesn't deliver one. I can't confirm it, and I can't invent a replacement.",
-   "fix": "Add a title option shaped like a person's promise. Lead with the outcome: moving Lambda from nodejs22.x to nodejs24.x with handlers still answering and OpenTelemetry traces still reaching Splunk APM. Credit the async handler rewrite and the NODE_OPTIONS ESM loader hook. Keep searchable words such as \"Node.js 22 end of support\", \"nodejs24.x\" and \"OpenTelemetry\". Promise only what fixed.js and the span read-back show. For example, build it around \"How to move Lambda from Node.js 22 to 24 and keep your handlers answering and your OpenTelemetry traces in Splunk APM\". Don't use \"Errors\" or \"Tested\" as the lead word. Then re-run this review on that option."
+   "problem": "The earlier title block is not fixed. The plan still has one title, \"Moving Lambda Off nodejs22.x: Async Handlers That Answer on 24.x and 26.x and OpenTelemetry Spans in Splunk APM, on AWS's Base Images\". It still follows the 'Topic: A and B' label pattern and leads with leaving a runtime, not with what the reader gains. It ends on a caveat tag, \"on AWS's Base Images\". It never says who made the fix work: the async rewrite or the ESM loader hook. It leaves out the phrases an engineer with the AWS notice would search for, \"Node.js 22 end of support\" and \"OpenTelemetry\". It reads like a changelog line, and I can't confirm it or invent a replacement.",
+   "fix": "Add a title option shaped like a person's promise that leads with the outcome. For example: \"How to move Lambda from Node.js 22 to 24 and keep your handlers answering and your OpenTelemetry traces in Splunk APM\". The subtitle or the first paragraph can credit the async handler rewrite and the NODE_OPTIONS ESM loader hook (--import register.mjs). Keep \"Node.js 22 end of support\", \"nodejs24.x\" and \"OpenTelemetry\" in the title or its first line. Move the EKS and base-image scope out of the title and into the first body paragraph, so the title promises only what fixed.js and the span read-back show. Then re-run this review on that option."
   }
  ]
 }
