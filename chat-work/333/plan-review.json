@@ -1,10 +1,5 @@
 {
- "round": 3,
+ "round": 4,
  "Editor": [],
- "Marketing": [
-  {
-   "problem": "The earlier title block is not fixed. The plan still has one title, \"Moving Lambda Off nodejs22.x: Async Handlers That Answer on 24.x and 26.x and OpenTelemetry Spans in Splunk APM, on AWS's Base Images\". It still follows the 'Topic: A and B' label pattern and leads with leaving a runtime, not with what the reader gains. It ends on a caveat tag, \"on AWS's Base Images\". It never says who made the fix work: the async rewrite or the ESM loader hook. It leaves out the phrases an engineer with the AWS notice would search for, \"Node.js 22 end of support\" and \"OpenTelemetry\". It reads like a changelog line, and I can't confirm it or invent a replacement.",
-   "fix": "Add a title option shaped like a person's promise that leads with the outcome. For example: \"How to move Lambda from Node.js 22 to 24 and keep your handlers answering and your OpenTelemetry traces in Splunk APM\". The subtitle or the first paragraph can credit the async handler rewrite and the NODE_OPTIONS ESM loader hook (--import register.mjs). Keep \"Node.js 22 end of support\", \"nodejs24.x\" and \"OpenTelemetry\" in the title or its first line. Move the EKS and base-image scope out of the title and into the first body paragraph, so the title promises only what fixed.js and the span read-back show. Then re-run this review on that option."
-  }
- ]
+ "Marketing": []
 }
