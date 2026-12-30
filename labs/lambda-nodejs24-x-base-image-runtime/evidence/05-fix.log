@@ -1,0 +1,130 @@
+$ bash fix.sh
+# exit 0 after 350s
+
+== 2 (run first). OpenTelemetry with the ESM loader hook, runs 1 and 2
+  otel-hook-r1: ready after 7s
+  installed: instrumentation-aws-lambda 0.79.0 node 24.24.0 
+  otel-hook-r2: ready after 6s
+== 1. The handlers rewritten as async, runs 1 and 2
+  fixed-r1: ready after 4s
+  nodejs22.x image: node 22.24.0, runtime 22.24.0-6b23c4f9
+  nodejs24.x image: node 24.24.0, runtime 24.24.0-6b23c554
+  nodejs26.x image: node 26.15.1, runtime 26.15.1-6b241661
+  fixed-r2: ready after 9s
+  22-async-r1: HTTP 200 result=0 warnings=0 (before: 0)
+HERO_MEASURE: fixed_result[22-async-r1]=0
+HERO_MEASURE: fixed_warn[22-async-r1]=0
+  22-callback-r1: HTTP 200 result=0 warnings=0 (before: 0)
+HERO_MEASURE: fixed_result[22-callback-r1]=0
+HERO_MEASURE: fixed_warn[22-callback-r1]=0
+  22-async3-r1: HTTP 200 result=0 warnings=0 (before: 0)
+HERO_MEASURE: fixed_result[22-async3-r1]=0
+HERO_MEASURE: fixed_warn[22-async3-r1]=0
+  22-done-r1: HTTP 200 result=0 warnings=0 (before: 0)
+HERO_MEASURE: fixed_result[22-done-r1]=0
+HERO_MEASURE: fixed_warn[22-done-r1]=0
+  24-async-r1: HTTP 200 result=0 warnings=0 (before: 0)
+HERO_MEASURE: fixed_result[24-async-r1]=0
+HERO_MEASURE: fixed_warn[24-async-r1]=0
+  24-callback-r1: HTTP 200 result=0 warnings=0 (before: 1)
+HERO_MEASURE: fixed_result[24-callback-r1]=0
+HERO_MEASURE: fixed_warn[24-callback-r1]=0
+  24-async3-r1: HTTP 200 result=0 warnings=0 (before: 1)
+HERO_MEASURE: fixed_result[24-async3-r1]=0
+HERO_MEASURE: fixed_warn[24-async3-r1]=0
+  24-done-r1: HTTP 200 result=0 warnings=0 (before: 2)
+HERO_MEASURE: fixed_result[24-done-r1]=0
+HERO_MEASURE: fixed_warn[24-done-r1]=0
+  26-async-r1: HTTP 200 result=0 warnings=0 (before: 0)
+HERO_MEASURE: fixed_result[26-async-r1]=0
+HERO_MEASURE: fixed_warn[26-async-r1]=0
+  26-callback-r1: HTTP 200 result=0 warnings=0 (before: 1)
+HERO_MEASURE: fixed_result[26-callback-r1]=0
+HERO_MEASURE: fixed_warn[26-callback-r1]=0
+  26-async3-r1: HTTP 200 result=0 warnings=0 (before: 1)
+HERO_MEASURE: fixed_result[26-async3-r1]=0
+HERO_MEASURE: fixed_warn[26-async3-r1]=0
+  26-done-r1: HTTP 200 result=0 warnings=0 (before: 2)
+HERO_MEASURE: fixed_result[26-done-r1]=0
+HERO_MEASURE: fixed_warn[26-done-r1]=0
+  22-async-r2: HTTP 200 result=0 warnings=0 (before: 0)
+HERO_MEASURE: fixed_result[22-async-r2]=0
+HERO_MEASURE: fixed_warn[22-async-r2]=0
+  22-callback-r2: HTTP 200 result=0 warnings=0 (before: 0)
+HERO_MEASURE: fixed_result[22-callback-r2]=0
+HERO_MEASURE: fixed_warn[22-callback-r2]=0
+  22-async3-r2: HTTP 200 result=0 warnings=0 (before: 0)
+HERO_MEASURE: fixed_result[22-async3-r2]=0
+HERO_MEASURE: fixed_warn[22-async3-r2]=0
+  22-done-r2: HTTP 200 result=0 warnings=0 (before: 0)
+HERO_MEASURE: fixed_result[22-done-r2]=0
+HERO_MEASURE: fixed_warn[22-done-r2]=0
+  24-async-r2: HTTP 200 result=0 warnings=0 (before: 0)
+HERO_MEASURE: fixed_result[24-async-r2]=0
+HERO_MEASURE: fixed_warn[24-async-r2]=0
+  24-callback-r2: HTTP 200 result=0 warnings=0 (before: 1)
+HERO_MEASURE: fixed_result[24-callback-r2]=0
+HERO_MEASURE: fixed_warn[24-callback-r2]=0
+  24-async3-r2: HTTP 200 result=0 warnings=0 (before: 1)
+HERO_MEASURE: fixed_result[24-async3-r2]=0
+HERO_MEASURE: fixed_warn[24-async3-r2]=0
+  24-done-r2: HTTP 200 result=0 warnings=0 (before: 2)
+HERO_MEASURE: fixed_result[24-done-r2]=0
+HERO_MEASURE: fixed_warn[24-done-r2]=0
+  26-async-r2: HTTP 200 result=0 warnings=0 (before: 0)
+HERO_MEASURE: fixed_result[26-async-r2]=0
+HERO_MEASURE: fixed_warn[26-async-r2]=0
+  26-callback-r2: HTTP 200 result=0 warnings=0 (before: 1)
+HERO_MEASURE: fixed_result[26-callback-r2]=0
+HERO_MEASURE: fixed_warn[26-callback-r2]=0
+  26-async3-r2: HTTP 200 result=0 warnings=0 (before: 1)
+HERO_MEASURE: fixed_result[26-async3-r2]=0
+HERO_MEASURE: fixed_warn[26-async3-r2]=0
+  26-done-r2: HTTP 200 result=0 warnings=0 (before: 2)
+HERO_MEASURE: fixed_result[26-done-r2]=0
+HERO_MEASURE: fixed_warn[26-done-r2]=0
+== 2. The OpenTelemetry spans in Splunk APM (with the loader hook)
+  Splunk APM read for hook after 22s of waiting
+  nodejs22.x NODE_OPTIONS inside the container: --import /var/task/register.mjs --require /var/task/otel.js
+  22-hook-r1: answered=1 otel.js loaded=2 handler patched=1 trace a523f6b0cf2b invocation spans=1 (trace 1) process.runtime.version=22.24.0 faas.coldstart=true read 315s after the call, warnings=1
+HERO_MEASURE: hook_spans[22-r1]=1
+HERO_MEASURE: hook_runtime[22-r1]=1
+HERO_MEASURE: otel_loaded[22-hook-r1]=2
+HERO_MEASURE: handler_patched[22-hook-r1]=1
+HERO_MEASURE: span_read_at[22-hook-r1]=315
+  nodejs24.x NODE_OPTIONS inside the container: --import /var/task/register.mjs --require /var/task/otel.js
+  24-hook-r1: answered=1 otel.js loaded=2 handler patched=1 trace a56e28a5794a invocation spans=1 (trace 1) process.runtime.version=24.24.0 faas.coldstart=true read 306s after the call, warnings=0
+HERO_MEASURE: hook_spans[24-r1]=1
+HERO_MEASURE: hook_runtime[24-r1]=1
+HERO_MEASURE: otel_loaded[24-hook-r1]=2
+HERO_MEASURE: handler_patched[24-hook-r1]=1
+HERO_MEASURE: span_read_at[24-hook-r1]=306
+  nodejs26.x NODE_OPTIONS inside the container: --import /var/task/register.mjs --require /var/task/otel.js
+  26-hook-r1: answered=1 otel.js loaded=2 handler patched=1 trace 6b980ae563dc invocation spans=1 (trace 1) process.runtime.version=26.15.1 faas.coldstart=true read 296s after the call, warnings=0
+HERO_MEASURE: hook_spans[26-r1]=1
+HERO_MEASURE: hook_runtime[26-r1]=1
+HERO_MEASURE: otel_loaded[26-hook-r1]=2
+HERO_MEASURE: handler_patched[26-hook-r1]=1
+HERO_MEASURE: span_read_at[26-hook-r1]=296
+  22-hook-r2: answered=1 otel.js loaded=2 handler patched=1 trace 6861ddd2c3da invocation spans=1 (trace 1) process.runtime.version=22.24.0 faas.coldstart=true read 272s after the call, warnings=1
+HERO_MEASURE: hook_spans[22-r2]=1
+HERO_MEASURE: hook_runtime[22-r2]=1
+HERO_MEASURE: otel_loaded[22-hook-r2]=2
+HERO_MEASURE: handler_patched[22-hook-r2]=1
+HERO_MEASURE: span_read_at[22-hook-r2]=272
+  24-hook-r2: answered=1 otel.js loaded=2 handler patched=1 trace 6e988d89c859 invocation spans=1 (trace 1) process.runtime.version=24.24.0 faas.coldstart=true read 263s after the call, warnings=0
+HERO_MEASURE: hook_spans[24-r2]=1
+HERO_MEASURE: hook_runtime[24-r2]=1
+HERO_MEASURE: otel_loaded[24-hook-r2]=2
+HERO_MEASURE: handler_patched[24-hook-r2]=1
+HERO_MEASURE: span_read_at[24-hook-r2]=263
+  26-hook-r2: answered=1 otel.js loaded=2 handler patched=1 trace c974075068a1 invocation spans=1 (trace 1) process.runtime.version=26.15.1 faas.coldstart=true read 254s after the call, warnings=0
+HERO_MEASURE: hook_spans[26-r2]=1
+HERO_MEASURE: hook_runtime[26-r2]=1
+HERO_MEASURE: otel_loaded[26-hook-r2]=2
+HERO_MEASURE: handler_patched[26-hook-r2]=1
+HERO_MEASURE: span_read_at[26-hook-r2]=254
+== Result
+rewritten handlers answered with no warning on every runtime, both runs: 1; instrumented functions answered with one span carrying their runtime version: 1
+HERO_RESULT: fixed
+
