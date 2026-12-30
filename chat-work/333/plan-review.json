@@ -1,0 +1,35 @@
+{
+ "round": 1,
+ "Editor": [
+  {
+   "problem": "The takeaway promises 'the exact error each one gets', but code_of reduces every answer to 0\u20133, and code 3 ('anything else') throws away the actual errorType and errorMessage. The raw body is only printed when VERBOSE=1, which check.sh sets and reproduce.sh does not. If async3 or done fails on 24/26 with an unexpected error, the paid run will only show '3'.",
+   "fix": "In run_handlers, write errorType and the first 120 characters of errorMessage for every cell to results.tsv. Emit them as a measurement (e.g. error_text[24-async3-r1]) on every cell, not only in the three hard-coded log greps, and print them in reproduce.sh and fix.sh."
+  },
+  {
+   "problem": "The 'warn' measurement greps one fixed string, 'WARN: AWS Lambda has removed support for callback-based function handlers'. 'has removed' is unlikely to be the wording nodejs22.x uses before the removal, so a 0 on nodejs22.x could be a grep miss and not a missing warning. Telling the reader whether nodejs22.x warns first depends entirely on this check, and as written it can report 0 for the wrong reason.",
+   "fix": "Count lines matching a broad pattern (case-insensitive 'callback' together with 'WARN|deprecat|removed|support') and save the first matching raw line per cell as evidence. Then the article quotes what each runtime actually logs, and the claim doesn't depend on an assumed message."
+  },
+  {
+   "problem": "The before and after OpenTelemetry span counts don't use the same window. In reproduce.sh, wait_spans for 'req' waits only until the nodejs22.x spans arrive, then reads 24/26 once. In fix.sh, wait_spans for 'hook' waits for all three runtimes. If ingest is slow, a 24/26 span that arrives a few seconds later would show up as 0 before the fix and 1 after it, and the --import hook would get credit for what was only latency.",
+   "fix": "Call wait_spans with want=\"22 24 26\" in reproduce.sh too, with the same cap as fix.sh, and only record a 0 after the full wait. Re-query every 0 once more at the end of the run and emit the time it was read (span_read_at) for both modes."
+  },
+  {
+   "problem": "Nothing shows the effective config, so the cause of a 0 or 1 span count can't be shown. The plan never records the NODE_OPTIONS the fn container actually received, whether otel.js ran, whether AwsLambdaInstrumentation patched the handler, or how the runtime loaded the handler file. The register.mjs comment's claim that 'from Node.js 24 the Lambda runtime loads the handler with import()' is untested, yet it is the whole explanation for the fix.",
+   "fix": "For each otel pod, emit: the NODE_OPTIONS read back from inside the container (fn_exec 'echo $NODE_OPTIONS'); a line otel.js logs on load; and the instrumentation's diag output (set OTEL_LOG_LEVEL=debug or add a DiagConsoleLogger) showing whether the handler module was patched. Emit a measurement for each (otel_loaded, handler_patched, kind present). Also record the runtime's loader path from /var/runtime (e.g. grep for import( in the UserFunction loader) so the import() claim comes from evidence."
+  },
+  {
+   "problem": "The reproduce gate decides results the takeaway leaves open, and the paid run fails on things that aren't findings. 'ans=1' requires instrumented functions to answer on 24/26, though an OTel load crash there would be a finding. 'to=1' requires the emulator's timeout line, which is documented Lambda behavior, answers nothing in the brief's question, and appears in neither title nor takeaway. Either one costs a rerun without changing anything the reader learns.",
+   "fix": "Remove timeout_line from reproduce.sh, or keep it as a report-only measurement outside the gate and out of the article. Change otel_answer's accept to 'present' and drop ans from the reproduced condition. Gate only on runs agreeing, the nodejs22.x and async controls answering, and the 22 spans arriving."
+  },
+  {
+   "problem": "The title 'Lambda Node.js 24 Upgrade: ... Tested' implies real Lambda functions were run. The lab runs AWS's base images with the Runtime Interface Emulator as EKS pods. The title also leaves out the OpenTelemetry and Splunk APM result that the takeaway promises.",
+   "fix": "Retitle to match the evidence and credit the products, e.g. 'Moving Lambda handlers from nodejs22.x to Node.js 24 and 26: what callback, context.done and async handlers return on AWS's base images, and the NODE_OPTIONS line that keeps one OpenTelemetry span per call in Splunk APM'. Adjust the OTel part to whatever the run shows."
+  }
+ ],
+ "Marketing": [
+  {
+   "problem": "The only title offered, \"Lambda Node.js 24 Upgrade: Callback, context.done and Async Handlers Tested\", reads like a changelog label. It names three code constructs and the word \"Tested\", not the pain the reader feels after AWS's end-of-support email. It makes no big promise, so it gives nobody a reason to click. It also leaves out OpenTelemetry and Splunk APM, which is the part that builds Abhi's auto-instrumentation reputation. I can't confirm it, and I can't invent another.",
+   "fix": "Add a title option that does four things. (1) It leads with the gain: moving nodejs22.x to nodejs24.x/26.x with handlers answering and traces still arriving. (2) It uses words people search: \"Node.js 22 end of support\", \"nodejs24.x\", \"Runtime.CallbackHandlerDeprecated\" or \"context.done\", and \"OpenTelemetry\". (3) It credits the async handler rewrite and the OpenTelemetry setup (the NODE_OPTIONS ESM loader hook) with the answer, so it never frames either as broken. (4) It promises only what the proof shows. Prefer a plain how-to promise over a verb like \"Tested\". Re-run this review on that option."
+  }
+ ]
+}
