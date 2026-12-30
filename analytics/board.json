@@ -1,7 +1,21 @@
 {
- "updated": "2026-12-30T14:16:02Z",
+ "updated": "2026-12-30T14:25:39Z",
  "columns": {
   "needs": [
+   {
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/335",
+    "kind": "Approve or reject",
+    "title": "Runtime.CallbackHandlerDeprecated on Lambda nodejs24.x: Fix and OTel Spans",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/335",
+    "where": "Abhimanyu9988.github.io"
+   },
+   {
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/334",
+    "kind": "Approve or reject",
+    "title": "Lambda nodejs24.x: Keep Your Handlers Answering and OpenTelemetry Traces",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/334",
+    "where": "Abhimanyu9988.github.io"
+   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/332",
     "kind": "Approve or reject",
@@ -56,10 +70,10 @@
   ],
   "working": [
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52767400413",
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52769521986",
     "kind": "Lab Engineer is testing an article",
     "title": "Running now",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52767400413",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52769521986",
     "where": "Abhimanyu9988.github.io"
    },
    {
