@@ -1,0 +1,105 @@
+# The function code, mounted at /fn and copied to /var/task by install.sh in each function pod's init container.
+# index.js: the four handler styles as people write them today. fixed.js: the same four as async handlers.
+# otel.js, register.mjs, package.json: OpenTelemetry for the instrumented functions (pinned versions, newest on 30 Dec 2026).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lambdalab
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fn
+  namespace: lambdalab
+data:
+  index.js: |
+    // Four handler styles that run on nodejs22.x today. Each answers 200 with its own body when it works.
+    // async: the control. callback: (event, context, callback). async3: an async handler that also lists an unused
+    // callback parameter. done: (event, context) finishing with context.done, the way cfn-response's send() ends.
+    exports.asyncHandler = async (event) => ({ statusCode: 200, body: "async ok" });
+    exports.callbackHandler = (event, context, callback) => { callback(null, { statusCode: 200, body: "callback ok" }); };
+    exports.async3Handler = async (event, context, callback) => ({ statusCode: 200, body: "async3 ok" });
+    exports.doneHandler = (event, context) => { context.done(null, { statusCode: 200, body: "done ok" }); };
+    // For the timeout line: waits 5 seconds, longer than the 3-second timeout it runs with.
+    exports.slowHandler = async () => { await new Promise((r) => setTimeout(r, 5000)); return { statusCode: 200, body: "slow ok" }; };
+  fixed.js: |
+    // The same four handlers rewritten for Node.js 24 and later: async, two parameters at most, and the answer returned.
+    exports.asyncHandler = async (event) => ({ statusCode: 200, body: "async ok" });
+    exports.callbackHandler = async (event, context) => ({ statusCode: 200, body: "callback ok" });
+    exports.async3Handler = async (event, context) => ({ statusCode: 200, body: "async3 ok" });
+    exports.doneHandler = async (event, context) => ({ statusCode: 200, body: "done ok" });
+  otel.js: |
+    // Loaded before the handler with NODE_OPTIONS=--require /var/task/otel.js, as an OpenTelemetry Lambda wrapper is.
+    // One span per invocation from @opentelemetry/instrumentation-aws-lambda, straight to Splunk Observability Cloud over
+    // OTLP/HTTP when SPLUNK_ACCESS_TOKEN is set, else printed to the log. The trace is continued from the traceparent the
+    // caller puts in event.headers, so the lab knows each invocation's trace ID.
+    const { context, propagation, trace, diag, DiagLogLevel } = require('@opentelemetry/api');
+    const { TracerProvider, SimpleSpanProcessor, ConsoleSpanExporter } = require('@opentelemetry/sdk-trace');
+    const { AsyncLocalStorageContextManager } = require('@opentelemetry/context-async-hooks');
+    const { W3CTraceContextPropagator } = require('@opentelemetry/core');
+    const { resourceFromAttributes } = require('@opentelemetry/resources');
+    const { OTLPTraceExporter } = require('@opentelemetry/exporter-trace-otlp-proto');
+    const { registerInstrumentations } = require('@opentelemetry/instrumentation');
+    const { AwsLambdaInstrumentation } = require('@opentelemetry/instrumentation-aws-lambda');
+
+    // Evidence for the lab: one line when this file runs, and the instrumentation's own patch messages (nothing else).
+    console.log(`otel.js loaded: node ${process.versions.node}, NODE_OPTIONS=${process.env.NODE_OPTIONS}`);
+    const patchOnly = (msg) => { if (/patch/i.test(String(msg))) console.log(`otel diag: ${String(msg).slice(0, 120)}`); };
+    diag.setLogger({ error: patchOnly, warn: patchOnly, info: patchOnly, debug: patchOnly, verbose: () => {} }, DiagLogLevel.DEBUG);
+    const token = process.env.SPLUNK_ACCESS_TOKEN;
+    const exporter = token && token !== 'none'
+      ? new OTLPTraceExporter({ url: `https://ingest.${process.env.SPLUNK_REALM}.signalfx.com/v2/trace/otlp`,
+          headers: { 'X-SF-Token': token }, timeoutMillis: 15000 })
+      : new ConsoleSpanExporter();
+    const provider = new TracerProvider({
+      resource: resourceFromAttributes({
+        'service.name': 'lambda-node-runtimes',
+        'deployment.environment': process.env.LAB_NAME || 'local',
+        'process.runtime.name': 'nodejs',
+        'process.runtime.version': process.versions.node,
+      }),
+      spanProcessors: [new SimpleSpanProcessor({ exporter })],
+    });
+    context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
+    propagation.setGlobalPropagator(new W3CTraceContextPropagator());
+    trace.setGlobalTracerProvider(provider);
+    registerInstrumentations({ instrumentations: [new AwsLambdaInstrumentation()] });
+  register.mjs: |
+    // The ESM loader hook (import-in-the-middle, through @opentelemetry/instrumentation), for
+    // NODE_OPTIONS=--import /var/task/register.mjs. The lab prints how each runtime's /var/runtime/index.mjs loads the handler file.
+    import { register } from 'node:module';
+    register('@opentelemetry/instrumentation/hook.mjs', import.meta.url);
+  package.json: |
+    {
+      "name": "lambda-node-runtimes-lab",
+      "version": "1.0.0",
+      "private": true,
+      "dependencies": {
+        "@opentelemetry/api": "1.10.0",
+        "@opentelemetry/context-async-hooks": "3.2.0",
+        "@opentelemetry/core": "3.2.0",
+        "@opentelemetry/exporter-trace-otlp-proto": "0.303.0",
+        "@opentelemetry/instrumentation": "0.303.0",
+        "@opentelemetry/instrumentation-aws-lambda": "0.79.0",
+        "@opentelemetry/resources": "3.2.0",
+        "@opentelemetry/sdk-trace": "3.2.0"
+      }
+    }
+  install.sh: |
+    # install.sh DIR MODE: copies the function code to DIR; MODE otel also installs the pinned packages there (3 tries).
+    set -e
+    out=$1
+    cp /fn/index.js /fn/fixed.js /fn/otel.js /fn/register.mjs /fn/package.json "$out"/
+    if [ "$2" = otel ]; then
+      cd "$out"
+      ok=0
+      for i in 1 2 3; do
+        npm install --no-audit --no-fund --omit=dev --loglevel=error > /tmp/npm.log 2>&1 && { ok=1; break; }
+        tail -3 /tmp/npm.log; sleep 5
+      done
+      [ "$ok" = 1 ] && [ -d node_modules/@opentelemetry/instrumentation-aws-lambda ]
+      v=$(sed -n 's/^  "version": "\(.*\)",/\1/p' node_modules/@opentelemetry/instrumentation-aws-lambda/package.json)
+      [ -n "$v" ]
+      echo "instrumentation-aws-lambda $v"
+    fi
+    echo "node $(node -p process.versions.node)"
