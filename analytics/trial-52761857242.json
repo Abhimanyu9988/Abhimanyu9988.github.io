@@ -1,0 +1,10 @@
+{
+ "run": "52761857242",
+ "issue": 333,
+ "title": "How to Move Lambda From Node.js 22 to nodejs24.x and Keep Handlers Answering and OpenTelemetry Traces in Splunk APM",
+ "model": "claude-sonnet-5-5",
+ "status": "reproduced_and_fixed",
+ "attempts": 1,
+ "minutes": 28.7,
+ "lab_usd": 0.0
+}
