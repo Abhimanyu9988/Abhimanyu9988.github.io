@@ -1,7 +1,14 @@
 {
- "updated": "2026-12-30T14:25:39Z",
+ "updated": "2026-12-30T14:32:21Z",
  "columns": {
   "needs": [
+   {
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/336",
+    "kind": "Approve or reject",
+    "title": "Runtime.CallbackHandlerDeprecated on Lambda nodejs24.x: Fix and OTel Spans",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/336",
+    "where": "Abhimanyu9988.github.io"
+   },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/335",
     "kind": "Approve or reject",
@@ -70,10 +77,10 @@
   ],
   "working": [
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52769521986",
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52770437651",
     "kind": "Lab Engineer is testing an article",
     "title": "Running now",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52769521986",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52770437651",
     "where": "Abhimanyu9988.github.io"
    },
    {
