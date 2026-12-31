@@ -1,19 +1,12 @@
 {
- "updated": "2026-12-31T15:41:45Z",
+ "updated": "2026-12-31T15:51:48Z",
  "columns": {
   "needs": [
    {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/342",
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/343",
     "kind": "Approve or reject",
-    "title": "AWS SDK Credential Refresh Warnings in Splunk APM: boto3 and JavaScript v3",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/342",
-    "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/341",
-    "kind": "Approve or reject",
-    "title": "AWS SDK Credential Refresh Warnings in Splunk APM: boto3 and JavaScript v3",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/341",
+    "title": "HOLD (ChatGPT title missing): Draft: AWS SDK Credential Refresh Warnings in Splunk APM: boto3 and JavaScript v3",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/343",
     "where": "Abhimanyu9988.github.io"
    },
    {
@@ -83,13 +76,6 @@
    }
   ],
   "working": [
-   {
-    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52992181269",
-    "kind": "Lab Engineer is testing an article",
-    "title": "Running now",
-    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52992181269",
-    "where": "Abhimanyu9988.github.io"
-   },
    {
     "id": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
     "kind": "Your PR",
