@@ -1,39 +1,10 @@
 {
- "round": 1,
- "Editor": [
-  {
-   "problem": "The title promises more than the lab shows. Every client runs as an EKS pod with a stand-in sidecar, never as an ECS task, yet the title says 'on ECS'. 'The One Warning' is also a count nobody measures: refresh_warn has no expected value (op present), and fix_match requires one span per warning, so the result could be 0 warnings or dozens.",
-   "fix": "Retitle around what the lab shows and what the product does, for example 'AWS SDK Credential Refresh: Make the New Warning a Splunk APM Signal'. Put 'container credentials provider' in the subtitle, not ECS. Drop 'One' unless refresh_warn comes back exactly 1 for every new-SDK entity in both runs."
-  },
-  {
-   "problem": "js-new may never produce a warning the lab can capture. client.mjs builds SQSClient without a logger, and AWS SDK for JavaScript v3 clients use a no-op logger by default. The README says the warning goes 'to console.warn, or to the client logger you pass', and the lab only wraps console.warn. If the warning goes through the client logger, js-new gets warns=0 and reproduce.sh returns not_reproduced for a wiring reason, not because of anything the SDK does. WARN_RE is also a guess at message text ('Credential refresh failed') that no evidence confirms for botocore 1.45.11 or JS 3.1200.0.",
-   "fix": "Pass a logger to SQSClient (and to the credential provider through the default chain's init) that writes warn and error lines as LOG lines, and keep the console.warn wrapper too. Tag each LOG line with its channel (client logger or console). Count refresh_warn as every WARNING from the botocore.credentials logger, and every warn or error line from the JS credential provider, during the outage. Print each distinct message raw and use WARN_RE only to group them. Run check.sh first and confirm that both new SDKs produce at least one captured line."
-  },
-  {
-   "problem": "app_errors can count moto failures as credential failures. reproduce.sh starts the clients before moto is ready, and each pod's clock starts after its own SDK install, not after moto answers. If pip-installing moto on a shared t3.large takes longer than a client's install plus 60 s, connection errors to moto land inside the outage window. They would be counted as credential errors and would set first_error_s for the old SDKs. The comment that such a call 'is before the outage' only holds if moto is up before second 60.",
-   "fix": "Make cred.sh wait until moto:5000 accepts TCP before it writes cred.ready. Also require every pre-outage call (t<60) to be ok, or mark the entity invalid. Classify app_errors by error type: credential errors (NoCredentialsError, CredentialsProviderError, botocore credential-retrieval errors) versus everything else. Gate the old-SDK check on credential errors only, and print the other count beside it."
-  },
-  {
-   "problem": "The timing result comes from the lifetime choice, and half the takeaway is never contracted. The credentials live 720 s, which is already inside old botocore's documented refresh windows (advisory 15 min, mandatory 10 min) from second 0. So first_error_s for py-old (about 60 s) is set by the 12-minute lifetime and won't match any real ECS credential. The stand-in run also stops at 690 s, before the 720 s expiry, so 'the alarm stays quiet until expiry' is shown only by the report-only real-STS part.",
-   "fix": "Add a contracted measurement, first_error_before_expiry_s = expiry second minus the first failed call's second, for all 8 entities. That number carries over to longer real lifetimes, and it should be the headline number instead of first_error_s. Promote the real-STS part to a contracted measurement: the new SDKs' first failed GetCallerIdentity second relative to the served expiry (op present, min_entities 2 for py-new-aws and js-new-aws), and the old SDKs' too. Otherwise, remove 'until expiry' from the takeaway."
-  },
-  {
-   "problem": "The fix proves a span exists, not that the outage becomes visible early to an alarm. The reader's decision is about alarms. fix_spans and fix_match only count spans found by trace ID after up to 300 s. Nothing measures how soon after the first warning the signal can be queried or alerted on, so 'shows the outage early' isn't demonstrated. The fix run also ends at 600 s while reproduce runs to 690 s, so the two windows differ.",
-   "fix": "Add a latency measurement, signal_visible_s: the seconds from the first warning's timestamp to the first moment Splunk APM returns that span (wait_spans already records the read time, so key it to the first span). If the budget allows, add a detector on the error count for the aws.credentials.refresh_failed operation and record when it fires. Run fix.sh to the same 690 s as reproduce.sh, or report both windows."
-  },
-  {
-   "problem": "Nothing checks that the installed versions are the intended ones. reproduce.sh prints VERSION for r1 only and never compares it with the expected version. If npm --before or a pip resolve picks a different botocore or @aws-sdk/credential-provider-http, the old/new comparison is invalid, and nothing would flag it.",
-   "fix": "For every entity in both runs, parse the VERSION line and stop that entity unless boto3/botocore are 1.44.23 or 1.45.11 and client-sqs is 3.1189.0 or 3.1200.0. Print credential-provider-http and core too, and record them as measurements so the article shows the configuration that actually ran."
-  }
- ],
+ "round": 2,
+ "Editor": [],
  "Marketing": [
   {
-   "problem": "The only title, \"AWS SDK on ECS: Splunk APM Catches the One Warning\", reads like a label. \"The One Warning\" doesn't say which warning. It names no pain or symptom, and it has none of the words an engineer would search for: credentials, refresh, boto3, alarm, upgrade. I would not confirm it.",
-   "fix": "Replace it before the run with a title that does three things. It names the reader's situation: an SDK upgrade on ECS task-role credentials and alarms built on app errors. It promises the gain: the new SDKs keep the app running on cached credentials, and Splunk APM shows the refresh warning early. It includes searchable terms such as boto3, AWS SDK for JavaScript v3, credential refresh and ECS. Credit Splunk APM with the answer and keep the AWS SDKs positive. Keep any measured minute counts out of the title."
-  },
-  {
-   "problem": "The title says ECS, but the lab runs on EKS with a stand-in sidecar, moto SQS and 12-minute credentials. A title that promises ECS behaviour overpromises against that proof. The ECS claim would only be defensible as 'the same credential provider path'.",
-   "fix": "Word the title around the container credentials provider that an ECS task role uses, and not around a measured ECS run. Don't put ECS timings or 'minutes earlier' in the title. The title's claim must stay inside what the shortened-lifetime run can show: which signal appears first, and in which SDK."
+   "problem": "The earlier title point is only half fixed. \"AWS SDK Credential Refresh: Apps Keep Running, Splunk APM Shows the Warning\" now says what happens, but it still lacks the words this reader searches for: boto3, JavaScript v3, container or ECS task role credentials. It also doesn't name the pain, which is error-based alarms that stop firing after the upgrade. \"AWS SDK\" plus \"Credential Refresh\" reads like a docs heading. The reader who hit \"Error when retrieving credentials from container-role\" would not recognise their situation in it. \"Apps Keep Running\" is also stated for every SDK, but the lab itself measures old boto3 failing calls minutes before expiry. As written, the claim is false for one of the four clients.",
+   "fix": "Replace the title before the run. It must stay inside the shortened-lifetime run, with no minute counts and no measured ECS claim. It must also (a) name boto3 and AWS SDK for JavaScript v3, (b) say \"container credentials\" or \"ECS task role\" as the provider path, (c) limit \"keep running\" to the upgraded SDKs, (d) credit Splunk APM with showing the outage, and (e) keep the AWS SDKs positive. For example: \"boto3 and AWS SDK for JavaScript v3 Now Ride Out Credential Refresh Failures: Splunk APM Shows You the Warning Your Error Alarms Won't\". Another option: \"After Upgrading boto3 or the JS v3 SDK, ECS Task-Role Credential Refresh Failures Move to a Warning. Splunk APM Makes It Visible\". Name the lab's actual proof in the brief: the container credentials provider path, run on EKS."
   }
  ]
 }
