@@ -1,0 +1,83 @@
+# The fix's warning-to-span hooks, mounted at /app, loaded by the clients when OTEL=1.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hook
+  namespace: credlab
+data:
+  otelhook.py: |
+    """The fix: every WARNING that botocore.credentials logs (in this lab, the failed-refresh warnings) also becomes a span named
+    aws.credentials.refresh_failed, status ERROR, sent at once over OTLP/HTTP straight to Splunk Observability Cloud. Each
+    span is its own trace; one TRACE line per span gives its time and trace ID, so the lab can read it back from Splunk APM.
+    Without SPLUNK_ACCESS_TOKEN (the free check) the spans are made and their TRACE lines printed, but nothing is sent."""
+    import logging, os, time
+    from opentelemetry import trace
+    from opentelemetry.sdk.resources import Resource
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+    from opentelemetry.trace import Status, StatusCode
+
+
+    def install(client):
+        provider = TracerProvider(resource=Resource.create({"service.name": "credential-refresh-lab",
+                                                            "deployment.environment": os.environ.get("LAB_NAME", "local")}))
+        token = os.environ.get("SPLUNK_ACCESS_TOKEN", "")
+        if token and token != "none":
+            from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+            provider.add_span_processor(SimpleSpanProcessor(OTLPSpanExporter(
+                endpoint=f"https://ingest.{os.environ['SPLUNK_REALM']}.signalfx.com/v2/trace/otlp",
+                headers={"X-SF-Token": token}, timeout=20)))
+        tracer = provider.get_tracer("credential-refresh-lab")
+        t0 = float(open(os.environ.get("CRED_READY", "/tmp/cred.ready")).read())
+
+        class Spans(logging.Handler):
+            def emit(self, r):
+                msg = r.getMessage()
+                if r.levelno < logging.WARNING:
+                    return
+                with tracer.start_as_current_span("aws.credentials.refresh_failed") as s:
+                    s.set_attribute("aws.credentials.client", f"{client}-{os.environ.get('CLIENT', '')}")
+                    s.set_attribute("aws.credentials.message", msg[:300])
+                    s.set_status(Status(StatusCode.ERROR, "credential refresh failed"))
+                    tid = format(s.get_span_context().trace_id, "032x")
+                print(f"TRACE t={time.time() - t0:.0f} epoch={time.time():.0f} trace_id={tid}", flush=True)
+
+        logging.getLogger("botocore.credentials").addHandler(Spans())
+        return provider
+  otelhook.mjs: |
+    // The fix for the JavaScript SDK: every warning the SDK writes (to the client logger or console.warn; in this lab, the
+    // failed credential refresh warnings) also becomes an OpenTelemetry span named aws.credentials.refresh_failed, status
+    // ERROR, sent at once over OTLP straight to Splunk Observability Cloud. Each span is its own trace; a TRACE line gives its
+    // time and trace ID. No token (the free check): the spans are made and printed, nothing is sent.
+    import fs from "node:fs";
+    import { createRequire } from "node:module";
+    const require = createRequire(import.meta.url);
+    const { SpanStatusCode } = require("@opentelemetry/api");
+    const { TracerProvider, SimpleSpanProcessor } = require("@opentelemetry/sdk-trace");
+    const { resourceFromAttributes } = require("@opentelemetry/resources");
+
+    let provider;
+    export async function flush() { if (provider) await provider.forceFlush(); }
+
+    export function install(client) {
+      const token = process.env.SPLUNK_ACCESS_TOKEN || "";
+      const processors = [];
+      if (token && token !== "none") {
+        const { OTLPTraceExporter } = require("@opentelemetry/exporter-trace-otlp-proto");
+        processors.push(new SimpleSpanProcessor({ exporter: new OTLPTraceExporter({
+          url: `https://ingest.${process.env.SPLUNK_REALM}.signalfx.com/v2/trace/otlp`, headers: { "X-SF-Token": token },
+          timeoutMillis: 15000 }) }));
+      }
+      provider = new TracerProvider({ spanProcessors: processors, resource: resourceFromAttributes({
+        "service.name": "credential-refresh-lab", "deployment.environment": process.env.LAB_NAME || "local" }) });
+      const tracer = provider.getTracer("credential-refresh-lab");
+      const t0 = Number(fs.readFileSync(process.env.CRED_READY || "/tmp/cred.ready", "utf8")) * 1000;
+      return (msg) => {
+        const s = tracer.startSpan("aws.credentials.refresh_failed");
+        s.setAttribute("aws.credentials.client", `${client}-${process.env.CLIENT || ""}`);
+        s.setAttribute("aws.credentials.message", msg.slice(0, 300));
+        s.setStatus({ code: SpanStatusCode.ERROR, message: "credential refresh failed" });
+        s.end();
+        console.log(`TRACE t=${((Date.now() - t0) / 1000).toFixed(0)} epoch=${(Date.now() / 1000).toFixed(0)} trace_id=${s.spanContext().traceId}`);
+      };
+    }
