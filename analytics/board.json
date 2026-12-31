@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T14:52:05Z",
+ "updated": "2026-12-31T03:36:39Z",
  "columns": {
   "needs": [
    {
@@ -53,6 +53,13 @@
    }
   ],
   "maybe": [
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/49082",
+    "kind": "Mentioned",
+    "title": "[exporter/azuredataexplorer] Support exporting min/max for histogram metrics",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/49082",
+    "where": "opentelemetry-collector-contrib"
+   },
    {
     "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/50111",
     "kind": "Mentioned",
