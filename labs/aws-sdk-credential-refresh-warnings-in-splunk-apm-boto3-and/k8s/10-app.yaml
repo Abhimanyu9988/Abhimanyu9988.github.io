@@ -1,0 +1,138 @@
+# The app container's files, mounted at /app: app.sh installs the SDK (install.sh) and runs client.py or client.mjs.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app
+  namespace: credlab
+data:
+  app.sh: |
+    # The app container: install the SDK (install.sh), tell the sidecar, wait (at most 5 minutes) for its clock, then run.
+    f=$1; otel=$2
+    sh /app/install.sh "$f" "$otel" > /tmp/install.log 2>&1 || { tail -5 /tmp/install.log; echo "INSTALL FAILED"; exit 1; }
+    tail -1 /tmp/install.log
+    touch /shared/app.ready
+    i=0
+    until [ -f /shared/cred.ready ] || [ "$i" -ge 300 ]; do i=$((i + 1)); sleep 1; done
+    [ -f /shared/cred.ready ] || { echo "the credentials endpoint never started"; exit 1; }
+    case $f in
+      py-*) exec python -u /app/client.py ;;
+      js-*) cd /work && exec node client.mjs ;;
+    esac
+  install.sh: |
+    # install.sh FLAVOR OTEL: the SDK the app uses, at the pinned versions, then OpenTelemetry when OTEL=1.
+    # py-old: boto3 and botocore 1.44.23, the last release before 14 Dec 2026; py-new: 1.45.11.
+    # js-old: the AWS SDK for JavaScript v3 3.1189.0 with every package as published before 11 Dec 2026 (npm --before, so
+    # @aws-sdk/core and the credential providers are the old ones too); js-new: 3.1200.0.
+    set -e
+    f=$1; otel=${2:-0}
+    PIP="pip install -q --disable-pip-version-check --root-user-action=ignore"
+    case $f in
+      py-old) $PIP boto3==1.44.23 botocore==1.44.23 ;;
+      py-new) $PIP boto3==1.45.11 botocore==1.45.11 ;;
+      js-old|js-new)
+        mkdir -p /work && cp /app/client.mjs /app/otelhook.mjs /work/ && cd /work && echo '{"type":"module"}' > package.json
+        if [ "$f" = js-old ]; then
+          npm install --no-audit --no-fund --loglevel=error --before=2026-12-11T00:00:00Z @aws-sdk/client-sqs@3.1189.0 @aws-sdk/client-sts@3.1189.0
+        else
+          npm install --no-audit --no-fund --loglevel=error @aws-sdk/client-sqs@3.1200.0 @aws-sdk/client-sts@3.1200.0
+        fi ;;
+      *) echo "unknown flavor $f"; exit 1 ;;
+    esac
+    if [ "$otel" = 1 ]; then
+      case $f in
+        py-*) $PIP opentelemetry-sdk==1.46.2 opentelemetry-exporter-otlp-proto-http==1.46.2 ;;
+        js-*) npm install --no-audit --no-fund --loglevel=error @opentelemetry/api@1.10.0 @opentelemetry/sdk-trace@3.2.0 \
+                @opentelemetry/resources@3.2.0 @opentelemetry/exporter-trace-otlp-proto@0.303.0 ;;
+      esac
+    fi
+    echo "installed $f otel=$otel"
+  client.py: |
+    """An app on boto3 that sends one SQS message every INTERVAL seconds for DURATION seconds, with its credentials from
+    the container credentials endpoint. Prints one CALL line per call (seconds since the endpoint started, ok or the error
+    class and code) and every WARNING botocore logs, as LOG lines. With OTEL=1 each warning from botocore.credentials also
+    becomes an error span in Splunk APM (fix.sh)."""
+    import logging, os, sys, time
+    import boto3, botocore
+    from botocore.config import Config
+
+    READY = os.environ.get("CRED_READY", "/tmp/cred.ready")
+    T0 = float(open(READY).read()) if os.path.exists(READY) else time.time()
+    INTERVAL, DURATION = int(os.environ.get("INTERVAL", "10")), int(os.environ.get("DURATION", "600"))
+
+
+    class Print(logging.Handler):
+        def emit(self, r):
+            print(f"LOG t={time.time() - T0:.0f} {r.levelname} {r.name}: {r.getMessage()}"[:400], flush=True)
+
+
+    logging.getLogger().addHandler(Print())
+    logging.getLogger().setLevel(logging.WARNING)
+    if os.environ.get("OTEL") == "1":
+        import otelhook
+        otelhook.install("boto3-" + botocore.__version__)
+    print(f"VERSION boto3={boto3.__version__} botocore={botocore.__version__}", flush=True)
+    op = os.environ.get("OP", "sqs")      # sqs on the stand-in endpoint, sts (GetCallerIdentity) on real AWS
+    client = boto3.client(op, region_name="eu-central-1", config=Config(retries={"max_attempts": 1}))
+    url = None
+    end = T0 + DURATION
+    while time.time() < end:
+        t = time.time() - T0
+        try:
+            if op == "sts":
+                client.get_caller_identity()
+            else:
+                url = url or client.create_queue(QueueName="hero-lab-cred")["QueueUrl"]   # idempotent
+                client.send_message(QueueUrl=url, MessageBody="x")
+            print(f"CALL t={t:.0f} ok", flush=True)
+        except botocore.exceptions.ClientError as e:
+            print(f"CALL t={t:.0f} err={type(e).__name__} code={e.response['Error'].get('Code')} msg={str(e)[:160]}", flush=True)
+        except Exception as e:
+            print(f"CALL t={t:.0f} err={type(e).__name__} code=- msg={str(e)[:160]}", flush=True)
+        time.sleep(max(0, INTERVAL - (time.time() - T0 - t)))
+    print("DONE", flush=True)
+  client.mjs: |
+    // The same app on the AWS SDK for JavaScript v3: one SQS message every INTERVAL seconds for DURATION seconds, its
+    // credentials from the container credentials endpoint (the default chain), one CALL line per call and every warning the
+    // SDK writes, as LOG lines. With OTEL=1 each credential refresh warning also becomes an error span (fix.sh).
+    import fs from "node:fs";
+    import { createRequire } from "node:module";
+    const require = createRequire(import.meta.url);
+    const { SQSClient, CreateQueueCommand, SendMessageCommand } = require("@aws-sdk/client-sqs");
+    const { STSClient, GetCallerIdentityCommand } = require("@aws-sdk/client-sts");
+    const READY = process.env.CRED_READY || "/tmp/cred.ready";
+    const T0 = fs.existsSync(READY) ? Number(fs.readFileSync(READY, "utf8")) * 1000 : Date.now();
+    const INTERVAL = Number(process.env.INTERVAL || 10), DURATION = Number(process.env.DURATION || 600);
+    const now = () => ((Date.now() - T0) / 1000).toFixed(0);
+    let onWarn = () => {};
+    // Every warning the SDK writes reaches one of two channels: the client logger passed below (the credential providers get
+    // it through the client config) or console.warn, which the SDK uses when no logger is set. Both are printed as LOG lines,
+    // tagged with their channel, and both go to the fix's hook. Error lines from the client logger are the failed calls'
+    // own reports; they are printed tagged ERROR and not counted as warnings.
+    const text = (a) => a.map((x) => (typeof x === "string" ? x : x?.message ?? JSON.stringify(x))).join(" ");
+    const warnTo = (chan) => (...a) => { const m = text(a); console.log(`LOG t=${now()} WARN ${chan}: ${m}`.slice(0, 400)); onWarn(m); };
+    console.warn = warnTo("console");
+    const logger = { trace() {}, debug() {}, info() {}, warn: warnTo("client-logger"),
+      error: (...a) => console.log(`LOG t=${now()} ERROR client-logger: ${text(a)}`.slice(0, 400)) };
+    if (process.env.OTEL === "1") onWarn = (await import("./otelhook.mjs")).install("js-" + require("@aws-sdk/client-sqs/package.json").version);
+    const ver = (p) => require(`${p}/package.json`).version;
+    console.log(`VERSION client-sqs=${ver("@aws-sdk/client-sqs")} core=${ver("@aws-sdk/core")} credential-provider-http=${ver("@aws-sdk/credential-provider-http")}`);
+    const op = process.env.OP || "sqs";
+    const client = op === "sts" ? new STSClient({ region: "eu-central-1", maxAttempts: 1, logger }) : new SQSClient({ region: "eu-central-1", maxAttempts: 1, logger });
+    let url;
+    const end = T0 + DURATION * 1000;
+    while (Date.now() < end) {
+      const start = Date.now(), t = now();
+      try {
+        if (op === "sts") await client.send(new GetCallerIdentityCommand({}));
+        else {
+          url ||= (await client.send(new CreateQueueCommand({ QueueName: "hero-lab-cred" }))).QueueUrl;   // idempotent
+          await client.send(new SendMessageCommand({ QueueUrl: url, MessageBody: "x" }));
+        }
+        console.log(`CALL t=${t} ok`);
+      } catch (e) {
+        console.log(`CALL t=${t} err=${e.name} code=${e.Code || (e.$metadata?.httpStatusCode ? e.name : "-")} msg=${String(e.message).slice(0, 160)}`);
+      }
+      await new Promise((r) => setTimeout(r, Math.max(0, INTERVAL * 1000 - (Date.now() - start))));
+    }
+    if (process.env.OTEL === "1") await (await import("./otelhook.mjs")).flush();
+    console.log("DONE");
