@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T03:36:39Z",
+ "updated": "2026-12-31T14:42:02Z",
  "columns": {
   "needs": [
    {
@@ -70,18 +70,18 @@
   ],
   "working": [
    {
+    "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52983553405",
+    "kind": "Lab Engineer is testing an article",
+    "title": "Running now",
+    "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/actions/runs/52983553405",
+    "where": "Abhimanyu9988.github.io"
+   },
+   {
     "id": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
     "kind": "Your PR",
     "title": "docs: Document how to avoid duplicate Prometheus scraping in agent mode",
     "url": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
     "where": "splunk-otel-collector-chart"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53281",
-    "kind": "Your PR",
-    "title": "[chore] Nominate Abhimanyu Bajaj as triager",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53281",
-    "where": "opentelemetry-collector-contrib"
    },
    {
     "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52832",
@@ -121,6 +121,14 @@
     "where": ""
    }
   ],
-  "done": []
+  "done": [
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53281",
+    "kind": "Merged",
+    "title": "[chore] Nominate Abhimanyu Bajaj as triager",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53281",
+    "where": "opentelemetry-collector-contrib"
+   }
+  ]
  }
 }
