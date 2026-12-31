@@ -2,5 +2,17 @@
  "week": "2026-W53",
  "target": 3,
  "created": "2026-12-31",
- "topics": []
+ "topics": [
+  {
+   "issue": 340,
+   "title": "AWS SDK on ECS: Splunk APM Catches the One Warning",
+   "state": "queued",
+   "signal": "6 independent reports of this symptom: 9 reactions and comments across 6 GitHub issues",
+   "confirmed": true,
+   "picked": true,
+   "chat": true,
+   "scores": "Marketing 3/5, Editor 3/5",
+   "model": "claude-sonnet-5-5"
+  }
+ ]
 }
