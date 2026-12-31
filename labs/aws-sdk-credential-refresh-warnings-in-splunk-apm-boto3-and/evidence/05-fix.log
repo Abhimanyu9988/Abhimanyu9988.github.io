@@ -1,0 +1,77 @@
+$ bash fix.sh
+# exit 0 after 867s
+
+== The new SDKs with the warning-to-span hook, runs r1 and r2 at once
+  py-new-fix-r1: first span 45d0dfe708f91faca8a9c092760152e0 readable in Splunk APM 123s after it was made
+  js-new-fix-r1: first span 1e887e574bae0f690194b03ee34e2b26 readable in Splunk APM 121s after it was made
+  py-new-fix-r2: first span 0833a72720560aaceabc1eca6a4b8ff1 readable in Splunk APM 123s after it was made
+  js-new-fix-r2: first span b13cffc225278bacdf33ab81150b8ba7 readable in Splunk APM 127s after it was made
+spans the hooks made: 13
+  Splunk APM read after 100s of waiting
+== Per client and run (outage from second 60; calls until second 690)
+py-new-fix-r1: boto3=1.45.11 botocore=1.45.11; before the outage 6 of 6 calls ok; in the outage 63 calls, 0 failed for credentials, 0 otherwise
+  3 warnings logged, 3 spans made, 3 found in Splunk APM
+  trace 45d0dfe708f91faca8a9c092760152e0 (second 425): 1 error spans named aws.credentials.refresh_failed, otel.status_code ERROR
+  trace b95cf0efe864bcdd58c0c1a152814038 (second 565): 1 error spans named aws.credentials.refresh_failed, otel.status_code ERROR
+  trace 00eaaca040af6fbf6740a12c6d8340f3 (second 645): 1 error spans named aws.credentials.refresh_failed, otel.status_code ERROR
+HERO_MEASURE: fix_app_errors[py-new-fix-r1]=0
+HERO_MEASURE: fix_spans[py-new-fix-r1]=3
+HERO_MEASURE: fix_match[py-new-fix-r1]=1
+HERO_MEASURE: signal_visible_s[py-new-fix-r1]=123
+js-new-fix-r1: client-sqs=3.1200.0 core=3.982.5 credential-provider-http=3.973.5; before the outage 6 of 6 calls ok; in the outage 63 calls, 0 failed for credentials, 0 otherwise
+  4 warnings logged, 4 spans made, 4 found in Splunk APM
+  trace 1e887e574bae0f690194b03ee34e2b26 (second 424): 1 error spans named aws.credentials.refresh_failed, otel.status_code ERROR
+  trace 615378de7a69faf4237e353bcc8091a9 (second 514): 1 error spans named aws.credentials.refresh_failed, otel.status_code ERROR
+  trace 582e3591d5b8954db33424852857825c (second 604): 1 error spans named aws.credentials.refresh_failed, otel.status_code ERROR
+  trace 62b2014b2350191fddd6993a3d092dbb (second 674): 1 error spans named aws.credentials.refresh_failed, otel.status_code ERROR
+HERO_MEASURE: fix_app_errors[js-new-fix-r1]=0
+HERO_MEASURE: fix_spans[js-new-fix-r1]=4
+HERO_MEASURE: fix_match[js-new-fix-r1]=1
+HERO_MEASURE: signal_visible_s[js-new-fix-r1]=121
+py-new-fix-r2: boto3=1.45.11 botocore=1.45.11; before the outage 6 of 6 calls ok; in the outage 63 calls, 0 failed for credentials, 0 otherwise
+  3 warnings logged, 3 spans made, 3 found in Splunk APM
+  trace 0833a72720560aaceabc1eca6a4b8ff1 (second 425): 1 error spans named aws.credentials.refresh_failed, otel.status_code ERROR
+  trace 6e9a5577bd9f48fcb7e6b6f4c49ec211 (second 525): 1 error spans named aws.credentials.refresh_failed, otel.status_code ERROR
+  trace 7eb28fb298f8f6f3d7fef5b041965016 (second 625): 1 error spans named aws.credentials.refresh_failed, otel.status_code ERROR
+HERO_MEASURE: fix_app_errors[py-new-fix-r2]=0
+HERO_MEASURE: fix_spans[py-new-fix-r2]=3
+HERO_MEASURE: fix_match[py-new-fix-r2]=1
+HERO_MEASURE: signal_visible_s[py-new-fix-r2]=123
+js-new-fix-r2: client-sqs=3.1200.0 core=3.982.5 credential-provider-http=3.973.5; before the outage 6 of 6 calls ok; in the outage 63 calls, 0 failed for credentials, 0 otherwise
+  3 warnings logged, 3 spans made, 3 found in Splunk APM
+  trace b13cffc225278bacdf33ab81150b8ba7 (second 424): 1 error spans named aws.credentials.refresh_failed, otel.status_code ERROR
+  trace a99f44e714c167ec31f1fe937217d4c6 (second 554): 1 error spans named aws.credentials.refresh_failed, otel.status_code ERROR
+  trace a09ba2bbe6129ab8043b4181c57336db (second 624): 1 error spans named aws.credentials.refresh_failed, otel.status_code ERROR
+HERO_MEASURE: fix_app_errors[js-new-fix-r2]=0
+HERO_MEASURE: fix_spans[js-new-fix-r2]=3
+HERO_MEASURE: fix_match[js-new-fix-r2]=1
+HERO_MEASURE: signal_visible_s[js-new-fix-r2]=127
+== Real credentials from sts:AssumeRole, real STS calls (report only)
+  py-old-aws: boto3=1.44.23 botocore=1.44.23; SERVING real credentials, expire in 899 s
+    from second 4: ok
+    from second 304: err=CredentialRetrievalError code=-
+    from second 964: err=RuntimeError code=-
+    back to ok at second never (endpoint answering again from second 960)
+    endpoint called 295 times, 108 warnings
+    first failed call: CALL t=304 err=CredentialRetrievalError code=- msg=Error when retrieving credentials from container-role: Error retrieving metadata: Received non 200 response 500 from container metadata: {"code":"InternalError"
+  py-new-aws: boto3=1.45.11 botocore=1.45.11; SERVING real credentials, expire in 899 s
+    from second 2: ok
+    from second 902: err=ClientError code=ExpiredToken
+    back to ok at second never (endpoint answering again from second 960)
+    endpoint called 16 times, 7 warnings
+    first failed call: CALL t=902 err=ClientError code=ExpiredToken msg=An error occurred (ExpiredToken) when calling the GetCallerIdentity operation (reached max retries: 1): The security token included in the request is expired
+  js-old-aws: client-sqs=3.1189.0 core=3.981.4 credential-provider-http=3.972.91; SERVING real credentials, expire in 899 s
+    from second 1: ok
+    from second 901: err=CredentialsProviderError code=-
+    from second 961: err=ExpiredToken code=ExpiredToken
+    back to ok at second never (endpoint answering again from second 960)
+    endpoint called 217 times, 0 warnings
+    first failed call: CALL t=901 err=CredentialsProviderError code=- msg=Could not load credentials from any providers
+  js-new-aws: client-sqs=3.1200.0 core=3.982.5 credential-provider-http=3.973.5; SERVING real credentials, expire in 899 s
+    from second 1: ok
+    from second 901: err=ExpiredToken code=ExpiredToken
+    back to ok at second never (endpoint answering again from second 960)
+    endpoint called 19 times, 6 warnings
+    first failed call: CALL t=901 err=ExpiredToken code=ExpiredToken msg=The security token included in the request is expired
+HERO_RESULT: fixed
+
