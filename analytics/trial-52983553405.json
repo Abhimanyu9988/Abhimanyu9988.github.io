@@ -1,0 +1,10 @@
+{
+ "run": "52983553405",
+ "issue": 340,
+ "title": "Upgraded boto3 and JS v3 SDKs Ride Out ECS Task Role Credential Failures: Splunk APM Shows Them",
+ "model": "claude-sonnet-5-5",
+ "status": "reproduced_and_fixed",
+ "attempts": 1,
+ "minutes": 40.5,
+ "lab_usd": 0.0
+}
