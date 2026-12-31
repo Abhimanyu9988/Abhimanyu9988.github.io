@@ -1,10 +1,5 @@
 {
- "round": 2,
+ "round": 3,
  "Editor": [],
- "Marketing": [
-  {
-   "problem": "The earlier title point is only half fixed. \"AWS SDK Credential Refresh: Apps Keep Running, Splunk APM Shows the Warning\" now says what happens, but it still lacks the words this reader searches for: boto3, JavaScript v3, container or ECS task role credentials. It also doesn't name the pain, which is error-based alarms that stop firing after the upgrade. \"AWS SDK\" plus \"Credential Refresh\" reads like a docs heading. The reader who hit \"Error when retrieving credentials from container-role\" would not recognise their situation in it. \"Apps Keep Running\" is also stated for every SDK, but the lab itself measures old boto3 failing calls minutes before expiry. As written, the claim is false for one of the four clients.",
-   "fix": "Replace the title before the run. It must stay inside the shortened-lifetime run, with no minute counts and no measured ECS claim. It must also (a) name boto3 and AWS SDK for JavaScript v3, (b) say \"container credentials\" or \"ECS task role\" as the provider path, (c) limit \"keep running\" to the upgraded SDKs, (d) credit Splunk APM with showing the outage, and (e) keep the AWS SDKs positive. For example: \"boto3 and AWS SDK for JavaScript v3 Now Ride Out Credential Refresh Failures: Splunk APM Shows You the Warning Your Error Alarms Won't\". Another option: \"After Upgrading boto3 or the JS v3 SDK, ECS Task-Role Credential Refresh Failures Move to a Warning. Splunk APM Makes It Visible\". Name the lab's actual proof in the brief: the container credentials provider path, run on EKS."
-  }
- ]
+ "Marketing": []
 }
