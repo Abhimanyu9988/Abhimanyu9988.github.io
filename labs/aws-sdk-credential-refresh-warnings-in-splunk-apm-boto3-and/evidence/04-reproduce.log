@@ -1,0 +1,110 @@
+$ bash reproduce.sh
+# exit 0 after 880s
+
+== Waiting for the node
+NAME                                          TYPE       KUBELET
+ip-10-0-0-240.eu-central-1.compute.internal   t3.large   v1.34.13-eks-5a71a98
+== moto and the client scripts
+real-credentials part started (report only, read by fix.sh): py-old-aws, py-new-aws, js-old-aws, js-new-aws
+== The outage, runs r1 and r2 at once
+== Per client and run (outage from second 60; credentials expire at second 720; calls until second 690)
+Calls are 10 s apart, so the seconds of a failed call or a warning are accurate to about 10 s; the endpoint requests are exact.
+py-old-r1: boto3=1.44.23 botocore=1.44.23 (as expected: 1)
+  before the outage: 6 of 6 calls ok. In the outage: 63 calls, 6 ok, 57 failed for credentials (first at second 122, 598s before expiry), 0 failed otherwise
+  endpoint called 189 times in the outage, at seconds: 62 63 64 72 73 74 82 83 84 92 93 94 102 103 104 112 113 114 122 123 124 132 133 134 142 143 144 152 153 154 162 163 164 172 173 174 182 183 184 192 193 194 202 203 204 212 213 214 
+  63 warnings in the outage (first at second 65, 655s before expiry); distinct, numbers masked:
+         57 WARNING botocore.credentials: Refreshing temporary credentials failed during mandatory refresh period.
+          6 WARNING botocore.credentials: Refreshing temporary credentials failed during advisory refresh period.
+  first failed call: CALL t=122 err=CredentialRetrievalError code=- msg=Error when retrieving credentials from container-role: Error retrieving metadata: Received non 200 response 500 from container metadata: {"code":"InternalError"
+  first warning, raw: LOG t=65 WARNING botocore.credentials: Refreshing temporary credentials failed during advisory refresh period.
+HERO_MEASURE: version_ok[py-old-r1]=1
+HERO_MEASURE: first_error_before_expiry_s[py-old-r1]=598
+HERO_MEASURE: app_errors[py-old-r1]=57
+HERO_MEASURE: cred_calls[py-old-r1]=189
+HERO_MEASURE: refresh_warn[py-old-r1]=63
+HERO_MEASURE: first_warn_before_expiry_s[py-old-r1]=655
+py-new-r1: boto3=1.45.11 botocore=1.45.11 (as expected: 1)
+  before the outage: 6 of 6 calls ok. In the outage: 63 calls, 63 ok, 0 failed for credentials (first at second -, 0s before expiry), 0 failed otherwise
+  endpoint called 12 times in the outage, at seconds: 422 423 424 502 503 504 602 603 604 682 683 684 
+  4 warnings in the outage (first at second 425, 295s before expiry); distinct, numbers masked:
+          4 WARNING botocore.credentials: Credential refresh failed: Error when retrieving credentials from container-role: Error retrieving metadata: Received non 200 response 500 from container metadata: {"code":"InternalError","message":"l
+  first warning, raw: LOG t=425 WARNING botocore.credentials: Credential refresh failed: Error when retrieving credentials from container-role: Error retrieving metadata: Received non 200 response 500 from container metadata: {"code":"InternalError","message":"lab outage"}. The SDK
+HERO_MEASURE: version_ok[py-new-r1]=1
+HERO_MEASURE: first_error_before_expiry_s[py-new-r1]=0
+HERO_MEASURE: app_errors[py-new-r1]=0
+HERO_MEASURE: cred_calls[py-new-r1]=12
+HERO_MEASURE: refresh_warn[py-new-r1]=4
+HERO_MEASURE: first_warn_before_expiry_s[py-new-r1]=295
+js-old-r1: client-sqs=3.1189.0 core=3.981.4 credential-provider-http=3.972.91 (as expected: 1)
+  before the outage: 6 of 6 calls ok. In the outage: 63 calls, 63 ok, 0 failed for credentials (first at second -, 0s before expiry), 0 failed otherwise
+  endpoint called 135 times in the outage, at seconds: 421 422 423 424 424 431 432 433 434 434 441 442 443 444 444 451 452 453 454 454 461 462 463 464 464 471 472 473 474 474 481 482 483 484 484 491 492 493 494 494 501 502 503 504 504 
+  0 warnings in the outage (first at second -, 0s before expiry); distinct, numbers masked:
+HERO_MEASURE: version_ok[js-old-r1]=1
+HERO_MEASURE: first_error_before_expiry_s[js-old-r1]=0
+HERO_MEASURE: app_errors[js-old-r1]=0
+HERO_MEASURE: cred_calls[js-old-r1]=135
+HERO_MEASURE: refresh_warn[js-old-r1]=0
+HERO_MEASURE: first_warn_before_expiry_s[js-old-r1]=0
+js-new-r1: client-sqs=3.1200.0 core=3.982.5 credential-provider-http=3.973.5 (as expected: 1)
+  before the outage: 6 of 6 calls ok. In the outage: 63 calls, 63 ok, 0 failed for credentials (first at second -, 0s before expiry), 0 failed otherwise
+  endpoint called 12 times in the outage, at seconds: 422 423 424 425 552 553 554 555 642 643 644 645 
+  3 warnings in the outage (first at second 425, 295s before expiry); distinct, numbers masked:
+          3 WARN client-logger: Credential refresh failed: Server responded with status: 500. The SDK will continue using cached credentials. A refresh of these credentials will be attempted again after N seconds.
+  first warning, raw: LOG t=425 WARN client-logger: Credential refresh failed: Server responded with status: 500. The SDK will continue using cached credentials. A refresh of these credentials will be attempted again after 117 seconds.
+HERO_MEASURE: version_ok[js-new-r1]=1
+HERO_MEASURE: first_error_before_expiry_s[js-new-r1]=0
+HERO_MEASURE: app_errors[js-new-r1]=0
+HERO_MEASURE: cred_calls[js-new-r1]=12
+HERO_MEASURE: refresh_warn[js-new-r1]=3
+HERO_MEASURE: first_warn_before_expiry_s[js-new-r1]=295
+py-old-r2: boto3=1.44.23 botocore=1.44.23 (as expected: 1)
+  before the outage: 6 of 6 calls ok. In the outage: 63 calls, 6 ok, 57 failed for credentials (first at second 122, 598s before expiry), 0 failed otherwise
+  endpoint called 189 times in the outage, at seconds: 62 63 64 72 73 74 82 83 84 92 93 94 102 103 104 112 113 114 122 123 124 132 133 134 142 143 144 152 153 154 162 163 164 172 173 174 182 183 184 192 193 194 202 203 204 212 213 214 
+  63 warnings in the outage (first at second 65, 655s before expiry); distinct, numbers masked:
+         57 WARNING botocore.credentials: Refreshing temporary credentials failed during mandatory refresh period.
+          6 WARNING botocore.credentials: Refreshing temporary credentials failed during advisory refresh period.
+  first failed call: CALL t=122 err=CredentialRetrievalError code=- msg=Error when retrieving credentials from container-role: Error retrieving metadata: Received non 200 response 500 from container metadata: {"code":"InternalError"
+  first warning, raw: LOG t=65 WARNING botocore.credentials: Refreshing temporary credentials failed during advisory refresh period.
+HERO_MEASURE: version_ok[py-old-r2]=1
+HERO_MEASURE: first_error_before_expiry_s[py-old-r2]=598
+HERO_MEASURE: app_errors[py-old-r2]=57
+HERO_MEASURE: cred_calls[py-old-r2]=189
+HERO_MEASURE: refresh_warn[py-old-r2]=63
+HERO_MEASURE: first_warn_before_expiry_s[py-old-r2]=655
+py-new-r2: boto3=1.45.11 botocore=1.45.11 (as expected: 1)
+  before the outage: 6 of 6 calls ok. In the outage: 63 calls, 63 ok, 0 failed for credentials (first at second -, 0s before expiry), 0 failed otherwise
+  endpoint called 9 times in the outage, at seconds: 422 423 424 532 533 534 622 623 624 
+  3 warnings in the outage (first at second 425, 295s before expiry); distinct, numbers masked:
+          3 WARNING botocore.credentials: Credential refresh failed: Error when retrieving credentials from container-role: Error retrieving metadata: Received non 200 response 500 from container metadata: {"code":"InternalError","message":"l
+  first warning, raw: LOG t=425 WARNING botocore.credentials: Credential refresh failed: Error when retrieving credentials from container-role: Error retrieving metadata: Received non 200 response 500 from container metadata: {"code":"InternalError","message":"lab outage"}. The SDK
+HERO_MEASURE: version_ok[py-new-r2]=1
+HERO_MEASURE: first_error_before_expiry_s[py-new-r2]=0
+HERO_MEASURE: app_errors[py-new-r2]=0
+HERO_MEASURE: cred_calls[py-new-r2]=9
+HERO_MEASURE: refresh_warn[py-new-r2]=3
+HERO_MEASURE: first_warn_before_expiry_s[py-new-r2]=295
+js-old-r2: client-sqs=3.1189.0 core=3.981.4 credential-provider-http=3.972.91 (as expected: 1)
+  before the outage: 6 of 6 calls ok. In the outage: 63 calls, 63 ok, 0 failed for credentials (first at second -, 0s before expiry), 0 failed otherwise
+  endpoint called 135 times in the outage, at seconds: 421 422 423 424 424 431 432 433 434 434 441 442 443 444 444 451 452 453 454 454 461 462 463 464 464 471 472 473 474 474 481 482 483 484 484 491 492 493 494 494 501 502 503 504 504 
+  0 warnings in the outage (first at second -, 0s before expiry); distinct, numbers masked:
+HERO_MEASURE: version_ok[js-old-r2]=1
+HERO_MEASURE: first_error_before_expiry_s[js-old-r2]=0
+HERO_MEASURE: app_errors[js-old-r2]=0
+HERO_MEASURE: cred_calls[js-old-r2]=135
+HERO_MEASURE: refresh_warn[js-old-r2]=0
+HERO_MEASURE: first_warn_before_expiry_s[js-old-r2]=0
+js-new-r2: client-sqs=3.1200.0 core=3.982.5 credential-provider-http=3.973.5 (as expected: 1)
+  before the outage: 6 of 6 calls ok. In the outage: 63 calls, 63 ok, 0 failed for credentials (first at second -, 0s before expiry), 0 failed otherwise
+  endpoint called 12 times in the outage, at seconds: 422 423 424 425 522 523 524 525 622 623 624 625 
+  3 warnings in the outage (first at second 425, 295s before expiry); distinct, numbers masked:
+          3 WARN client-logger: Credential refresh failed: Server responded with status: 500. The SDK will continue using cached credentials. A refresh of these credentials will be attempted again after N seconds.
+  first warning, raw: LOG t=425 WARN client-logger: Credential refresh failed: Server responded with status: 500. The SDK will continue using cached credentials. A refresh of these credentials will be attempted again after 93 seconds.
+HERO_MEASURE: version_ok[js-new-r2]=1
+HERO_MEASURE: first_error_before_expiry_s[js-new-r2]=0
+HERO_MEASURE: app_errors[js-new-r2]=0
+HERO_MEASURE: cred_calls[js-new-r2]=12
+HERO_MEASURE: refresh_warn[js-new-r2]=3
+HERO_MEASURE: first_warn_before_expiry_s[js-new-r2]=295
+js-old (JavaScript 3.1189.0) is reported, not decided on.
+HERO_RESULT: reproduced
+
