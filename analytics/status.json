@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "team": [
   {
    "role": "Executive Assistant",
@@ -128,6 +128,7 @@
   }
  ],
  "in_review": [
+  "HOLD (ChatGPT title missing): Draft: AWS SDK Credential Refresh Warnings in Splunk APM: boto3 and JavaScript v3",
   "HOLD (ChatGPT title missing): Draft: Lambda nodejs24.x Base Image: Runtime.CallbackHandlerDeprecated and the Fix",
   "HOLD (ChatGPT title missing): Draft: S3 Intelligent-Tiering as the Bucket Default: Which Upload Tools Use It"
  ],
