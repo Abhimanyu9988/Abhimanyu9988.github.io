@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T15:51:48Z",
+ "updated": "2027-01-01T12:51:40Z",
  "columns": {
   "needs": [
    {
@@ -22,13 +22,6 @@
     "title": "HOLD (ChatGPT title missing): Draft: S3 Intelligent-Tiering as the Bucket Default: Which Upload Tools Use It",
     "url": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/332",
     "where": "Abhimanyu9988.github.io"
-   },
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54879",
-    "kind": "Review",
-    "title": "[chore] Enable errcheck for the Flink Metrics receiver",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54879",
-    "where": "opentelemetry-collector-contrib"
    },
    {
     "id": "https://github.com/Abhimanyu9988/Abhimanyu9988.github.io/pull/128",
@@ -60,13 +53,6 @@
    }
   ],
   "maybe": [
-   {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/49082",
-    "kind": "Mentioned",
-    "title": "[exporter/azuredataexplorer] Support exporting min/max for histogram metrics",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/49082",
-    "where": "opentelemetry-collector-contrib"
-   },
    {
     "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/50111",
     "kind": "Mentioned",
