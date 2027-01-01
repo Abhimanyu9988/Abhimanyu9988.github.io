@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T13:14:26Z",
+ "updated": "2027-01-01T16:15:39Z",
  "columns": {
   "needs": [
    {
@@ -61,17 +61,17 @@
     "where": "opentelemetry-collector-contrib"
    },
    {
-    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52906",
-    "kind": "Mentioned",
-    "title": "[exporter/azuredataexplorer] ingestion_type: managed never streams (plain JSON sent with gzip declared) and payloads are uploaded uncompressed",
-    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52906",
-    "where": "opentelemetry-collector-contrib"
-   },
-   {
     "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/50111",
     "kind": "Mentioned",
     "title": "[receiver/sqlserver] Query-plan obfuscation produces invalid XML with duplicate xmlns attributes",
     "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/50111",
+    "where": "opentelemetry-collector-contrib"
+   },
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52906",
+    "kind": "Mentioned",
+    "title": "[exporter/azuredataexplorer] ingestion_type: managed never streams (plain JSON sent with gzip declared) and payloads are uploaded uncompressed",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52906",
     "where": "opentelemetry-collector-contrib"
    }
   ],
