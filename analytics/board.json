@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T13:03:14Z",
+ "updated": "2027-01-01T13:14:26Z",
  "columns": {
   "needs": [
    {
@@ -77,18 +77,18 @@
   ],
   "working": [
    {
-    "id": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
-    "kind": "Your PR",
-    "title": "docs: Document how to avoid duplicate Prometheus scraping in agent mode",
-    "url": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
-    "where": "splunk-otel-collector-chart"
-   },
-   {
     "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52832",
     "kind": "Your PR",
     "title": "[receiver/flinkmetrics] Support additional JVM garbage collectors",
     "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52832",
     "where": "opentelemetry-collector-contrib"
+   },
+   {
+    "id": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
+    "kind": "Your PR",
+    "title": "docs: Document how to avoid duplicate Prometheus scraping in agent mode",
+    "url": "https://github.com/signalfx/splunk-otel-collector-chart/pull/2742",
+    "where": "splunk-otel-collector-chart"
    },
    {
     "id": "https://github.com/Appdynamics/process-monitoring-extension/pull/25",
