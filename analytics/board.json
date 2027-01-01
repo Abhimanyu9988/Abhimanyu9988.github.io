@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T12:51:40Z",
+ "updated": "2027-01-01T13:03:14Z",
  "columns": {
   "needs": [
    {
@@ -53,6 +53,20 @@
    }
   ],
   "maybe": [
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52907",
+    "kind": "Mentioned",
+    "title": "[exporter/azuredataexplorer] Compress the payload the ingest options declare as gzip",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52907",
+    "where": "opentelemetry-collector-contrib"
+   },
+   {
+    "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52906",
+    "kind": "Mentioned",
+    "title": "[exporter/azuredataexplorer] ingestion_type: managed never streams (plain JSON sent with gzip declared) and payloads are uploaded uncompressed",
+    "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52906",
+    "where": "opentelemetry-collector-contrib"
+   },
    {
     "id": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/50111",
     "kind": "Mentioned",
